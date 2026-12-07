@@ -58,7 +58,11 @@ jobs:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
           KEY_PASS: ${{ secrets.KEY_PASS }}
         run: |
-          echo "$KEYSTORE_B64" | base64 -d > release.keystore
+          # Copying the secret can add spaces or line breaks; drop them before decoding.
+          CLEAN=$(printf %s "$KEYSTORE_B64" | tr -d ' \r\n\t')
+          echo "Signing key secret: ${#CLEAN} characters (expected 3528)"
+          printf %s "$CLEAN" | base64 -d -i > release.keystore
+          export KEY_PASS=$(printf %s "$KEY_PASS" | tr -d ' \r\n\t')
           BT="$ANDROID_HOME/build-tools/36.0.0"
           "$BT/zipalign" -p -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
           "$BT/apksigner" sign --ks release.keystore --ks-key-alias santa --ks-pass env:KEY_PASS --key-pass env:KEY_PASS --out santas-secret-space.apk aligned.apk
