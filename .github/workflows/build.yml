@@ -1,0 +1,73 @@
+# Builds the Android app for santassecret.space (a Trusted Web Activity: the live site, full-screen, like an app)
+# and publishes it as the latest release, so santassecret.space/android always gives the newest APK.
+# The project is generated fresh on every run with Bubblewrap; the signing key lives in this repository's secrets
+# (KEYSTORE_B64, KEY_PASS) and is never stored in the repository.
+name: Build the Android app
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - name: Android platform and build tools
+        run: yes | sdkmanager "platforms;android-36" "build-tools;36.0.0" > /dev/null
+      - name: Generate the Android project
+        env:
+          RUN: ${{ github.run_number }}
+        run: |
+          npm init -y > /dev/null
+          npm i @bubblewrap/core@1.28.1 > /dev/null
+          cat > gen.mjs <<'GEN'
+          import core from "@bubblewrap/core";
+          const { TwaManifest, TwaGenerator, ConsoleLog } = core;
+
+          const m = new TwaManifest({
+            packageId: "space.santassecret.app", host: "santassecret.space", name: "Santa’s Secret Space", launcherName: "Santa’s Space",
+            display: "standalone", orientation: "portrait", themeColor: "#0E2A22", themeColorDark: "#0E2A22", navigationColor: "#0E2A22", navigationColorDark: "#0E2A22",
+            navigationDividerColor: "#0E2A22", navigationDividerColorDark: "#0E2A22", backgroundColor: "#0E2A22", enableNotifications: true,
+            startUrl: "/go", iconUrl: "https://santassecret.space/icon/512", maskableIconUrl: "https://santassecret.space/icon/maskable", appVersionName: "1.0." + (process.env.RUN || "1"), appVersionCode: Number(process.env.RUN || 1),
+            signingKey: { path: "./android.keystore", alias: "santa" }, splashScreenFadeOutDuration: 300, enableSiteSettingsShortcut: true,
+            isChromeOSOnly: false, isMetaQuest: false, fullScopeUrl: "https://santassecret.space/", minSdkVersion: 24, fallbackType: "customtabs",
+            generatorApp: "bubblewrap-cli",
+            shortcuts: [], features: {}, alphaDependencies: { enabled: false }, retainedBundles: [], protocolHandlers: [], fileHandlers: [], orientation: "portrait"
+          });
+          const v = m.validate(); if (v) { console.log("invalid", v); process.exit(1); }
+          await new TwaGenerator().createTwaProject("./android", m, new ConsoleLog("gen"));
+          await m.saveToFile("./android/twa-manifest.json");
+          console.log("ok");
+          GEN
+          node gen.mjs
+      - name: Build
+        working-directory: android
+        run: chmod +x gradlew && ./gradlew assembleRelease --no-daemon
+      - name: Sign
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEY_PASS: ${{ secrets.KEY_PASS }}
+        run: |
+          echo "$KEYSTORE_B64" | base64 -d > release.keystore
+          BT="$ANDROID_HOME/build-tools/36.0.0"
+          "$BT/zipalign" -p -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
+          "$BT/apksigner" sign --ks release.keystore --ks-key-alias santa --ks-pass env:KEY_PASS --key-pass env:KEY_PASS --out santas-secret-space.apk aligned.apk
+          "$BT/apksigner" verify --print-certs santas-secret-space.apk | grep -i sha-256
+          rm release.keystore
+      - name: Publish
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Santa's Secret Space for Android 1.0.${{ github.run_number }}
+          body: "Install on Android: open this file on your phone and, if asked, allow installing from your browser."
+          make_latest: true
+          files: santas-secret-space.apk
