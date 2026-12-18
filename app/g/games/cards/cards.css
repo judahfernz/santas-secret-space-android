@@ -198,3 +198,6 @@
   .ct-live .ct-pl-cards .pc-sm{width:24px;height:34px}
   .ct-live .ct-pl b{font-size:.8rem}
 }
+/* Nightly UI check 19 Dec 2026: card table setup: even gap from the tick box to the button; on phones the felt's dashed ring sits outside the seats instead of running through the end seats. */
+.ct-setup>.ct-check+.btn.wide{margin-top:0}
+@media (max-width:600px){.ct-live .ct-felt-ring{inset:6px;border-radius:24px}}

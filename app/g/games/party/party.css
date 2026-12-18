@@ -78,3 +78,6 @@
 .pt-banner{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;text-decoration:none;color:#fff;margin-bottom:10px;background:linear-gradient(120deg,#B5179E,var(--holly))}
 .pt-banner>span:nth-child(2){flex:1;display:flex;flex-direction:column}.pt-banner small{opacity:.9}.pt-banner .pt-emoji{font-size:1.7rem}
 @media (max-width:420px){.pt-grid{grid-template-columns:1fr 1fr}.pt-two{grid-template-columns:1fr}}
+/* Nightly UI check 19 Dec 2026: party start card spacing (reported 13 Dec): even gap from the tick box to the button, room above the helper line. */
+.pt-setup>.ct-check+.btn.wide{margin-top:0}
+.pt-setup>.btn.wide+.muted.small{margin-top:12px}
