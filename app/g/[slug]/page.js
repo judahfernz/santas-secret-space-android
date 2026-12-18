@@ -324,8 +324,7 @@ function PeopleTab({ d, reload, open, setOpen, view, setView }) {
             <h3 className="g-sub">Add a new child or relative</h3><AddRelative d={d} reload={reload} onCancel={() => setAdding(false)} onAdded={id => { setAdding(false); setOpen("p:" + id); }} /></>
             : <button className="btn sm" style={{ marginTop: ".8rem" }} onClick={() => setAdding(true)}>+ Add a child or relative without an account</button>)}
         </section>
-        {admin ? <InviteCard d={d} reload={reload} />
-          : <p className="hint g-ask">Want someone else in the group? Ask an admin ({d.members.filter(m => m.role === "admin").map(m => first(m.name)).join(", ")}) to invite them.</p>}
+        {admin ? <InviteCard d={d} reload={reload} /> : <MemberInvite d={d} reload={reload} />}
       </>}
       {v === "tree" && <>
         <section className="card wrapped"><h2>Family tree</h2><Tree d={d} onOpen={setOpen} /></section>
@@ -341,6 +340,19 @@ function inviteSummary(r) {
   return r.results.map(x => `${x.email}: ${x.status === "sent" ? "invited" : x.status === "member" ? "already a member" : "didn’t send"}`).join("; ");
 }
 const joinUrl = d => `${typeof window !== "undefined" ? window.location.origin : ""}/g/join/${d.joinCode}`;
+// 18 Dec 2026 (Judah): every member can invite, by link or by email. Admins also get the extras (temporary invites,
+// a new link, resend and cancel) in InviteCard below.
+function MemberInvite({ d, reload }) {
+  return (
+    <section className="card wrapped" id="invite">
+      <h2>Invite more people</h2>
+      <p className="hint" style={{ marginTop: ".3rem" }}>Share the group link with people you trust, or we’ll email them a personal invite. They join as soon as they open it.</p>
+      <InvitePanel url={joinUrl(d)} title={`Join ${d.group.name}`} text={`Join ${d.group.name} on Santa’s Secret Space 🎄`}
+        emailInvite={async emails => { const r = await api(`/api/groups/${d.group.slug}`, { body: { action: "invite", emails } }); reload(); return inviteSummary(r); }}
+        emailNote="A personal invite only works for that email address." />
+    </section>
+  );
+}
 function InviteCard({ d, reload, id = "invite" }) {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState(null);
@@ -1006,7 +1018,7 @@ export default function GroupPage() {
         {!d && session && !session.signedIn && <p className="lede">Members only</p>}
         {/* 18 Dec 2026: members, invite and settings on one line; invite and settings are small round icons (admins only). */}
         {d && <div className="g-meta"><span>{d.members.length} {d.members.length === 1 ? "member" : "members"}{d.events.length ? ` · ${d.events.length} Secret Santa${d.events.length === 1 ? "" : "s"}` : ""}</span>
-        {admin && d.joinCode && <ShareButton iconOnly label="Invite people" heading={`Invite people to ${d.group.name}`}
+        {d.joinCode && <ShareButton iconOnly label="Invite people" heading={`Invite people to ${d.group.name}`}
           intro="Only admins can invite. Anyone with the group link can join, so share it with people you trust."
           url={joinUrl(d)} title={`Join ${d.group.name}`} text={`Join ${d.group.name} on Santa’s Secret Space 🎄`}
           emailInvite={async emails => { const r = await api(`/api/groups/${d.group.slug}`, { body: { action: "invite", emails } }); reload(); return inviteSummary(r); }}

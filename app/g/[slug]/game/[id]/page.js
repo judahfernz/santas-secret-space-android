@@ -39,7 +39,7 @@ export default function GamePage() {
         {/* Share the game: the link shows the game's own picture and where it's up to in WhatsApp and other chats. */}
         {v && <div className="gp-row">
         {!v.cancelled && <div className="gp-share"><ShareButton iconOnly label="Share this game" heading={`Share ${v.name}`}
-          intro={`Send it to your ${crowd(v.group.kind)} chat. The link shows the game’s picture and where it’s up to. Only people in ${v.group.name} can open it and play.`}
+          intro={`Send it to your ${crowd(v.group.kind)} chat. The link shows the game’s picture and where it’s up to. Anyone who isn’t in ${v.group.name} yet joins it when they open the link.`}
           url={typeof window !== "undefined" ? `${window.location.origin}/g/${slug}/game/${id}` : ""}
           title={v.name} text={v.status === "over" ? `${v.name} is over. See who won 🏆` : `Play ${v.name} with ${v.group.name} 🎄 A quick puzzle a day on Santa’s Secret Space.`} /></div>}
         <div className="tabs g-scene-tabs" role="tablist">{tabs.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{l}</button>)}</div>

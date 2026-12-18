@@ -16,11 +16,13 @@ export default function JoinGroup() {
   const [msg, setMsg] = useState(null);
   const load = useCallback(() => api(`/api/groups/join?t=${encodeURIComponent(token)}`).then(x => { setD(x); setName(x.myName || ""); }).catch(e => setErr(e.message)), [token]);
   useEffect(() => { load(); }, [load]);
-  useEffect(() => { if (d && d.member) window.location.replace(`/g/${d.slug}`); }, [d]);
+  // 18 Dec 2026: a link shared from a game, Secret Santa or page of the group carries ?next=, and joining lands there.
+  const dest = slug => { const n = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("next") : null; return n && (n.startsWith(`/g/${slug}/`) || n.startsWith(`/g/${slug}?`) || n.startsWith(`/g/${slug}#`)) ? n : `/g/${slug}`; };
+  useEffect(() => { if (d && d.member) window.location.replace(dest(d.slug)); }, [d]);
 
   async function join() {
     setBusy(true); setMsg(null);
-    try { const r = await api("/api/groups/join", { body: { t: token, name } }); window.location.href = `/g/${r.slug}`; }
+    try { const r = await api("/api/groups/join", { body: { t: token, name } }); window.location.href = dest(r.slug); }
     catch (e) { setMsg({ text: e.message, err: true }); setBusy(false); }
   }
   const others = d ? d.faces.slice(0, 3).join(", ") + (d.members > 3 ? ` and ${d.members - 3} more` : "") : "";
@@ -38,7 +40,7 @@ export default function JoinGroup() {
         {err && <section className="card"><h2>This link doesn’t work</h2><p>{err}</p><a className="btn red" href="/groups">Go to my groups</a></section>}
         {d && d.used && <section className="card"><h2>This invite was already used</h2><p>Ask whoever sent it for a new one. If you already joined, find the group under <a href="/groups">My groups</a>.</p></section>}
         {d && !d.used && !d.signedIn && <section className="card wrapped">
-          <EmailVerify next={`/g/join/${token}`} title="Confirm your email to join" button="Send my code"
+          <EmailVerify next={`/g/join/${token}${typeof window !== "undefined" ? window.location.search : ""}`} title="Confirm your email to join" button="Send my code"
             intro={d.forEmail ? `This invite is for ${d.forEmail}. Use that email.` : "We’ll send you a 6-digit code. No password needed."}
             onVerified={() => { reloadSession && reloadSession(); load(); }} />
         </section>}

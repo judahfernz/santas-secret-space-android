@@ -8,10 +8,29 @@ import { T } from "./Translator";
 
 const ShareIcon = <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6" /><circle cx="6" cy="12" r="2.6" /><circle cx="18" cy="19" r="2.6" /><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4" /></svg>;
 
+// 18 Dec 2026 (Judah): anything shared from inside a group (a game, a table, Tombola, a page) invites too. A link to
+// /g/<slug>/… becomes the group's join link with ?next=…, so whoever opens it joins the group and lands right there.
+const joinCodes = {};
+function useInviteUrl(url) {
+  const [out, setOut] = useState(url);
+  useEffect(() => {
+    setOut(url);
+    let u; try { u = new URL(url, typeof window !== "undefined" ? window.location.origin : "https://santassecret.space"); } catch { return; }
+    const m = u.pathname.match(/^\/g\/([^/]+)(\/.*)?$/);
+    if (!m || m[1] === "join" || typeof window === "undefined" || u.origin !== window.location.origin) return;
+    const slug = decodeURIComponent(m[1]); let live = true;
+    (joinCodes[slug] ||= fetch(`/api/groups/${encodeURIComponent(slug)}?invite=1`, { credentials: "same-origin" }).then(r => r.ok ? r.json() : null).catch(() => null))
+      .then(x => { if (live && x && x.joinCode) setOut(`${u.origin}/g/join/${x.joinCode}?next=${encodeURIComponent(u.pathname + u.search + u.hash)}`); });
+    return () => { live = false; };
+  }, [url]);
+  return out;
+}
+
 // The inside of the sheet. Also used on its own (the group People tab).
-export function InvitePanel({ url, text: text0, title: title0, emailInvite, emailNote, after }) {
+export function InvitePanel({ url: url0, text: text0, title: title0, emailInvite, emailNote, after }) {
   // Share messages in the site's language (Norwegian when the page is shown in Norwegian).
   const text = T(text0), title = T(title0);
+  const url = useInviteUrl(url0);
   const [msg, setMsg] = useState(null);
   const [canShare, setCanShare] = useState(false);
   const [emails, setEmails] = useState("");

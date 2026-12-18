@@ -11,7 +11,7 @@ export function LiveShare({ slug, path, game, label = "Share", light = false, ti
   return (
     <span className={tile ? "ln-share" : "ln-share-inline"}>
       <ShareButton label={label} light={light} heading={`Share ${game}`}
-        intro="Send this link so people jump straight into the game. It only opens for members of this group."
+        intro="Send this link so people jump straight into the game. Anyone who isn’t in the group yet joins it when they open it."
         url={url} title={game} text={`Come and play ${game} with us! Tap to jump straight in:`} />
     </span>
   );

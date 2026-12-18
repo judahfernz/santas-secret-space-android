@@ -23,6 +23,7 @@ async function load(slug, email) {
 export const GET = route(async (request, { email, params }) => {
   const x = await load(params.slug, email);
   if (x.error) return fail(x.error, 403);
+  if (new URL(request.url).searchParams.get("invite")) return json({ joinCode: x.g.join_code, slug: x.g.slug });
   const v = await groupView(x.g, x.me, x.mine);
   // When temporary members leave, and (for admins) when open temporary invites end.
   const t = await tempInfo(x.g.id).catch(() => ({ members: {}, invites: {} }));
@@ -31,7 +32,8 @@ export const GET = route(async (request, { email, params }) => {
   return json(v);
 }, { auth: true });
 
-const ADMIN_ONLY = new Set(["invite", "inviteTemp", "memberUntil", "inviteGuest", "revokeInvite", "resetLink", "addEvent", "exclude", "unexclude", "role", "remove", "rename", "kind"]);
+// 18 Dec 2026 (Judah): any member may invite people by email; the rest stays with admins.
+const ADMIN_ONLY = new Set(["inviteTemp", "memberUntil", "inviteGuest", "revokeInvite", "resetLink", "addEvent", "exclude", "unexclude", "role", "remove", "rename", "kind"]);
 
 export const POST = route(async (request, { email, params, isSuper }) => {
   const x = await load(params.slug, email);
