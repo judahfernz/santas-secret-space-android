@@ -341,7 +341,7 @@ function inviteSummary(r) {
   return r.results.map(x => `${x.email}: ${x.status === "sent" ? "invited" : x.status === "member" ? "already a member" : "didn’t send"}`).join("; ");
 }
 const joinUrl = d => `${typeof window !== "undefined" ? window.location.origin : ""}/g/join/${d.joinCode}`;
-function InviteCard({ d, reload }) {
+function InviteCard({ d, reload, id = "invite" }) {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState(null);
   const call = async (b, ok) => {
@@ -351,7 +351,7 @@ function InviteCard({ d, reload }) {
     finally { setBusy(false); }
   };
   return (
-    <section className="card wrapped" id="invite">
+    <section className="card wrapped" id={id}>
       <h2>Invite more people</h2>
       <p className="hint" style={{ marginTop: ".3rem" }}>Groups are invite-only. Share the group link with people you trust, or we’ll email them a personal invite.</p>
       <InvitePanel url={joinUrl(d)} title={`Join ${d.group.name}`} text={`Join ${d.group.name} on Santa’s Secret Space 🎄`}
@@ -911,7 +911,8 @@ function MeTab({ d, reload, session, onOpen }) {
       <Notifications initial={session.notify} />
       <SkinPicker compact />
       {session.isOrganizer && <OrganizerLink />}
-      {admin && <Fold id="manage" title="Group settings" sub="Change the name and type, question of the day, remove people, temporary members, admins, never-draw pairs. Only admins see this."><SettingsTab d={d} reload={reload} /></Fold>}
+      {/* 18 Dec 2026 (Judah): inviting by link or email is the first thing in Group settings. */}
+      {admin && <Fold id="manage" title="Group settings" sub="Invite people by link or email, change the name and type, question of the day, remove people, temporary members, admins, never-draw pairs. Only admins see this."><InviteCard d={d} reload={reload} id="invite-settings" /><SettingsTab d={d} reload={reload} /></Fold>}
       <Fold id="spaces" title="Your spaces" sub="Your Secret Santas and other groups"><YourSpaces /></Fold>
       <p className="me-foot">
         <Confirm className="mf" ask={`Leave ${d.group.name}?`} yes="Leave" onConfirm={async () => {

@@ -33,3 +33,7 @@
   .g-inner.in-game-tabs .scene .inner{display:flex;align-items:center;justify-content:center;gap:.5rem;flex-wrap:wrap;padding:0 1rem}
   .g-inner.in-game-tabs .page{margin-top:0;padding-top:.6rem}
 }
+
+/* Group settings: the invite card sits inside the settings fold, so no holly over its text (18 Dec 2026) */
+#invite-settings::before,#invite-settings::after{display:none}
+#invite-settings{margin-top:.4rem}
