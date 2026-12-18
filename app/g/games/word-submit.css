@@ -1,0 +1,7 @@
+/* Daily word: a big Submit guess button under the letters (8 Dec 2026). */
+.gw-submit{display:block;width:min(100%,19rem);margin:.2rem auto .5rem;padding:.85rem 1rem;border:0;border-radius:14px;font:inherit;font-weight:800;font-size:1.15rem;cursor:pointer;background:var(--tint-paper,#EEE6D6);color:var(--muted);transition:background .2s,color .2s,transform .1s}
+.gw-submit.ready{background:var(--pine);color:#fff;box-shadow:0 4px 0 #145530;animation:gw-ready 1.4s ease-out infinite}
+.gw-submit.ready:active{transform:translateY(2px);box-shadow:0 2px 0 #145530}
+.gw-submit:disabled:not(.ready){cursor:default}
+@keyframes gw-ready{0%{box-shadow:0 4px 0 #145530,0 0 0 0 rgba(31,122,69,.5)}100%{box-shadow:0 4px 0 #145530,0 0 0 14px rgba(31,122,69,0)}}
+@media (prefers-reduced-motion:reduce){.gw-submit.ready{animation:none}}

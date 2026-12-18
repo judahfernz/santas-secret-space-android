@@ -1,0 +1,20 @@
+.sp{min-height:100vh;background:#071a24;color:#f4ecd8;font-family:inherit}
+.sp-sky{position:relative;height:min(78vh,640px);overflow:hidden;background:radial-gradient(ellipse at 78% 22%,#1d4256 0,#0c2a38 38%,#071a24 75%)}
+.sp-star{position:absolute;border-radius:50%;background:#fff6da;animation:sp-tw 3.2s ease-in-out infinite}
+@keyframes sp-tw{50%{opacity:.25}}
+.sp-moon{position:absolute;right:16%;top:12%;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#fff8e4,#e9dcb8 70%);box-shadow:0 0 60px 20px rgba(255,243,209,.18),0 0 160px 60px rgba(255,243,209,.08)}
+.sp-hills{position:absolute;left:-5%;right:-5%;bottom:-40px;height:150px;background:#163f30;border-radius:50% 50% 0 0/100% 100% 0 0}
+.sp-path{position:absolute;left:0;top:26%;animation:sp-fly 18s linear infinite;will-change:transform}
+@keyframes sp-fly{0%{transform:translate(-460px,60px)}50%{transform:translate(48vw,-30px)}100%{transform:translate(calc(100vw + 60px),20px)}}
+.sp-bob{position:relative;animation:sp-bob 1.1s ease-in-out infinite}
+@keyframes sp-bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-7px) rotate(-3.5deg)}}
+.sp-team{display:block;width:clamp(240px,34vw,440px);height:auto;filter:brightness(.82) contrast(1.05) saturate(.85) drop-shadow(0 0 14px rgba(255,236,190,.35))}
+.sp-trail{position:absolute;right:88%;top:62%;width:220px;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,rgba(255,240,200,.55));filter:blur(1px);animation:sp-sp 1.1s ease-in-out infinite}
+@keyframes sp-sp{50%{opacity:.45}}
+.sp-old{top:30%}
+.sp-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:16px clamp(16px,4vw,40px)}
+.sp-bar p{margin:0;font-size:15px}
+.sp-tog{display:flex;gap:6px}
+.sp-tog button{min-height:44px;padding:0 18px;border-radius:22px;border:1.5px solid #e3b95a;background:transparent;color:#f4ecd8;font:inherit;cursor:pointer}
+.sp-tog button[aria-pressed=true]{background:#e3b95a;color:#071a24}
+@media (prefers-reduced-motion:reduce){.sp *{animation:none!important}.sp-path{transform:translate(30vw,0)}}

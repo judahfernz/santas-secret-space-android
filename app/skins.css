@@ -1,0 +1,122 @@
+/* ==========================================================================
+   Skins: the whole site's look. Classic (Christmas Eve) is the default and lives in globals.css.
+   Each other skin sets data-skin on <html>: it swaps the palette and fonts through variables,
+   shows its own scenery in the header, and adjusts the few pieces that sit straight on the page.
+   ========================================================================== */
+:root{--font-display:"Mountains of Christmas",Georgia,serif;--font-body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;--page:var(--night);--on-page:var(--snow);--card:#FFFBF3}
+html{background:var(--page)}
+body{font-family:var(--font-body)}
+.scene .sc{display:none}
+.scene .sc-classic{display:inline}
+
+/* ---------- the picker (all skins) ---------- */
+.sk-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.7rem;margin-top:.8rem}
+@media (min-width:720px){.sk-grid{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:719px){.sk-grid{grid-template-columns:1fr}.sk-opt{display:grid;grid-template-columns:96px 1fr;column-gap:.8rem;align-items:center}.sk-prev{grid-row:span 2;height:64px}.sk-name{margin:0}}
+.sk-opt{display:flex;flex-direction:column;gap:.3rem;text-align:left;font:inherit;color:var(--ink);background:var(--field);border:2px solid var(--line);border-radius:14px;padding:.55rem .55rem .75rem;cursor:pointer}
+.sk-opt.on{border-color:var(--pine);box-shadow:0 0 0 3px color-mix(in srgb,var(--pine) 22%,transparent)}
+.sk-prev{display:block;height:74px;border-radius:9px;position:relative;overflow:hidden}
+.sk-prev i{position:absolute;left:14%;right:14%;bottom:-6px;height:46px;border-radius:7px 7px 0 0;display:flex;gap:6px;align-items:flex-start;padding:9px}
+.sk-prev b{display:block;height:9px;border-radius:5px;flex:1}
+.sk-prev b+b{flex:.6}
+.sk-prev-classic::after{content:"✦  ✧   ✦";position:absolute;top:5px;left:0;right:0;text-align:center;color:#E3B95A;font-size:.7rem;letter-spacing:.2em}
+.sk-prev-nordic::after{content:"";position:absolute;top:8px;left:50%;width:14px;height:20px;margin-left:-7px;border:1.5px solid #B08F52;transform:rotate(45deg) scale(.8)}
+.sk-prev-frost::after{content:"";position:absolute;top:10px;left:-10%;right:-10%;height:22px;background:linear-gradient(90deg,transparent,rgba(63,224,197,.7),rgba(142,124,255,.6),transparent);filter:blur(6px)}
+.sk-name{font-weight:800;font-size:.98rem;margin-top:.2rem}
+.sk-name em{font-style:normal;color:var(--pine)}
+.sk-blurb{font-size:.8rem;color:var(--muted);line-height:1.35}
+.skin-row{display:flex;align-items:center;gap:.8rem;padding:1rem 1.2rem}
+.skin-row .g-t{flex:1;min-width:0;display:flex;flex-direction:column}
+.skin-row small{color:var(--muted);font-size:.85rem}
+.sk-dots{display:flex}
+.sk-dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--card);margin-left:-5px}
+.sk-dots i:first-child{margin-left:0}
+
+/* ==========================================================================
+   NORDIC — light and calm: white, spruce and lingonberry, straw himmeli, Jost.
+   ========================================================================== */
+[data-skin="nordic"]{
+  --night:#1E2A2C;--night-2:#26363A;--holly:#B23A3A;--holly-dk:#8E2C2C;--gold:#D9B77A;--gold-dk:#B08F52;
+  --snow:#FFFFFF;--frost:#C9D3CF;--ink:#1E2A2C;--muted:#66706F;--line:#E1E3DE;--pine:#2E4A42;--field:#FFFFFF;--card:#FFFFFF;
+  --page:#F1F2EF;--on-page:#1E2A2C;--radius-tag:10px;
+  --tint-red:#F6E6E4;--tint-paper:#F3F3EF;--tint-gold:#F7F1E4;--tint-green:#E6EDE9;--line-2:#D6D9D3;
+  --font-display:"Jost","Figtree",system-ui,sans-serif;color-scheme:light;
+}
+[data-skin="nordic"] body{background-color:var(--page);background-image:none}
+[data-skin="nordic"] .topbar{background:rgba(255,255,255,.88);border-bottom:1px solid var(--line)}
+[data-skin="nordic"] .brand,[data-skin="nordic"] .topnav a,[data-skin="nordic"] .topnav button,[data-skin="nordic"] .jingle-btn{color:var(--ink)}
+[data-skin="nordic"] .topnav a,[data-skin="nordic"] .topnav button,[data-skin="nordic"] .jingle-btn{border-color:rgba(30,42,44,.18)}
+[data-skin="nordic"] .topnav a.gold{color:var(--ink)}
+[data-skin="nordic"] .brand{font-weight:500;letter-spacing:-.01em}
+[data-skin="nordic"] .scene{background:linear-gradient(180deg,#FBFBF9 0%,#F1F3F0 70%,#E9ECE8 100%);color:var(--ink)}
+[data-skin="nordic"] .scene .sc-classic{display:none}
+[data-skin="nordic"] .scene .sc-nordic{display:inline}
+[data-skin="nordic"] .nd-sun{fill:#F3E3C7;opacity:.75}
+[data-skin="nordic"] .nd-line{fill:none;stroke:#2E4A42;stroke-width:2;stroke-linejoin:round;opacity:.5}
+[data-skin="nordic"] .nd-straw line{stroke:#B08F52;stroke-width:1}
+[data-skin="nordic"] .nd-straw path{fill:none;stroke:#B08F52;stroke-width:2;stroke-linejoin:round}
+[data-skin="nordic"] .flake{display:none}
+[data-skin="nordic"] .scene h1{color:var(--ink);text-shadow:none;font-weight:500;letter-spacing:-.03em}
+[data-skin="nordic"] .scene .lede,[data-skin="nordic"] .scene .hint{color:var(--muted)}
+[data-skin="nordic"] .scene .facts span{background:#fff;border-color:var(--line);color:var(--ink)}
+[data-skin="nordic"] .scene .facts b,[data-skin="nordic"] .scene .proof b{color:var(--holly)}
+[data-skin="nordic"] .card{box-shadow:0 1px 2px rgba(30,42,44,.04),0 8px 24px -16px rgba(30,42,44,.18);border:1px solid var(--line)}
+[data-skin="nordic"] .card.wrapped{border-top:3px solid var(--holly);padding-top:1.6rem}
+[data-skin="nordic"] .card.wrapped::after{top:-15px;width:22px;height:30px;margin-left:-11px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 30'%3E%3Cpath d='M11 1 L1 15 L11 29 L21 15 Z M11 1 L11 29 M1 15 L21 15' fill='%23FFFFFF' stroke='%23B08F52' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center/contain}
+[data-skin="nordic"] .card h2{font-weight:500;letter-spacing:-.01em}
+[data-skin="nordic"] .btn{border-radius:10px}
+[data-skin="nordic"] .btn.red,[data-skin="nordic"] .btn.gold{box-shadow:none}
+[data-skin="nordic"] .btn.gold{color:var(--ink)}
+[data-skin="nordic"] .btn.ghost-light{border-color:rgba(30,42,44,.25);color:var(--ink)}
+[data-skin="nordic"] input,[data-skin="nordic"] textarea,[data-skin="nordic"] select{border-width:1.5px;border-radius:10px}
+[data-skin="nordic"] .section-title,[data-skin="nordic"] .factline,[data-skin="nordic"] .faces,[data-skin="nordic"] .today-head h2,
+[data-skin="nordic"] .g-manage-h,[data-skin="nordic"] .me-foot .confirm,[data-skin="nordic"] .ig-note b,[data-skin="nordic"] .footer-logo{color:var(--ink)}
+[data-skin="nordic"] .today-head,[data-skin="nordic"] .today-head .muted,[data-skin="nordic"] .scene .proof span,[data-skin="nordic"] .footer,[data-skin="nordic"] .footer a,
+[data-skin="nordic"] .me-foot,[data-skin="nordic"] .me-foot a,[data-skin="nordic"] .me-foot button,[data-skin="nordic"] .me-foot span{color:var(--muted)!important}
+[data-skin="nordic"] .tabs{background:#fff;border-color:var(--line)}
+[data-skin="nordic"] .tabs button{color:var(--muted)}
+[data-skin="nordic"] .tabs button[aria-selected="true"]{background:var(--night-2);color:#fff}
+[data-skin="nordic"] .scene .facts span,[data-skin="nordic"] .hero-jingle{border-color:rgba(30,42,44,.25)}
+[data-skin="nordic"] .byline,[data-skin="nordic"] .section-sub,[data-skin="nordic"] .also,[data-skin="nordic"] .gm-doors + .hint,
+[data-skin="nordic"] .g-manage>.hint,[data-skin="nordic"] .g-ask,[data-skin="nordic"] .me-foot>button,[data-skin="nordic"] .me-foot>a,[data-skin="nordic"] .me-foot .mf{color:var(--muted)}
+[data-skin="nordic"] .apptabs,[data-skin="nordic"] .tabbar{box-shadow:0 -6px 20px -14px rgba(30,42,44,.25)}
+[data-skin="nordic"] .dash-now{background:var(--night-2)}
+[data-skin="nordic"] .ss-logo svg [fill="#C0283C"]{fill:var(--holly)}
+
+/* ==========================================================================
+   NORTHERN LIGHTS — wintry, not Christmassy: night blue, ice, an aurora; Marcellus.
+   ========================================================================== */
+[data-skin="frost"]{
+  --night:#071020;--night-2:#132443;--holly:#D9466F;--holly-dk:#A8304F;--gold:#9FE3E8;--gold-dk:#5FB3BC;
+  --snow:#F2F7FC;--frost:#B9CDE3;--ink:#14223A;--muted:#5B6B82;--line:#DCE5F0;--pine:#2D5C8F;--field:#FFFFFF;--card:#F5F9FD;
+  --page:#0A1424;--on-page:#F2F7FC;--radius-tag:18px;
+  --tint-red:#FBE6EC;--tint-paper:#EAF0F7;--tint-gold:#E3F6F8;--tint-green:#E2EFF6;--line-2:#C8D4E2;
+  --font-display:"Marcellus",Georgia,serif;
+}
+[data-skin="frost"] body{background-color:var(--page);
+  background-image:radial-gradient(ellipse at 15% 0%,rgba(63,224,197,.10),transparent 45%),radial-gradient(ellipse at 90% 10%,rgba(142,124,255,.10),transparent 45%)}
+[data-skin="frost"] .topbar{background:rgba(10,20,36,.84);border-bottom:1px solid rgba(159,227,232,.22)}
+[data-skin="frost"] .scene{background:linear-gradient(180deg,#040A15 0%,#0A1424 60%,#10203A 100%)}
+[data-skin="frost"] .scene .sc-classic{display:none}
+[data-skin="frost"] .scene .sc-frost{display:inline}
+[data-skin="frost"] .fr-aurora{animation:aurora 14s ease-in-out infinite alternate}
+@keyframes aurora{from{transform:translateX(-30px)}to{transform:translateX(40px)}}
+[data-skin="frost"] .flake{color:rgba(220,235,255,.7)}
+[data-skin="frost"] .scene h1{font-weight:400;letter-spacing:.02em;text-shadow:0 0 28px rgba(159,227,232,.35),0 4px 18px rgba(0,0,0,.5)}
+[data-skin="frost"] .scene .lede{color:var(--frost)}
+[data-skin="frost"] .card{box-shadow:0 18px 44px -20px rgba(0,0,0,.7);border:1px solid rgba(255,255,255,.6)}
+[data-skin="frost"] .card.wrapped{border-top:4px solid var(--gold-dk)}
+[data-skin="frost"] .card.wrapped::after{top:-20px;width:34px;height:34px;margin-left:-17px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-20 -20 40 40'%3E%3Ccircle r='19' fill='%230A1424'/%3E%3Cg stroke='%239FE3E8' stroke-width='2' stroke-linecap='round' fill='none'%3E%3Cpath d='M0-13V13M-11.3-6.5L11.3 6.5M-11.3 6.5L11.3-6.5M0-8l3-3M0-8l-3-3M0 8l3 3M0 8l-3 3'/%3E%3C/g%3E%3C/svg%3E") no-repeat center/contain}
+[data-skin="frost"] .card h2{font-weight:400;letter-spacing:.01em;color:#1E3F66}
+[data-skin="frost"] .card.night h2,[data-skin="frost"] .person-card h2{color:var(--gold)}
+[data-skin="frost"] .btn.gold{color:#071020}
+[data-skin="frost"] .btn.red{box-shadow:0 4px 0 var(--holly-dk)}
+[data-skin="frost"] .footer,[data-skin="frost"] .footer a{color:var(--frost)}
+
+/* ---------- shared bits for the non-Christmas looks ---------- */
+[data-skin] .ld-xmas{font-size:0}
+[data-skin] .ld-xmas::after{content:"Just a moment…";font-size:1rem}
+[data-skin="nordic"] .hw-canvas{background:radial-gradient(circle at 50% 0%,#3A5A50 0%,#2A3F3A 55%,#1E2A2C 100%)}
+[data-skin="frost"] .hw-canvas{background:radial-gradient(circle at 50% 0%,#1E3F66 0%,#132443 55%,#0A1424 100%)}

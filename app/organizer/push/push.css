@@ -1,0 +1,19 @@
+/* Super organizer: push notifications list and editor (shares the Emails page styles) */
+.pu-ico{flex:none;width:40px;height:40px;border-radius:10px}
+.em-list button{justify-content:flex-start}
+.em-list .em-main{flex:1}
+.em-label{font-weight:700;font-size:.88rem;margin:0 0 .4rem}
+.pu-icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.2rem,1fr));gap:.45rem;margin-bottom:1rem}
+.pu-icons button{display:grid;justify-items:center;gap:.25rem;font:inherit;font-size:.74rem;font-weight:600;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:.45rem .25rem;cursor:pointer}
+.pu-icons button img{border-radius:10px}
+.pu-icons button.on{border-color:var(--pine);box-shadow:0 0 0 3px rgba(31,90,68,.18)}
+.pu-icons button:focus-visible{outline:2px solid var(--pine);outline-offset:2px}
+.pu-phone{background:linear-gradient(160deg,#173F31,#0B231C 70%);border-radius:28px;padding:1.4rem .8rem 3rem;max-width:22rem;box-shadow:0 20px 40px -24px rgba(0,0,0,.6)}
+.pu-time{text-align:center;color:#fff;font-size:2.8rem;font-weight:300;letter-spacing:.02em;margin-bottom:1.2rem}
+.pu-note{display:flex;gap:.65rem;align-items:flex-start;background:rgba(255,255,255,.86);backdrop-filter:blur(6px);border-radius:18px;padding:.7rem .8rem;color:#111}
+.pu-note img{flex:none;border-radius:9px}
+.pu-txt{min-width:0;flex:1}
+.pu-app{display:flex;justify-content:space-between;font-size:.72rem;color:#555;margin-bottom:.1rem}
+.pu-txt b{display:block;font-size:.92rem;line-height:1.25;overflow-wrap:anywhere}
+.pu-txt p{margin:.1rem 0 0;font-size:.88rem;line-height:1.3;overflow-wrap:anywhere}
+@media (max-width:900px){.em-edit{grid-template-columns:1fr}.em-preview{position:static}}

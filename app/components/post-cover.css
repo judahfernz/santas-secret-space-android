@@ -1,0 +1,17 @@
+/* PostCover: the drawn thumbnail on blog cards */
+.pc{position:relative;display:grid;place-items:center;aspect-ratio:16/9;width:100%;overflow:hidden;border-radius:14px;isolation:isolate;
+  background:radial-gradient(120% 90% at 30% 15%,var(--pc-hi) 0,transparent 60%),linear-gradient(160deg,var(--pc-a),var(--pc-b))}
+.pc-pine{--pc-a:#1F5A44;--pc-b:#0E3326;--pc-hi:#3E8A69}
+.pc-berry{--pc-a:#A3243B;--pc-b:#5E1222;--pc-hi:#D9566B}
+.pc-night{--pc-a:#16335C;--pc-b:#081627;--pc-hi:#2F5A91}
+.pc-ember{--pc-a:#C9772A;--pc-b:#7A3B12;--pc-hi:#F2B160}
+.pc-frost{--pc-a:#4E7C93;--pc-b:#22414F;--pc-hi:#8FBBD0}
+/* falling snow: two layers of dots */
+.pc-snow{position:absolute;inset:0;z-index:-1;opacity:.55;
+  background-image:radial-gradient(circle,#fff 0 1.4px,transparent 1.6px),radial-gradient(circle,#fff 0 1px,transparent 1.2px);
+  background-size:38px 38px,23px 23px;background-position:0 0,11px 17px}
+/* the snowy hill at the bottom */
+.pc::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-38%;height:60%;border-radius:50%;background:#FFF8EC;opacity:.92;z-index:-1}
+.pc-emoji{font-size:clamp(2.6rem,7vw,3.4rem);line-height:1;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35));transform:translateY(-8%)}
+.pc-big .pc-emoji{font-size:clamp(3.4rem,10vw,5.6rem)}
+.pc-tag{position:absolute;left:.7rem;top:.7rem;padding:.2rem .6rem;border-radius:999px;background:rgba(255,248,236,.92);color:#1F2A33;font-size:.74rem;font-weight:700}

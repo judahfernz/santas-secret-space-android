@@ -1,0 +1,93 @@
+import { sql, ensureUser, firstName } from "@/lib/db";
+import { ensureGroupTables, groupBySlug, memberRow, log } from "@/lib/groups";
+import { ensureCardTables, currentTable, isOpen, tableView, createTable, join, leave, start, deal, move, skip, spin, setBet, giveChips, finish, clog, GAMES, START_CHIPS } from "@/lib/cards";
+import { pushTo } from "@/lib/push";
+import { route, json, fail, body, clip, baseUrl } from "@/lib/util";
+import { viewerOf } from "@/lib/watch"; // ?watch=1: the onlooker view (13 Dec 2026)
+
+export const dynamic = "force-dynamic";
+
+// Live card tables: Texas Hold'em and Blackjack (9 Dec 2026), Roulette (15 Dec 2026). ?game=holdem|blackjack|roulette. Group members only.
+async function gate(email, slug) {
+  await ensureGroupTables(); await ensureCardTables();
+  const g = await groupBySlug(slug);
+  if (!g) return { err: fail("This group doesn’t exist.", 404) };
+  const me = await ensureUser(email);
+  if (!(await memberRow(g.id, me.id))) return { err: fail("This group is invite-only. Ask a member to invite you.", 403) };
+  return { g, me };
+}
+const gameOf = v => (GAMES[v] ? v : null);
+
+async function callEveryone(group, me, t, url, why) {
+  const rows = await sql`SELECT user_id FROM group_members WHERE group_id = ${group.id} AND left_at IS NULL AND user_id <> ${me.id}`;
+  const who = firstName(me.name) || "Someone";
+  const G = GAMES[t.game];
+  await Promise.allSettled(rows.map(r => pushTo(r.user_id, "game_nudge", { title: `${G.emoji} ${t.name}: pull up a chair!`, line: `${who} is dealing ${G.name} in ${group.name}. Everyone starts with ${t.start_chips} chips. Tap to ${t.game === "roulette" ? "place your bets" : "sit down"}.`, who, game: t.name }, url)));
+  await clog(t.id, me.id, "notified", { why, people: rows.length });
+  return { people: rows.length };
+}
+
+export const GET = route(async (request, { email, params }) => {
+  const { g, me, err } = await gate(email, params.slug);
+  if (err) return err;
+  const q = new URL(request.url).searchParams;
+  // The strip on Home and Games: any table that's open or being played.
+  if (q.get("lite")) {
+    const out = [];
+    for (const game of Object.keys(GAMES)) {
+      const t = await currentTable(g.id, game);
+      if (!isOpen(t)) continue;
+      const n = (await sql`SELECT count(*)::int AS n FROM card_seats WHERE table_id = ${t.id} AND left_at IS NULL`)[0].n;
+      const d = (await sql`SELECT name, email FROM users WHERE id = ${t.dealer_id}`)[0];
+      out.push({ game, path: GAMES[game].path, name: t.name, status: t.status, players: n, hand: t.hand_n, dealer: d ? firstName(d.name) || String(d.email).split("@")[0] : "Someone" });
+    }
+    return json({ tables: out });
+  }
+  const game = gameOf(q.get("game"));
+  if (!game) return fail("Which game?");
+  const t = await currentTable(g.id, game);
+  return json({ table: t ? await tableView(g, viewerOf(request, me), t) : null, open: isOpen(t), group: { name: g.name, slug: g.slug }, startChips: START_CHIPS, now: new Date().toISOString() });
+}, { auth: true });
+
+export const POST = route(async (request, { email, params }) => {
+  const { g, me, err } = await gate(email, params.slug);
+  if (err) return err;
+  const b = await body(request);
+  const game = gameOf(b.game);
+  if (!game) return fail("Which game?");
+  const url = `${baseUrl(request)}/g/${g.slug}/${GAMES[game].path}`;
+  let t = await currentTable(g.id, game);
+  const view = async (extra = {}) => { t = await currentTable(g.id, game); return json({ table: t ? await tableView(g, me, t) : null, open: isOpen(t), ...extra }); };
+  if (b.action === "create") {
+    if (isOpen(t)) return fail(`A ${GAMES[game].name} table is already open in this group.`);
+    t = await createTable(g, me, game, { name: clip(b.name, 60), startChips: b.startChips, sb: b.sb, bb: b.bb, minBet: b.minBet, maxBet: b.maxBet, dealerPlays: b.dealerPlays !== false });
+    await log(g.id, me.id, "cards-created", { table: t.id, game });
+    callEveryone(g, me, t, url, "opened").catch(() => {});
+    return view();
+  }
+  if (!t) return fail(`There’s no ${GAMES[game].name} table in this group yet.`);
+  if (!isOpen(t)) return fail("This game has finished.");
+  const dealer = String(t.dealer_id) === String(me.id);
+  if (["start", "deal", "spin", "skip", "give", "notify", "end"].includes(b.action) && !dealer) return fail("Only the dealer can do that.", 403);
+  let r = {};
+  switch (b.action) {
+    case "join": r = await join(t, me); break;
+    case "leave": r = await leave(t, me); break;
+    case "start": r = await start(t, me); break;
+    case "deal": r = await deal(t, me); break;
+    case "move": r = await move(t, me, { move: String(b.move || ""), to: b.to, spot: b.spot, amount: b.amount }); break;
+    case "bet": r = await setBet(t, me, b.amount); break;
+    case "skip": r = await skip(t, me); break;
+    case "spin": r = await spin(t, me); break;
+    case "give": r = await giveChips(t, me, String(b.userId || ""), b.amount); break;
+    case "notify": {
+      const recent = await sql`SELECT 1 FROM card_log WHERE table_id = ${t.id} AND action = 'notified' AND at > now() - interval '3 minutes'`;
+      if (recent.length) return fail("Everyone was just told. Try again in a few minutes.");
+      r = { notified: await callEveryone(g, me, t, url, "dealer") }; break;
+    }
+    case "end": r = await finish(t, me); await log(g.id, me.id, "cards-ended", { table: t.id, game }); break;
+    default: return fail("Unknown action.");
+  }
+  if (r && r.error) return fail(r.error);
+  return view(r && r.notified ? { notified: r.notified } : {});
+}, { auth: true });

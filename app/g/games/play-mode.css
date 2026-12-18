@@ -1,0 +1,94 @@
+/* Full-screen play on a phone (17 Dec 2026), see PlayMode.js. html.play hides the site around the game so the game
+   fills one screen: Genius 10 and Live Tombola lay themselves out below. Nothing about the games changes. */
+.pm-go{font:inherit;font-weight:800;font-size:.92rem;display:inline-flex;align-items:center;gap:.4rem;border-radius:999px;cursor:pointer;
+  border:2px solid var(--gold);background:color-mix(in srgb,var(--gold) 18%,#fff);color:var(--ink,#1d2b25);padding:.45rem 1rem;margin:0 auto}
+.pm-go span{font-size:1.05rem;line-height:1}
+.pm-row{display:flex;justify-content:center}
+.pm-bar{display:none}
+
+html.play .topbar,html.play .apptabs,html.play .footer,html.play .wayf,html.play header.scene,html.play .ip-wrap,html.play .pm-row,html.play .g-scene-tabs{display:none!important}
+html.play,html.play body{background:var(--night)}
+html.play body{overflow:hidden;overscroll-behavior:none}
+html.play .g-inner{padding-bottom:0}
+html.play .pm-bar{display:flex;align-items:center;gap:.6rem;flex:none;color:#fff;padding:0 .1rem}
+.pm-title{flex:1;min-width:0;display:flex;align-items:baseline;gap:.5rem;white-space:nowrap;overflow:hidden}
+.pm-title b{font-size:1rem;overflow:hidden;text-overflow:ellipsis}
+.pm-title small{opacity:.75;font-weight:700;font-size:.8rem;overflow:hidden;text-overflow:ellipsis}
+.pm-exit{flex:none;font:inherit;font-weight:800;font-size:.8rem;border-radius:999px;border:1.5px solid rgba(255,255,255,.45);background:rgba(255,255,255,.1);color:#fff;padding:.3rem .7rem;cursor:pointer}
+/* The page becomes one screen: a column that fills the height, with safe areas on notched phones. */
+html.play main.page{margin:0 auto;max-width:44rem;height:100dvh;display:flex;flex-direction:column;gap:.5rem;overflow:hidden;
+  padding:calc(.45rem + env(safe-area-inset-top)) .6rem calc(.5rem + env(safe-area-inset-bottom))}
+:where(html.play main.page) > *{margin:0;flex:none}
+
+/* ---------- Genius 10 ---------- */
+html.play .tn-rules,html.play .tn-tvhint,html.play .tn-view,html.play .tn-foot{display:none!important}
+html.play .tn-scores li{min-width:3.9rem;padding:.25rem .45rem;font-size:.8rem}
+html.play .tn-scores li.now{padding-top:.5rem}
+@media (max-height:600px){html.play .tn-q{padding:.3rem .5rem;margin-bottom:.3rem}html.play .tn-scores li small{display:none}html.play .btn.tn-passbtn{padding:.55rem}html.play .tn-label{-webkit-line-clamp:2}}
+html.play .tn-scores li span{font-size:1.05rem}
+html.play .card{padding:.6rem .8rem}
+html.play .tn-turn{display:flex;align-items:center;gap:.6rem}
+html.play .tn-turn .tn-now{flex:1;margin:0;font-size:1rem}
+html.play .tn-turn .hint{display:none}
+html.play .tn-turn .tn-how{display:block}
+/* The card takes whatever height is left; its ten answers share it in a 2 × 5 grid. */
+html.play .tn-box{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:.5rem;border-radius:18px}
+html.play .tn-q{flex:none;padding:.45rem .6rem;margin-bottom:.45rem}
+html.play .tn-q p{font-size:clamp(.92rem,4vw,1.08rem);margin-top:.2rem}
+html.play .tn-pegs{flex:1 1 auto;min-height:0;grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,minmax(0,1fr));gap:.4rem}
+html.play .tn-pegs li{min-height:0}
+html.play .tn-peg{min-height:0;padding:.3rem .45rem;overflow:hidden}
+html.play .tn-label{font-size:clamp(.78rem,3.6vw,.92rem);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+html.play .tn-ans{font-size:.76rem}
+html.play .tn-dot{width:1.45rem;height:1.45rem;font-size:.72rem}
+html.play .btn.tn-passbtn{flex:none;padding:.75rem;margin:0}
+html.play .tn-handoff{padding:.8rem}
+html.play .tn-handoff .tn-who{font-size:clamp(1.6rem,8vw,2.2rem);margin:.1rem 0}
+html.play .tn-handoff .hint{margin:.2rem 0 .5rem}
+html.play .tn-handoff .btn.wide{margin:0}
+html.play .tn-last{margin:0 0 .4rem;padding:.4rem .6rem;font-size:.88rem}
+/* Answering: the card on its own in the middle of the screen. */
+html.play .tn-reveal{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;overflow:auto}
+html.play .tn-end,html.play .tn-over{flex:0 1 auto;min-height:0;overflow:auto}
+html.play .tn-end + .tn-box,html.play .tn-over + .tn-box{flex:1 1 40%}
+
+/* ---------- Live Tombola ---------- */
+html.play .tb-live{flex:none;padding:.5rem .6rem}
+html.play .tb-stage{flex-wrap:nowrap;gap:.6rem;padding:0;justify-content:center}
+html.play .tb-callno{display:none}
+html.play .tb-cage{width:86px;height:98px}
+html.play .tb-ball{width:4.4rem;height:4.4rem;font-size:1.9rem}
+html.play .tb-ballbox{min-width:0;flex:1;max-width:14rem;gap:.15rem}
+html.play .tb-ballbox small{font-size:.8rem}
+html.play .tb-recent{margin:.35rem 0 0;font-size:.78rem;flex-wrap:nowrap;overflow-x:auto}
+html.play .tb-chip{width:1.7rem;height:1.7rem;font-size:.75rem;flex:none}
+html.play .tb-chartbtn{padding:.2rem .55rem;font-size:.75rem;flex:none}
+html.play .tb-roomnote{display:none}
+html.play .tb-caller{margin:.45rem auto 0;max-width:none}
+html.play .tb-roll{padding:.7rem 1rem;font-size:1.05rem}
+html.play .tb-caller-row{margin-top:.35rem}
+html.play .tb-held{padding:.4rem .6rem;margin:0 0 .4rem;flex-direction:row;flex-wrap:wrap;justify-content:center;gap:.3rem .6rem}
+html.play .tb-held span{display:none}
+html.play .tb-held b{font-size:1.1rem}
+html.play .tb-live .tb-notify{display:none}
+/* Tickets, the caller's claim checker and the prize list scroll inside the rest of the screen. */
+html.play .tb-rest{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:.6rem;border-radius:14px}
+html.play .tb-rest > *{margin:0}
+html.play .tb-mine-head h2{font-size:1rem}
+html.play .tb-mine .hint.on-page{display:none}
+html.play .tb-tickets{gap:.5rem;margin-top:.35rem}
+html.play .tb-ticket{padding:.35rem .4rem .45rem}
+html.play .tb-thead{margin-bottom:.2rem}
+html.play .tb-cell{aspect-ratio:1/.92;font-size:clamp(.85rem,3.8vw,1.05rem)}
+html.play .tb-ctrl{margin-top:.35rem}
+html.play .tb-notify.slim{display:none}
+
+/* Game tools row (18 Dec 2026): switches left, full screen right, one slim line */
+.gt-row{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin:0 0 .6rem}
+.gt-left{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;min-width:0}
+.gt-full{display:inline-flex;align-items:center;gap:.35rem;flex:none;font:inherit;font-weight:700;font-size:.82rem;color:#fff;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.45);border-radius:999px;padding:.4rem .75rem;cursor:pointer}
+.gt-full:hover{background:rgba(255,255,255,.2)}
+html.play .gt-row{display:none}
+.gt-tabs{margin:0}
+.gt-tabs button{padding:.3rem .7rem;font-size:.82rem}
+@media (min-width:701px){.g-inner.in-game .gt-tabs{display:none}}

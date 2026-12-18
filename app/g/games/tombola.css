@@ -1,0 +1,218 @@
+/* Live Tombola (7 Dec 2026): an original brass-and-glass cage that turns while a ball is coming, ornament-style balls
+   with a white face for the number, and paper tickets. Follows every look's --holly, --gold, --night and --card. */
+
+.tb-stage{display:flex;align-items:center;justify-content:center;gap:1.4rem;padding:.6rem 0 .2rem;flex-wrap:wrap}
+.tb-stage.compact{gap:1rem;padding:.2rem 0}
+
+/* The cage */
+.tb-cage{position:relative;width:170px;height:190px;flex:none}
+.tb-stage.compact .tb-cage{width:120px;height:136px}
+/* No backdrop (from 7 Dec 2026): just the brass rim and wires, so the page shows through. The balls are drawn on a canvas. */
+.tb-drum{position:absolute;left:0;right:0;top:0;aspect-ratio:1;border-radius:50%;background:none;
+  box-shadow:inset 0 0 0 5px var(--gold),inset 0 0 0 7px color-mix(in srgb,var(--gold) 60%,#000)}
+.tb-balls{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tb-wires{position:absolute;inset:4px;border-radius:50%;pointer-events:none;transform:rotate(var(--spin,0rad));
+  background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--gold) 80%,transparent) 0 1.6deg,transparent 1.6deg 30deg);
+  -webkit-mask:radial-gradient(circle,transparent 0 8%,#000 9%);mask:radial-gradient(circle,transparent 0 8%,#000 9%)}
+.tb-wires::after{content:"";position:absolute;left:50%;top:50%;width:12%;height:12%;margin:-6% 0 0 -6%;border-radius:50%;background:var(--gold)}
+/* Which call we're on, with a little turning cage while it rolls. */
+.tb-callno{flex-basis:100%;display:flex;align-items:center;justify-content:center;gap:.45rem;font-weight:800;font-size:1.05rem;color:var(--ink)}
+.tb-callno small{font-weight:600;color:var(--muted)}
+.tb-callno.rolling{color:var(--holly)}
+.tb-spinner{position:relative;flex:none;width:1.25rem;height:1.25rem;border-radius:50%;box-shadow:inset 0 0 0 2px var(--gold);animation:tb-spin .6s linear infinite}
+.tb-spinner i{position:absolute;width:.36rem;height:.36rem;border-radius:50%;background:var(--holly);left:.15rem;top:.15rem}
+.tb-spinner i:nth-child(2){background:#2E8A64;left:.72rem;top:.3rem}.tb-spinner i:nth-child(3){background:#D9A33A;left:.4rem;top:.72rem}
+.tb-stage.compact .tb-callno{font-size:.95rem}
+.tb-handle{position:absolute;top:44%;right:-14px;width:22px;height:10px;border-radius:5px;background:var(--gold);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.tb-handle::after{content:"";position:absolute;right:-6px;top:-10px;width:10px;height:28px;border-radius:5px;background:var(--holly)}
+.tb-cage.turning .tb-handle::after{animation:tb-crank .7s linear infinite;transform-origin:50% 50%}
+.tb-stand{position:absolute;bottom:0;left:22%;right:22%;height:24px;border-radius:6px 6px 12px 12px;background:linear-gradient(180deg,var(--holly),var(--holly-dk,#7a1525));box-shadow:inset 0 0 0 3px var(--gold)}
+@keyframes tb-spin{to{transform:rotate(360deg)}}
+@keyframes tb-jiggle{from{translate:0 0}to{translate:3px -4px}}
+@keyframes tb-crank{to{transform:rotate(360deg)}}
+
+/* Balls */
+.b0{--bc:#C0283C}.b1{--bc:#D9A33A}.b2{--bc:#2E8A64}.b3{--bc:#2F6FB5}.b4{--bc:#7D4CB0}
+.tb-ballbox{display:flex;flex-direction:column;align-items:center;gap:.35rem;min-width:9rem}
+.tb-ball{--bc:var(--holly);width:6.4rem;height:6.4rem;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:2.6rem;color:#222;
+  background:radial-gradient(circle at 50% 50%,#fff 0 46%,transparent 47%),radial-gradient(circle at 32% 28%,#fff9 0 10%,transparent 11%),var(--bc);
+  box-shadow:inset -6px -8px 0 rgba(0,0,0,.18),0 14px 22px -12px rgba(0,0,0,.6);font-variant-numeric:tabular-nums}
+.tb-stage.compact .tb-ball{width:4.8rem;height:4.8rem;font-size:2rem}
+.tb-ball.ghost{background:radial-gradient(circle at 50% 50%,#fff 0 46%,transparent 47%),color-mix(in srgb,var(--muted) 45%,transparent);color:var(--muted);font-size:2rem}
+.tb-ball.pop{animation:tb-pop 1s cubic-bezier(.2,1.6,.4,1)}
+@keyframes tb-pop{0%{transform:translateY(-40px) scale(.2);opacity:0}60%{transform:translateY(4px) scale(1.12);opacity:1}100%{transform:none}}
+.tb-ballbox small{font-weight:700;color:var(--ink);text-align:center;max-width:12rem}
+.tb-count{font-size:.8rem;color:var(--muted);font-weight:700}
+
+/* Caller and recent balls */
+.tb-live{text-align:center}
+.tb-caller{margin:.8rem auto 0;max-width:420px}
+.tb-roll{width:100%;font-size:1.15rem;padding:.9rem 1rem}
+.tb-caller-row label{display:inline-flex;align-items:center;gap:.3rem;margin:0;font-weight:700}
+.tb-caller-row select{width:auto}
+.tb-caller-row{display:flex;justify-content:space-between;align-items:center;gap:.6rem;margin-top:.6rem;flex-wrap:wrap}
+.tb-caller-row select{margin-left:.35rem;font:inherit;padding:.3rem .4rem;border-radius:8px}
+.tb-recent{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.35rem;margin:.8rem 0 0;color:var(--muted);font-size:.85rem}
+.tb-chip{font-style:normal;width:2rem;height:2rem;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:.85rem;color:#222;
+  background:radial-gradient(circle,#fff 0 52%,var(--bc) 53%)}
+
+/* Tickets */
+.tb-mine{margin:1rem 0}
+.tb-mine-head{display:flex;justify-content:space-between;align-items:center;gap:.6rem;color:var(--on-page,#fff)}
+.tb-mine-head h2{margin:0;color:inherit}
+.tb-mine-head .check{color:inherit;font-weight:700;display:inline-flex;align-items:center;gap:.4rem;margin:0;white-space:nowrap}
+.hint.on-page{color:var(--on-page,#fff);opacity:.8}
+.tb-tickets{display:grid;gap:.9rem;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));margin-top:.6rem}
+.tb-ticket{background:var(--card);border-radius:14px;padding:.55rem .6rem .7rem;box-shadow:0 10px 24px -18px rgba(0,0,0,.7);border:2px solid color-mix(in srgb,var(--gold) 70%,transparent)}
+.tb-ticket.won{border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 40%,transparent),0 10px 24px -18px rgba(0,0,0,.7)}
+.tb-thead{display:flex;justify-content:space-between;gap:.5rem;font-size:.78rem;font-weight:800;color:var(--muted);margin:0 .1rem .35rem}
+.tb-thead b{color:var(--holly)}
+.tb-grid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px}
+.tb-cell{aspect-ratio:1/1.05;min-width:0;width:100%;margin:0;line-height:1;box-sizing:border-box;border:0;border-radius:6px;font:inherit;font-weight:800;font-size:clamp(.8rem,3.4vw,1rem);display:grid;place-items:center;
+  background:color-mix(in srgb,var(--gold) 14%,#fff);color:#1d2b25;cursor:pointer;position:relative;font-variant-numeric:tabular-nums;padding:0}
+.tb-cell.empty{background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--holly) 10%,transparent) 0 4px,transparent 4px 8px);cursor:default}
+.tb-cell.hint{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--gold) 80%,transparent);animation:tb-glow 1.6s ease-in-out infinite alternate}
+.tb-cell.marked{background:var(--holly);color:#fff}
+.tb-cell.marked::after{content:"";position:absolute;inset:18%;border-radius:50%;border:2px solid rgba(255,255,255,.7)}
+.tb-cell.wrong{background:color-mix(in srgb,var(--muted) 45%,#fff);color:#333}
+.tb-cell:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+@keyframes tb-glow{to{box-shadow:inset 0 0 0 2px var(--gold),0 0 10px -2px var(--gold)}}
+@media (prefers-reduced-motion:reduce){.tb-spinner,.tb-cell.hint,.tb-ball.pop,.tb-cage.turning .tb-handle::after{animation:none}}
+
+/* Joining and setup */
+.tb-join{text-align:center}
+.tb-join .seg,.tb-setup .seg{justify-content:center}
+.tb-join .btn{margin-top:.4rem}
+.tb-setup .seg-field{border:0;padding:0;margin:1rem 0 0}
+.tb-setup .seg-field legend{font-weight:800;margin-bottom:.4rem}
+.tb-setup .seg{justify-content:flex-start}
+.tb-prizes{border:0;padding:0;margin:1rem 0 0;display:grid;gap:.45rem;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.tb-prizes legend{font-weight:800;margin-bottom:.4rem}
+.tb-prize-pick{display:flex;align-items:flex-start;gap:.6rem;padding:.55rem .6rem;border-radius:12px;border:1.5px solid var(--line);cursor:pointer;background:#fff}
+.tb-prize-pick.on{border-color:var(--holly);background:color-mix(in srgb,var(--holly) 7%,#fff)}
+.tb-prize-pick input{margin-top:.2rem}
+.tb-prize-pick small{display:block;color:var(--muted);font-size:.8rem;line-height:1.3}
+.tb-prize-pick b small{display:inline}
+
+/* Prize patterns: 3 rows of 5 dots */
+.tb-pat{flex:none;display:inline-flex;flex-direction:column;gap:2px;padding:4px;border-radius:6px;background:color-mix(in srgb,var(--gold) 18%,#fff)}
+.tb-pat > span{display:flex;gap:2px}
+.tb-pat i{width:6px;height:6px;border-radius:50%;background:color-mix(in srgb,var(--muted) 35%,transparent)}
+.tb-pat i.on{background:var(--holly)}
+.tb-pat.cols i{width:4px;height:6px;border-radius:2px}
+.tb-pat.count{width:38px;height:28px;align-items:center;justify-content:center;font-weight:900;color:var(--holly);font-size:1rem}
+
+/* Prize list and results */
+.tb-prizelist ul,.tb-results ul,.tb-howlist{list-style:none;padding:0;margin:.4rem 0 0}
+.tb-prizelist li{display:flex;align-items:center;gap:.7rem;padding:.5rem 0;border-bottom:1px dashed var(--line)}
+.tb-prizelist li:last-child{border-bottom:0}
+.tb-prizelist li.won .tb-pz b::before{content:"🏆 "}
+.tb-pz{flex:1}
+.tb-pz small{color:var(--muted)}
+.tb-pw{display:flex;flex-direction:column;align-items:flex-end;text-align:right}
+.tb-pw small{color:var(--muted);font-weight:400}
+.tb-results li{display:flex;justify-content:space-between;gap:1rem;padding:.35rem 0;border-bottom:1px dashed var(--line)}
+.tb-howlist li{display:flex;gap:.7rem;align-items:flex-start;padding:.35rem 0}
+.tb-how ol li{margin:.4rem 0}
+
+/* Board of 90 */
+.tb-board{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.tb-board span{aspect-ratio:1;display:grid;place-items:center;border-radius:50%;font-weight:700;font-size:.85rem;background:color-mix(in srgb,var(--muted) 14%,transparent);color:var(--muted)}
+.tb-board span.on{background:var(--holly);color:#fff}
+.tb-board span.last{background:var(--gold);color:#222;box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 40%,transparent)}
+.tb-players{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.4rem}
+.tb-players li{background:color-mix(in srgb,var(--gold) 16%,transparent);border-radius:999px;padding:.25rem .7rem;font-weight:700}
+.tb-players small{color:var(--muted);font-weight:400;margin-left:.35rem}
+
+/* Strip and live card on Home / Games */
+.tb-mini{flex:none;width:2.6rem;height:2.6rem;border-radius:50%;display:grid;place-items:center;font-size:1.5rem;background:var(--night);box-shadow:inset 0 0 0 2px var(--gold)}
+.tb-mini.live{animation:tb-bob 1.4s ease-in-out infinite alternate}
+@keyframes tb-bob{to{transform:translateY(-3px) rotate(-8deg)}}
+.tb-home{text-align:center;padding:1rem;margin:1rem 0}
+.tb-home-head{margin:0 0 .3rem;display:flex;align-items:center;justify-content:center;gap:.35rem}
+.tb-livedot{width:.6rem;height:.6rem;border-radius:50%;background:#e23;box-shadow:0 0 0 0 rgba(226,34,51,.6);animation:tb-live 1.4s infinite}
+@keyframes tb-live{to{box-shadow:0 0 0 8px rgba(226,34,51,0)}}
+
+/* Win line */
+.tb-flash{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:60;width:min(22rem,90vw);display:flex;align-items:center;gap:.7rem;
+  background:var(--night);color:#fff;border:2px solid var(--gold);border-radius:20px;padding:1rem 1.1rem;font-weight:800;font-size:1.05rem;line-height:1.3;box-shadow:0 20px 50px -14px rgba(0,0,0,.8);animation:tb-in .4s ease-out}
+.tb-flash.me{background:var(--holly);font-size:1.15rem}
+.tb-flash-ic{font-size:1.8rem;flex:none}
+.tb-flash-t{flex:1}
+.tb-flash-x{flex:none;align-self:flex-start;width:2.2rem;height:2.2rem;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:1rem;font-weight:800;cursor:pointer;animation:tb-fade .3s ease-out}
+@keyframes tb-fade{from{opacity:0}}
+@keyframes tb-in{from{transform:translate(-50%,-40%);opacity:0}}
+@media (max-width:560px){.tb-stage{gap:.8rem}.tb-cage{width:130px;height:146px}.tb-ball{width:5.2rem;height:5.2rem;font-size:2.2rem}.tb-tickets{grid-template-columns:1fr}}
+
+/* Start a game → Live game (7 Dec 2026): four kinds in a 2 × 2 grid, and the Live Tombola pick */
+.gm-create .gm-kinds.gm-kinds{grid-template-columns:repeat(2,1fr)}
+@media (max-width:560px){.gm-create .gm-kinds.gm-kinds{grid-template-columns:1fr}}
+.gm-live{margin-top:1rem}
+.gm-live-pick{display:flex;align-items:center;gap:.8rem;padding:.8rem;border-radius:14px;border:2px solid var(--holly);background:color-mix(in srgb,var(--holly) 6%,#fff);color:inherit;text-decoration:none}
+.gm-live-pick > span:nth-child(2){flex:1;min-width:0}
+.gm-live-pick small{display:block;color:var(--muted);line-height:1.35;margin-top:.15rem}
+.gm-live-ball{--bc:#C0283C;flex:none;width:3.2rem;height:3.2rem;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:1.1rem;color:#222;
+  background:radial-gradient(circle at 50% 50%,#fff 0 46%,transparent 47%),radial-gradient(circle at 32% 28%,#fff9 0 10%,transparent 11%),var(--bc);box-shadow:inset -3px -4px 0 rgba(0,0,0,.18)}
+@media (max-width:560px){.gm-live-pick{flex-wrap:wrap}.gm-live-pick .btn{margin-left:auto}}
+.gm-live-pick + .gm-live-pick{margin-top:.6rem}
+.gm-live-ball.spin{background:var(--night);box-shadow:inset 0 0 0 2px var(--gold);font-size:1.4rem}
+
+/* Physical (in the room) games and the chart (7 Dec 2026) */
+.tb-modes{border:0;padding:0;margin:0 0 .6rem;display:grid;gap:.5rem}
+.tb-modes legend{font-weight:700;margin-bottom:.4rem}
+.tb-mode{display:flex;gap:.7rem;align-items:flex-start;padding:.7rem .8rem;border:2px solid var(--line,#E5DBC6);border-radius:14px;cursor:pointer;background:#fff}
+.tb-mode.on{border-color:#C0283C;background:#FFF5F3}
+.tb-mode input{margin-top:.25rem;width:1.15rem;height:1.15rem;flex:none}
+.tb-mode b{display:block}
+.tb-mode small{display:block;color:#5E6B63;margin-top:.15rem;line-height:1.4}
+.tb-held{display:flex;flex-direction:column;gap:.3rem;padding:.75rem .9rem;margin:0 0 .7rem;border-radius:14px;background:#FFF6E0;border:2px dashed #D9A93A;text-align:center;align-items:center}
+.tb-held b{font-size:1.25rem}
+.tb-held span{font-size:.9rem;color:#5E5236}
+.tb-roomnote{margin:.7rem 0 0;padding:.6rem .8rem;border-radius:12px;background:#F2F8F4;font-size:.92rem;line-height:1.45}
+.tb-recent{display:flex;align-items:center;flex-wrap:wrap;gap:.35rem}
+.tb-chartbtn{margin-left:auto}
+.tb-chart-wrap{position:fixed;inset:0;z-index:80;background:rgba(10,20,15,.55);display:grid;place-items:center;padding:1rem}
+.tb-chart{width:min(30rem,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:18px;padding:1rem 1rem 1.2rem;outline:none;box-shadow:0 20px 50px -20px rgba(0,0,0,.6)}
+.tb-chart-head{display:flex;justify-content:space-between;align-items:center}
+.tb-chart-head h2{margin:0}
+.tb-claims h2{margin-top:0}
+.tb-claim-form{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.tb-claim-form .btn{grid-column:1 / -1}
+.tb-check{margin-top:.8rem;padding:.8rem .9rem;border-radius:14px;display:flex;flex-direction:column;gap:.35rem}
+.tb-check.ok{background:#E8F5EE;border:2px solid #2E8A64}
+.tb-check.no{background:#FDECEC;border:2px solid #C0283C}
+.tb-check .row{margin-top:.3rem;gap:.5rem}
+.tb-claimlog{list-style:none;padding:0;margin:.3rem 0 0;display:grid;gap:.3rem;font-size:.9rem}
+.tb-claimlog li{display:flex;justify-content:space-between;gap:.5rem;padding:.4rem .6rem;border-radius:10px;background:#FBF8F1}
+.tb-claimlog small{color:#5E6B63;flex:none}
+@media (max-width:420px){.tb-claim-form{grid-template-columns:1fr}}
+.tb-entries{margin-top:.8rem;padding:.8rem .9rem;border-radius:14px;background:#FBF8F1;border:1.5px solid #EFE6D2;display:grid;gap:.55rem}
+.tb-entries-head{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem}
+.tb-entries-head b{font-size:1.05rem}
+.tb-entries-head small{color:#5E6B63}
+.tb-joined{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.35rem}
+.tb-joined li{display:inline-flex;align-items:center;gap:.4rem;background:#fff;border:1.5px solid #E5DBC6;border-radius:999px;padding:.2rem .3rem .2rem .7rem;font-size:.9rem;font-weight:600}
+.tb-joined i{font-style:normal;min-width:1.4rem;height:1.4rem;border-radius:999px;background:#1F5A44;color:#fff;font-size:.75rem;font-weight:800;display:grid;place-items:center;padding:0 .3rem}
+.tb-notify{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.tb-notify small{color:#5E6B63;font-size:.82rem;flex:1;min-width:10rem}
+.tb-closed{margin:0;font-weight:700;color:#1F5A44}
+
+/* Caller controls on one screen (18 Dec 2026): ball to read out on one line, Roll, then one row of three */
+.tb-held{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:.3rem .7rem;padding:.5rem .7rem;margin:0 0 .5rem}
+.tb-held b{font-size:1.15rem}
+.tb-ctrl{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;margin-top:.5rem}
+.tb-ctrl .btn{width:100%;padding:.55rem .3rem;font-size:.85rem;line-height:1.15;white-space:normal}
+.tb-ctrl .btn.on{outline:2px solid currentColor;outline-offset:1px}
+.tb-ctrl .confirm{grid-column:1 / -1}
+.tb-auto{display:flex;align-items:center;justify-content:center;gap:.3rem;margin:0;font-weight:700;font-size:.85rem}
+.tb-auto select{width:auto;font:inherit;padding:.3rem .3rem;border-radius:8px}
+.tb-claims{margin-top:.5rem;padding:.7rem;border-radius:14px;background:#FBF8F1;border:1.5px solid #EFE6D2;animation:tb-drop .2s ease-out}
+.tb-claims .hint{margin:0 0 .5rem;font-size:.82rem}
+@media (max-width:420px){.tb-claim-form{grid-template-columns:1fr 1fr}}
+.tb-claim-form select{min-width:0;font-size:.95rem;padding:.5rem .5rem}
+.tb-claimsofar{margin-top:.5rem;font-size:.88rem}
+.tb-claimsofar summary{cursor:pointer;font-weight:700;color:#5E6B63}
+@keyframes tb-drop{from{opacity:0;transform:translateY(-6px)}}
+.tb-notify.slim{margin-top:.5rem;justify-content:center;gap:.4rem}
+.tb-notify.slim .btn{font-size:.8rem;padding:.35rem .7rem}
+@media (prefers-reduced-motion:reduce){.tb-claims,.tb-flash,.tb-flash-x{animation:none}}

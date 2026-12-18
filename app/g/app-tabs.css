@@ -1,0 +1,86 @@
+/* Group page sections: a bottom tab bar on phones, a floating tab row under the header on wide screens.
+   Same look as the tab bar inside a Secret Santa. */
+.apptabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:space-around;background:var(--card);border-top:1px solid var(--line);
+  padding:.4rem .25rem calc(.45rem + env(safe-area-inset-bottom));box-shadow:0 -8px 24px -16px rgba(0,0,0,.4)}
+.apptabs :is(button,a){flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:.1rem;font:inherit;font-size:.74rem;font-weight:700;color:#6F7C75;background:none;border:0;padding:.2rem 0;cursor:pointer;white-space:nowrap}
+.apptabs .ti{position:relative;display:grid;place-items:center;width:44px;height:28px;border-radius:999px}
+.apptabs svg{width:22px;height:22px}
+.apptabs :is(button,a).on{color:var(--holly)}
+.apptabs :is(button,a).on .ti{background:var(--tint-red,#FBE3DF)}
+.apptabs :is(button,a):focus-visible{outline:3px solid var(--gold);outline-offset:-3px;border-radius:12px}
+.g-app{padding-bottom:5.5rem}
+.g-app .footer{padding-bottom:1rem}
+
+/* Me tab */
+.g-me-wish{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.g-manage{margin:2rem 0 1.25rem}
+.g-manage-h{font-size:1.15rem;color:var(--snow);margin:0 0 .2rem}
+.g-manage>.hint{color:var(--frost)}
+
+@media (min-width:900px){
+  .apptabs{position:sticky;top:57px;bottom:auto;margin:-2.6rem auto 0;max-width:40rem;border:1px solid var(--line);border-radius:999px;padding:.3rem;gap:.2rem;box-shadow:0 14px 30px -18px rgba(0,0,0,.6)}
+  .apptabs :is(button,a){flex-direction:row;justify-content:center;gap:.4rem;font-size:.92rem;border-radius:999px;padding:.45rem .6rem}
+  .apptabs .ti{width:auto;height:auto;background:none!important}
+  .apptabs svg{width:20px;height:20px}
+  .apptabs :is(button,a).on{background:var(--tint-red,#FBE3DF)}
+  .g-app{padding-bottom:0}
+  .page.g-app-page{margin-top:.5rem}
+}
+@media (prefers-reduced-motion:no-preference){.apptabs :is(button,a){transition:color .15s}}
+
+/* Unread badge on the Chat tab */
+.apptabs .tn{position:absolute;top:-4px;right:2px;min-width:1.1rem;height:1.1rem;display:grid;place-items:center;font-style:normal;font-size:.66rem;font-weight:800;color:#fff;background:var(--holly);border-radius:999px;padding:0 .25rem;border:2px solid var(--snow)}
+@media (min-width:900px){.apptabs .tn{position:static;border:0;margin-left:.15rem}.apptabs .ti{gap:.3rem;display:inline-flex}}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* People: Everyone / Family tree / Birthdays */
+.pseg{display:flex;gap:.3rem;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:.25rem;margin-top:1.25rem}
+.pseg button{flex:1;font:inherit;font-weight:800;font-size:.9rem;color:#5C6A63;background:none;border:0;border-radius:999px;padding:.5rem .4rem;cursor:pointer;white-space:nowrap}
+.pseg button[aria-pressed="true"]{background:var(--pine);color:#fff}
+.pseg button:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+.g-ask{color:var(--frost);text-align:center;margin:1rem 0 0}
+.g-app .card.th{margin-top:1.25rem}
+.g-app .th-head .g-ico{font-size:1.5rem}
+/* Gift reservations (family groups) */
+.gc-note{margin:.2rem 0 .6rem}
+.gc-row{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin-top:.55rem}
+.gc-tag{display:inline-flex;align-items:center;gap:.25rem;font-size:.8rem;font-weight:800;border-radius:999px;padding:.2rem .65rem;background:var(--tint-paper,#EFE4CC);color:#6F5E3E}
+.gc-tag.bought{background:var(--tint-green,#E3EFE7);color:var(--pine)}
+.wish li.gc-taken{background:var(--tint-paper,#F3F1EC);border-style:dashed;box-shadow:none}
+.wish li.gc-taken .thumb,.wish li.gc-taken .t,.wish li.gc-taken .d,.wish li.gc-taken .meta{opacity:.5;filter:grayscale(.8)}
+.wish li.gc-taken.gc-bought .t{text-decoration:line-through;text-decoration-thickness:1.5px}
+.wish li.gc-mine{border-color:var(--pine);box-shadow:0 0 0 3px rgba(31,90,68,.12)}
+.wish li.gc-mine.gc-bought .thumb,.wish li.gc-mine.gc-bought .t{opacity:.6}
+.g-field.ae select{flex:1;min-width:0}
+.g-field.ae.light{flex-wrap:wrap}
+.g-field.ae.light label{flex-basis:100%;color:#fff;font-weight:700;font-size:.9rem;margin:0}
+.ae-open{color:#FCEFD2;margin-top:.7rem;display:inline-block}
+/* Laptops: Home spreads into two columns (main feed, then people and dates beside it) */
+@media (min-width:1024px){
+  .page.g-app-page.g-wide{max-width:66rem}
+  .g-wide .dash-grid{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:0 1.25rem}
+  .g-wide .dash-now,.g-wide .dash-stats{max-width:none}
+}
+.dash-stats{grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr))}
+
+/* Relatives without an account: their profile actions, edit form and the add form */
+.rp-actions{margin-top:1rem;gap:.5rem}
+.rp-edit,.add-rel{margin-top:1rem;padding:1rem;border:1.5px dashed var(--line);border-radius:14px;background:#FFFDF8}
+.add-rel select,.rp-edit select{width:100%}
+.la-card .g-rows{margin-top:.6rem}
+/* People → Everyone: a member's children without an account sit a little in, under the parent */
+.g-rows li.g-kid{margin-left:1.9rem;position:relative;border-top:0}
+.g-rows li.g-kid::before{content:"";position:absolute;left:-1.05rem;top:0;width:.75rem;height:1.75rem;border-left:2px solid var(--line);border-bottom:2px solid var(--line);border-bottom-left-radius:8px}
+.g-rows li.g-kid .avatar{width:30px;height:30px;font-size:.75rem}
+/* The fold under a parent, and suggestions from other groups */
+.g-rows li.g-kidbar::before{height:1.05rem}
+.g-kidbar button{font:inherit;font-size:.86rem;font-weight:700;color:var(--pine);background:none;border:0;padding:.35rem .2rem;cursor:pointer;text-align:left}
+.g-kidbar button:focus-visible{outline:3px solid var(--gold);outline-offset:1px;border-radius:6px}
+.link-sug{margin-top:.6rem;padding:.8rem .9rem;border:1.5px dashed var(--gold);border-radius:14px;background:var(--tint-gold,#FFFBEF)}
+.link-sug .g-sub{margin-top:0}
+.apptabs a{text-decoration:none}
+
+/* 9 Dec 2026: no marketing footer on app pages (anything with the group or Secret Santa tab bar). Space is kept for the tab bar. */
+body:has(.apptabs) .footer>*,body:has(.tabbar) .footer>*{display:none}
+body:has(.apptabs) .footer,body:has(.tabbar) .footer{padding:0 0 calc(4.5rem + env(safe-area-inset-bottom));margin:0;border:0;background:none;min-height:0}
+@media (min-width:900px){body:has(.apptabs) .footer,body:has(.tabbar) .footer{padding-bottom:2rem}}

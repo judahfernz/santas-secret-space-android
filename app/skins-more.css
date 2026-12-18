@@ -1,0 +1,164 @@
+/* ==========================================================================
+   Three more looks (6 Dec 2026): Pink Pop, Pixel Arcade and Monochrome.
+   Same approach as app/skins.css: each sets data-skin on <html>, swaps the palette and fonts through
+   variables, shows its own header scenery (app/components/Scene.js) and adjusts what sits on the page.
+   Original designs, not tied to any brand or character.
+   ========================================================================== */
+.scene .sc-pinkpop,.scene .sc-arcade,.scene .sc-mono{display:none}
+[data-skin="pinkpop"] .scene .sc-classic,[data-skin="arcade"] .scene .sc-classic,[data-skin="mono"] .scene .sc-classic{display:none}
+[data-skin="pinkpop"] .scene .sc-pinkpop,[data-skin="arcade"] .scene .sc-arcade,[data-skin="mono"] .scene .sc-mono{display:inline}
+
+/* ---------- shared: the two light looks (Pink Pop, Monochrome) ---------- */
+:is([data-skin="pinkpop"],[data-skin="mono"]){color-scheme:light}
+:is([data-skin="pinkpop"],[data-skin="mono"]) body{background-color:var(--page);background-image:none}
+:is([data-skin="pinkpop"],[data-skin="mono"]) .brand,:is([data-skin="pinkpop"],[data-skin="mono"]) .topnav a,
+:is([data-skin="pinkpop"],[data-skin="mono"]) .topnav button,:is([data-skin="pinkpop"],[data-skin="mono"]) .jingle-btn,
+:is([data-skin="pinkpop"],[data-skin="mono"]) .topnav a.gold{color:var(--ink)}
+:is([data-skin="pinkpop"],[data-skin="mono"]) .scene h1{color:var(--ink)}
+:is([data-skin="pinkpop"],[data-skin="mono"]) .scene .lede,:is([data-skin="pinkpop"],[data-skin="mono"]) .scene .hint{color:var(--muted)}
+:is([data-skin="pinkpop"],[data-skin="mono"]) .scene .facts span{background:#fff;border-color:var(--line);color:var(--ink)}
+:is([data-skin="pinkpop"],[data-skin="mono"]) .btn.ghost-light{border-color:var(--line-2);color:var(--ink)}
+:is([data-skin="pinkpop"],[data-skin="mono"]) :is(.section-title,.factline,.faces,.today-head h2,.g-manage-h,.me-foot .confirm,.ig-note b,.footer-logo,.b-related h2){color:var(--ink)}
+:is([data-skin="pinkpop"],[data-skin="mono"]) :is(.today-head,.today-head .muted,.scene .proof span,.footer,.footer a,.me-foot,.me-foot a,.me-foot button,.me-foot span){color:var(--muted)!important}
+:is([data-skin="pinkpop"],[data-skin="mono"]) :is(.byline,.section-sub,.also,.gm-doors + .hint,.g-manage>.hint,.g-ask,.me-foot>button,.me-foot>a,.me-foot .mf,.b-crumb,.b-meta.light){color:var(--muted)}
+:is([data-skin="pinkpop"],[data-skin="mono"]) .tabs{background:#fff;border-color:var(--line)}
+:is([data-skin="pinkpop"],[data-skin="mono"]) .tabs button{color:var(--muted)}
+:is([data-skin="pinkpop"],[data-skin="mono"]) .tabs button[aria-selected="true"]{background:var(--night-2);color:#fff}
+:is([data-skin="pinkpop"],[data-skin="mono"]) :is(.scene .facts span,.hero-jingle){border-color:var(--line-2)}
+/* The "Group: …" link under a Secret Santa's title takes the header's text colour, which is white in the dark looks.
+   On light headers (Nordic too) it needs dark text on a white pill. */
+:is([data-skin="pinkpop"],[data-skin="mono"],[data-skin="nordic"]) .scene .group-pill{color:var(--ink)!important;background:#FFF!important;border-color:var(--line-2)!important}
+
+/* ==========================================================================
+   PINK POP — bubblegum pink, glitter and hearts; Fredoka.
+   ========================================================================== */
+[data-skin="pinkpop"]{
+  --night:#4A1240;--night-2:#7A1F63;--holly:#E6338C;--holly-dk:#B81E6C;--gold:#FF9FCF;--gold-dk:#E66AAA;
+  --snow:#FFFFFF;--frost:#F6C9DF;--ink:#3A1030;--muted:#8A4F76;--line:#F6D3E5;--pine:#C2187A;--field:#FFFFFF;--card:#FFFFFF;
+  --page:#FFE6F2;--on-page:#3A1030;--radius-tag:999px;
+  --tint-red:#FFE0EE;--tint-paper:#FFF3F8;--tint-gold:#FFE9F4;--tint-green:#FBE4F0;--line-2:#F0B9D6;
+  --font-display:"Fredoka","Figtree",system-ui,sans-serif;
+}
+[data-skin="pinkpop"] body{background-image:radial-gradient(circle at 10% 0%,rgba(255,255,255,.7),transparent 40%),radial-gradient(circle at 90% 30%,rgba(255,159,207,.25),transparent 45%)}
+[data-skin="pinkpop"] .topbar{background:rgba(255,240,247,.9);border-bottom:2px solid var(--line)}
+[data-skin="pinkpop"] .topnav a,[data-skin="pinkpop"] .topnav button,[data-skin="pinkpop"] .jingle-btn{border-color:rgba(194,24,122,.25)}
+[data-skin="pinkpop"] .brand{font-weight:600}
+[data-skin="pinkpop"] .scene{background:linear-gradient(180deg,#FFC9E3 0%,#FFDDEE 60%,#FFE6F2 100%)}
+[data-skin="pinkpop"] .pp-heart{transform-box:fill-box;transform-origin:50% 50%;animation:ppFloat 7s ease-in-out infinite}
+@keyframes ppFloat{0%{transform:translateY(0) scale(.9);opacity:0}15%{opacity:.9}100%{transform:translateY(-260px) scale(1.1);opacity:0}}
+[data-skin="pinkpop"] .flake{color:rgba(230,51,140,.45)}
+[data-skin="pinkpop"] .scene h1{font-weight:700;letter-spacing:-.01em;color:var(--holly);text-shadow:0 3px 0 #fff,0 6px 0 rgba(230,51,140,.25)}
+[data-skin="pinkpop"] .scene .invited{color:var(--holly)}
+[data-skin="pinkpop"] .scene .facts b,[data-skin="pinkpop"] .scene .proof b{color:var(--holly)}
+[data-skin="pinkpop"] .card{border-radius:24px;border:2px solid var(--line);box-shadow:0 10px 30px -18px rgba(194,24,122,.45)}
+[data-skin="pinkpop"] .card.wrapped{border-top:4px solid var(--holly)}
+[data-skin="pinkpop"] .card.wrapped::after{top:-18px;width:40px;height:30px;margin-left:-20px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-30 -16 60 44'%3E%3Cpath d='M0 0 C-10 -14 -30 -12 -28 2 C-26 14 -10 10 0 0 Z M0 0 C10 -14 30 -12 28 2 C26 14 10 10 0 0 Z' fill='%23FF6FB1' stroke='%23E6338C' stroke-width='2.5'/%3E%3Ccircle r='6' fill='%23E6338C'/%3E%3C/svg%3E") no-repeat center/contain}
+[data-skin="pinkpop"] .card h2{font-family:var(--font-display);font-weight:600}
+[data-skin="pinkpop"] .btn{border-radius:999px}
+[data-skin="pinkpop"] .btn.red{box-shadow:0 4px 0 var(--holly-dk)}
+[data-skin="pinkpop"] .btn.gold{color:var(--ink);box-shadow:0 4px 0 var(--gold-dk)}
+[data-skin="pinkpop"] input,[data-skin="pinkpop"] textarea,[data-skin="pinkpop"] select{border-radius:14px;border-color:var(--line-2)}
+[data-skin="pinkpop"] .apptabs,[data-skin="pinkpop"] .tabbar{box-shadow:0 -6px 20px -14px rgba(194,24,122,.35)}
+[data-skin="pinkpop"] .dash-now{background:linear-gradient(135deg,#7A1F63,#B81E6C)}
+[data-skin="pinkpop"] .ss-logo svg [fill="#C0283C"]{fill:var(--holly)}
+[data-skin="pinkpop"] .hw-canvas{background:radial-gradient(circle at 50% 0%,#B81E6C 0%,#7A1F63 55%,#4A1240 100%)}
+
+/* ==========================================================================
+   PIXEL ARCADE — 8-bit: pixel letters, neon on a dark screen, square chunky buttons; Pixelify Sans.
+   ========================================================================== */
+[data-skin="arcade"]{
+  --night:#0B0B1E;--night-2:#1C1C44;--holly:#FF3B3B;--holly-dk:#B71C1C;--gold:#FFD23F;--gold-dk:#C99A00;
+  --snow:#FFFFFF;--frost:#B9C2FF;--ink:#111122;--muted:#55557A;--line:#D9D9EA;--pine:#2B59FF;--field:#FFFFFF;--card:#FFFFFF;
+  --page:#10102A;--on-page:#FFFFFF;--radius-tag:0;
+  --tint-red:#FFE3E3;--tint-paper:#F1F1FA;--tint-gold:#FFF6D6;--tint-green:#E2F8EA;--line-2:#C5C5DE;
+  --font-display:"Pixelify Sans","Courier New",monospace;
+}
+[data-skin="arcade"] body{background-color:var(--page);background-image:radial-gradient(rgba(255,255,255,.06) 1px,transparent 1px);background-size:8px 8px}
+[data-skin="arcade"] .topbar{background:rgba(11,11,30,.92);border-bottom:3px solid #3BE8FF}
+[data-skin="arcade"] .brand{font-weight:700;letter-spacing:.02em}
+[data-skin="arcade"] .scene{background:linear-gradient(180deg,#05051A 0%,#120A34 55%,#2A0E4A 100%)}
+[data-skin="arcade"] .scene::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 2px,transparent 2px 4px)}
+[data-skin="arcade"] .scene .inner{position:relative;z-index:2}
+[data-skin="arcade"] .scene .star{animation-timing-function:steps(2)}
+[data-skin="arcade"] .ar-grid{animation:arGrid 1.6s linear infinite}
+@keyframes arGrid{from{transform:translateY(0)}to{transform:translateY(14px)}}
+[data-skin="arcade"] .flake{color:transparent;width:6px;height:6px;background:#fff;font-size:0!important}
+[data-skin="arcade"] .scene h1{font-weight:700;letter-spacing:.02em;color:var(--gold);text-shadow:4px 4px 0 var(--holly),8px 8px 0 #000}
+[data-skin="arcade"] .scene .lede{color:var(--frost)}
+[data-skin="arcade"] .card{border-radius:0;border:3px solid #000;box-shadow:6px 6px 0 #000}
+[data-skin="arcade"] .card.wrapped{border-top:6px solid var(--holly)}
+[data-skin="arcade"] .card.wrapped::after{top:-20px;width:28px;height:28px;margin-left:-14px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' shape-rendering='crispEdges'%3E%3Crect x='1' y='5' width='12' height='9' fill='%23FFD23F'/%3E%3Crect x='6' y='5' width='2' height='9' fill='%23FF3B3B'/%3E%3Crect x='0' y='3' width='14' height='3' fill='%23FFD23F'/%3E%3Crect x='6' y='3' width='2' height='3' fill='%23FF3B3B'/%3E%3Crect x='3' y='1' width='3' height='2' fill='%23FF3B3B'/%3E%3Crect x='8' y='1' width='3' height='2' fill='%23FF3B3B'/%3E%3C/svg%3E") no-repeat center/contain;image-rendering:pixelated}
+[data-skin="arcade"] .card h2{font-family:var(--font-display);font-weight:700;letter-spacing:.01em}
+[data-skin="arcade"] .btn{border-radius:0;border:3px solid #000;box-shadow:4px 4px 0 #000;font-family:var(--font-display);font-weight:700;letter-spacing:.02em}
+[data-skin="arcade"] .btn:active:not(:disabled){transform:translate(3px,3px);box-shadow:1px 1px 0 #000}
+[data-skin="arcade"] .btn.gold{color:#111122}
+[data-skin="arcade"] input,[data-skin="arcade"] textarea,[data-skin="arcade"] select{border-radius:0;border:2px solid #111122}
+[data-skin="arcade"] .tabs,[data-skin="arcade"] .tabs button{border-radius:0}
+[data-skin="arcade"] .toggles button{border-radius:0}
+[data-skin="arcade"] .dash-now{background:#1C1C44;border:3px solid #3BE8FF}
+[data-skin="arcade"] .footer,[data-skin="arcade"] .footer a{color:var(--frost)}
+[data-skin="arcade"] .hw-canvas{background:radial-gradient(circle at 50% 0%,#2A0E4A 0%,#120A34 55%,#05051A 100%)}
+
+/* ==========================================================================
+   MONOCHROME — pure black and white: no colour anywhere; Space Grotesk.
+   The whole page is shown in greyscale too, so photos, emoji and coloured badges lose their colour
+   (except on the page with the Look picker).
+   (A filter on the root element doesn't move anything that's fixed on screen.)
+   ========================================================================== */
+[data-skin="mono"]{
+  --night:#000;--night-2:#000;--holly:#000;--holly-dk:#000;--gold:#FFF;--gold-dk:#000;
+  --snow:#FFF;--frost:#FFF;--ink:#000;--muted:#000;--line:#000;--pine:#000;--field:#FFF;--card:#FFF;
+  --page:#FFF;--on-page:#000;--radius-tag:0;
+  --tint-red:#FFF;--tint-paper:#FFF;--tint-gold:#FFF;--tint-green:#FFF;--line-2:#000;
+  --font-display:"Space Grotesk","Figtree",system-ui,sans-serif;
+}
+/* Greyscale everywhere except on the page with the Look picker, so the other looks still show their colours there. */
+[data-skin="mono"]:not(:has(.sk-grid)){filter:grayscale(1)}
+[data-skin="mono"] .topbar{background:#FFF;border-bottom:1.5px solid #000}
+[data-skin="mono"] .topnav a,[data-skin="mono"] .topnav button,[data-skin="mono"] .jingle-btn{border-color:#000}
+[data-skin="mono"] .brand{font-weight:700;letter-spacing:-.02em}
+[data-skin="mono"] .scene{background:#FFF;border-bottom:1.5px solid #000}
+[data-skin="mono"] .flake,[data-skin="mono"] .drift{display:none}
+[data-skin="mono"] .scene h1{font-weight:700;letter-spacing:-.04em;text-shadow:none}
+/* --gold is white here: gold text sits on black cards. Where gold is a background on white, add a black outline. */
+[data-skin="mono"] .scene .invited{color:#000}
+[data-skin="mono"] .g-kind{border:1.5px solid #000}
+[data-skin="mono"] .wb-cta,[data-skin="mono"] .wb{border-color:#000}
+[data-skin="mono"] .card{border:1.5px solid #000;border-radius:0;box-shadow:none}
+[data-skin="mono"] .card.wrapped{border-top:1.5px solid #000}
+[data-skin="mono"] .card.wrapped::after{display:none}
+[data-skin="mono"] .card h2{font-family:var(--font-display);font-weight:700;letter-spacing:-.02em}
+[data-skin="mono"] .btn{border-radius:0;box-shadow:none!important;border:1.5px solid #000;background:#FFF;color:#000}
+[data-skin="mono"] .btn.red,[data-skin="mono"] .btn.gold{background:#000;color:#FFF}
+[data-skin="mono"] .btn:disabled{background:#FFF;color:#000;opacity:.4}
+[data-skin="mono"] input,[data-skin="mono"] textarea,[data-skin="mono"] select{border:1.5px solid #000;border-radius:0}
+[data-skin="mono"] .toggles button{border-radius:0;border-color:#000}
+[data-skin="mono"] .tabs,[data-skin="mono"] .tabs button{border-radius:0}
+[data-skin="mono"] .apptabs,[data-skin="mono"] .tabbar{box-shadow:none;border-top:1.5px solid #000}
+[data-skin="mono"] .ss-logo svg [fill="#C0283C"]{fill:#000}
+[data-skin="mono"] .hw-canvas{background:#000}
+
+/* ---------- moving previews in the Look picker ---------- */
+/* Pink Pop: hearts and sparkles floating up */
+.sk-prev-pinkpop{background:linear-gradient(180deg,#FFC9E3,#FFE6F2)!important}
+.sk-prev-pinkpop .sk-fx s{bottom:-14px;left:calc(var(--k) * 8.1% + 2%);color:#FF4FA0;font-size:12px;line-height:1;animation:skFloat 4.6s ease-in infinite;animation-delay:calc(var(--k) * -.6s)}
+.sk-prev-pinkpop .sk-fx s::before{content:"♥"}
+.sk-prev-pinkpop .sk-fx s:nth-child(3n)::before{content:"✦";color:#FFFFFF}
+.sk-prev-pinkpop .sk-fx s:nth-child(4n+1){font-size:9px}
+@keyframes skFloat{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-120px) rotate(14deg);opacity:0}}
+/* Pixel Arcade: blinking pixel stars over a scrolling neon grid */
+.sk-prev-arcade .sk-fx::before{content:"";position:absolute;left:0;right:0;bottom:0;height:42%;border-top:2px solid #3BE8FF;
+  background:repeating-linear-gradient(0deg,transparent 0 9px,rgba(255,59,212,.75) 9px 11px),repeating-linear-gradient(90deg,transparent 0 15px,rgba(255,59,212,.55) 15px 17px);
+  animation:skGrid 1.2s linear infinite}
+@keyframes skGrid{from{background-position:0 0,0 0}to{background-position:0 11px,0 0}}
+.sk-prev-arcade .sk-fx s{width:4px;height:4px;background:#FFFFFF;top:calc(var(--k) * 3.2% + 6px);left:calc(var(--k) * 8% + 3%);animation:skBlink 1.4s steps(2) infinite;animation-delay:calc(var(--k) * -.23s)}
+.sk-prev-arcade .sk-fx s:nth-child(4n){background:#FFD23F}
+.sk-prev-arcade .sk-fx s:nth-child(odd){top:calc(var(--k) * 2% + 14px)}
+@keyframes skBlink{0%{opacity:1}100%{opacity:.15}}
+/* Monochrome: a few black dots drifting down a white card, with the panel outlined */
+.sk-prev-mono{box-shadow:inset 0 0 0 1.5px #000}
+.sk-prev-mono i{box-shadow:0 0 0 1.5px #000}
+.sk-prev-mono .sk-fx s{width:4px;height:4px;background:#000;top:-8px;left:calc(var(--k) * 8.1% + 2%);animation:skSnow 6s linear infinite;animation-delay:calc(var(--k) * -.9s)}
+.sk-prev-mono .sk-fx s:nth-child(3n){width:3px;height:3px}

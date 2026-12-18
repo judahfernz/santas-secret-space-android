@@ -1,0 +1,116 @@
+/* The rebuilt landing page (Home2.js), 13 Dec 2026, night. One winter night in five scenes.
+   Night navy and window-light ember, Fraunces for the big words, Figtree for the rest. Everything sits on the
+   night sky; cards are the exception, not the rule. */
+.n{--nnight:#081627;--nnight2:#0E2340;--ember:#F2A13A;--emberlite:#FFD58A;--nsnow:#FFF8EC;--nmute:#B9C6D6;
+  --serif:"Fraunces",Georgia,"Times New Roman",serif;
+  background:linear-gradient(180deg,var(--nnight) 0,var(--nnight2) 38%,#0B2A25 78%,#0E2A22 100%);color:var(--nsnow);overflow-x:clip}
+.n-h1,.n-h2{font-family:var(--serif);font-optical-sizing:auto;font-weight:400;letter-spacing:-.015em;color:var(--nsnow);text-wrap:balance}
+.n-h2{font-size:clamp(2.2rem,6vw,4rem);line-height:1.02;margin:0 0 1rem;text-align:center}
+.n-h2.small{font-size:clamp(1.8rem,4.5vw,2.6rem)}
+.n-sub{color:var(--nmute);text-align:center;font-size:1.1rem;margin:-.2rem auto 2.2rem;max-width:34rem}
+.n-sub.left{text-align:left;margin-left:0}
+[data-reveal]{opacity:0;transform:translateY(28px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--i,0) * .12s)}
+[data-reveal].in{opacity:1;transform:none}
+
+/* 1 · hero */
+.n-hero{position:relative;min-height:100svh;padding:clamp(3.5rem,10vh,7rem) 1rem 3rem;isolation:isolate}
+.n-sky{position:absolute;inset:0;z-index:-1}
+.n-sky img{width:100%;height:100%;object-fit:cover;object-position:50% 70%;display:block}
+.n-sky::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,22,39,.15) 0,rgba(8,22,39,.05) 30%,rgba(8,22,39,.55) 70%,var(--nnight2) 100%)}
+.n-hero-in{max-width:76rem;margin:0 auto;text-align:center}
+.n-h1{font-size:clamp(3rem,10.5vw,8.6rem);line-height:.92;margin:0 auto .9rem;font-weight:350;text-shadow:0 6px 40px rgba(0,0,0,.45);animation:n-rise 1.4s cubic-bezier(.2,.8,.2,1) both}
+.n-h1 span{display:block}
+.n-h1 span:last-child{font-style:italic;font-weight:300;color:var(--emberlite);animation:n-rise 1.4s cubic-bezier(.2,.8,.2,1) .25s both}
+@keyframes n-rise{from{opacity:0;transform:translateY(30px);filter:blur(6px)}}
+.n-lede{max-width:36rem;margin:0 auto 1.1rem;font-size:clamp(1.05rem,2.2vw,1.25rem);line-height:1.5;color:#E5ECF5;text-shadow:0 2px 14px rgba(0,0,0,.6);animation:n-rise 1.2s ease .5s both}
+.n-count{display:flex;justify-content:center;margin-bottom:1rem;animation:n-rise 1.2s ease .7s both}
+.n-count .cd{justify-content:center}
+
+/* the snow globe stage: globe big in the middle, the form beside it on wide screens */
+.n-globe.sg-hero{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);grid-template-areas:"globe panel" "tags panel";align-items:center;text-align:left;max-width:68rem;margin:.5rem auto 0}
+.n-globe .sg-globe{width:min(100%,600px)}
+.n-globe .sg-panel{margin-top:0;align-self:center;border-top-color:var(--ember);box-shadow:0 30px 70px -25px rgba(0,0,0,.85)}
+.n-invite{margin:1.6rem 0 0}
+.n-invite a{color:var(--nmute);text-underline-offset:4px}
+@media (max-width:900px){
+  .n-globe.sg-hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"globe" "tags" "panel";text-align:center}
+  .n-globe .sg-globe{width:min(100%,440px)}
+  .n-globe .sg-panel{text-align:left;margin-top:1.2rem}
+}
+
+/* 2 · three frames */
+.n-frames{padding:clamp(4rem,10vw,7rem) 1rem 2rem;max-width:72rem;margin:0 auto}
+.n-frames ol{list-style:none;margin:2.4rem 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(1rem,2.5vw,2rem)}
+.n-frames li{position:relative;padding-top:.5rem}
+.n-frames img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:22px;display:block;box-shadow:0 30px 60px -30px rgba(0,0,0,.9)}
+.n-num{position:absolute;z-index:1;top:-.9rem;left:-.2rem;font-family:var(--serif);font-style:italic;font-weight:300;font-size:clamp(4.5rem,9vw,7rem);line-height:1;color:var(--emberlite);text-shadow:0 6px 24px rgba(0,0,0,.6)}
+.n-frames b{display:block;font-family:var(--serif);font-weight:500;font-size:1.6rem;margin:1rem 0 .3rem}
+.n-frames p{margin:0;color:var(--nmute);line-height:1.5}
+@media (max-width:760px){.n-frames ol{grid-template-columns:1fr;gap:2.6rem}}
+
+/* 3 · the promise */
+.n-promise{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(1.5rem,6vw,5rem);align-items:center;max-width:62rem;margin:0 auto;padding:clamp(4rem,10vw,7rem) 1.2rem}
+.n-promise .n-h2{text-align:left}
+.n-seal{position:relative;width:clamp(8rem,18vw,12rem);transform:rotate(-8deg);filter:drop-shadow(0 26px 30px rgba(0,0,0,.6));animation:n-sway 5s ease-in-out infinite;transform-origin:50% 0}
+.n-seal img{width:100%;height:auto;display:block}
+.n-seal i{position:absolute;left:50%;top:58%;width:42%;aspect-ratio:1;margin-left:-21%;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#E0485C,#A41C30 60%,#6E0F1E);box-shadow:inset 0 -3px 6px rgba(0,0,0,.35),0 4px 10px rgba(0,0,0,.4)}
+.n-seal i::after{content:"S";position:absolute;inset:0;display:grid;place-items:center;font-family:var(--serif);font-style:italic;font-size:2.2rem;color:rgba(255,220,200,.75)}
+@keyframes n-sway{50%{transform:rotate(-3deg)}}
+.n-vows{list-style:none;padding:0;margin:1.4rem 0 0;display:grid;gap:.8rem}
+.n-vows li{color:var(--nmute);font-size:1.05rem;line-height:1.45}
+.n-vows b{color:var(--emberlite);font-weight:700;margin-right:.5rem}
+@media (max-width:700px){.n-promise{grid-template-columns:1fr;justify-items:center;text-align:center}.n-promise .n-h2{text-align:center}}
+
+/* 4 · the lit windows */
+.n-windows{padding:clamp(3rem,8vw,6rem) 1rem;max-width:76rem;margin:0 auto}
+.n-windows ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(.8rem,2vw,1.4rem)}
+.n-win{display:flex;flex-direction:column;align-items:center;text-align:center;text-decoration:none;color:var(--nsnow);height:100%}
+.n-pane{position:relative;width:100%;aspect-ratio:3/4;border-radius:999px 999px 14px 14px;overflow:hidden;display:grid;place-items:center;
+  border:6px solid #3A2416;box-shadow:inset 0 0 0 2px #5A3A22,0 0 0 1px rgba(0,0,0,.4),0 0 50px 4px rgba(242,161,58,.22);
+  background:radial-gradient(ellipse at 50% 60%,#FFE2A6 0,#F7B65A 38%,#C9702A 75%,#6B3514 100%);transition:box-shadow .3s,transform .3s}
+.n-pane::before,.n-pane::after{content:"";position:absolute;background:#3A2416;z-index:2}
+.n-pane::before{left:50%;top:0;bottom:0;width:5px;margin-left:-2.5px}
+.n-pane::after{left:0;right:0;top:55%;height:5px}
+.n-pane img{width:72%;height:auto;filter:drop-shadow(0 10px 14px rgba(90,40,0,.45));transition:transform .4s cubic-bezier(.3,1.6,.5,1)}
+.n-win:hover .n-pane,.n-win:focus-visible .n-pane{box-shadow:inset 0 0 0 2px #5A3A22,0 0 0 1px rgba(0,0,0,.4),0 0 80px 10px rgba(242,161,58,.45);transform:translateY(-4px)}
+.n-win:hover .n-pane img{transform:scale(1.08) rotate(-4deg)}
+.n-win b{font-family:var(--serif);font-weight:500;font-size:1.2rem;line-height:1.15;margin:1rem 0 .35rem}
+.n-win-p{color:var(--nmute);font-size:.92rem;line-height:1.45}
+.n-windows li[data-reveal] .n-pane{filter:brightness(.35) saturate(.6);transition:filter 1.2s ease calc(var(--i) * .2s + .3s),box-shadow .3s,transform .3s}
+.n-windows li[data-reveal].in .n-pane{filter:none}
+@media (max-width:980px){.n-windows ul{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:600px){.n-windows ul{grid-template-columns:1fr 1fr}.n-windows li:last-child{grid-column:span 2;max-width:50%;margin:0 auto}}
+
+/* 5 · game night */
+.n-games{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:clamp(2rem,6vw,5rem);align-items:center;max-width:70rem;margin:0 auto;padding:clamp(3rem,9vw,6rem) 1.2rem clamp(4rem,10vw,7rem)}
+.n-games .n-h2{text-align:left}
+.n-tickets{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:.5rem}
+.n-tickets a{display:inline-flex;align-items:center;gap:.45rem;padding:.5rem .9rem .5rem .75rem;border-radius:8px;text-decoration:none;color:#fff;font-weight:700;font-size:.92rem;
+  background:var(--c);position:relative;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2);transition:transform .2s}
+.n-tickets a::before,.n-tickets a::after{content:"";position:absolute;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:var(--nnight2)}
+.n-tickets a::before{left:-5px}.n-tickets a::after{right:-5px}
+.n-tickets a[style*="#E3B95A"]{color:#1C2B25}
+.n-tickets a:hover{transform:translateY(-3px) rotate(-1.5deg)}
+.n-slot .sd{width:min(100%,24rem);transform:rotate(2deg)}
+@media (max-width:820px){.n-games{grid-template-columns:1fr}.n-games .n-h2,.n-sub.left{text-align:center;margin-left:auto;margin-right:auto}.n-tickets{justify-content:center}}
+
+/* the last call and the tail */
+.n .fire{margin-top:0}
+.n-last h2{font-family:var(--serif);font-weight:400}
+.n-tail{max-width:46rem;margin:0 auto;padding:5rem 1rem 3rem}
+.n-faq details{border-bottom:1px solid rgba(255,248,236,.14);padding:.2rem 0}
+.n-faq summary{cursor:pointer;padding:1rem 0;font-size:1.1rem;font-weight:600;color:var(--nsnow);list-style:none;display:flex;justify-content:space-between;gap:1rem}
+.n-faq summary::after{content:"+";font-family:var(--serif);font-size:1.6rem;line-height:1;color:var(--emberlite);transition:transform .3s}
+.n-faq details[open] summary::after{transform:rotate(45deg)}
+.n-faq p{color:var(--nmute);margin:0 0 1rem;line-height:1.55}
+.n-more{margin:1.2rem auto 0;display:block;background:none;border:1px solid rgba(255,248,236,.3);color:var(--nsnow);border-radius:999px;padding:.6rem 1.2rem;font:inherit;font-weight:700;cursor:pointer}
+.n-find{max-width:30rem;margin:3.5rem auto 0}
+@media (prefers-reduced-motion:reduce){.n-h1,.n-h1 span:last-child,.n-lede,.n-count,.n-seal{animation:none}[data-reveal]{opacity:1;transform:none;transition:none}}
+
+/* The clips over the steps and the lit windows (14 Dec 2026): they fade in over the still once they play. */
+.n-frame{position:relative;display:block}
+.live-clip{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .8s ease;pointer-events:none}
+.live-clip.is-live{opacity:1}
+.n-frame .live-clip{border-radius:22px}
+.n-pane .live-clip{z-index:1}

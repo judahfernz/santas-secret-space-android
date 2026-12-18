@@ -1,0 +1,12 @@
+
+/* Profile menu: Secret Santas and groups open in place */
+.um-sec{display:flex;flex-direction:column}
+.um-sec-head{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;padding:.5rem .65rem;border:0;background:none;font:inherit;font-weight:600;font-size:.9rem;color:var(--pine);cursor:pointer;border-radius:10px;text-align:left}
+.um-sec-head:hover,.um-sec-head[aria-expanded="true"]{background:var(--tint,#F6EFDF)}
+.um-chev{font-size:.8rem}
+.um-sub{display:flex;flex-direction:column;margin:.15rem 0 .35rem .65rem;padding-left:.55rem;border-left:2px solid var(--line);max-height:45vh;overflow:auto}
+.um-panel .um-sub a{display:flex;flex-direction:column;align-items:flex-start;gap:.05rem;padding:.45rem .55rem;font-weight:600;font-size:.9rem;color:inherit;border-radius:8px;min-height:44px;justify-content:center}
+.um-sub a small{font-weight:400;font-size:.78rem;color:var(--muted)}
+.um-panel .um-sub a.um-sub-all{color:var(--pine);font-size:.85rem;min-height:40px}
+.um-sub-note{margin:.4rem .55rem;font-size:.85rem;color:var(--muted)}
+.um-panel{max-height:calc(100dvh - 88px);overflow-y:auto;overscroll-behavior:contain}

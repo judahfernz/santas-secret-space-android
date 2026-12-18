@@ -1,0 +1,10 @@
+/* Notification switch */
+.push-card{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:.9rem 1rem;margin-top:1rem;display:grid;gap:.6rem}
+.push-card.compact{background:linear-gradient(135deg,var(--tint-green,#E9F3EE),var(--card));border-color:var(--tint-green,#CFE0D6)}
+.pt-text{display:grid;gap:.15rem}
+.pt-text b{color:var(--pine)}
+.pt-text span{color:var(--muted);font-size:.9rem}
+.pt-note{margin:0;font-size:.92rem;background:var(--tint-gold,#FFF6E0);border-radius:10px;padding:.6rem .75rem}
+.pt-on{font-weight:700;color:var(--pine)}
+.push-card .row{align-items:center}
+.push-card .btn{justify-self:start}

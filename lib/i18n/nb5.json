@@ -1,0 +1,1431 @@
+{
+"exact": {
+"What’s something you wish you’d asked your parents?": "Hva er noe du skulle ønske du hadde spurt foreldrene dine om?",
+"What’s something you’re looking forward to?": "Hva er noe du gleder deg til?",
+"What’s the best advice you’ve ever been given?": "Hva er det beste rådet du noen gang har fått?",
+"What’s the best gift you’ve ever received?": "Hva er den beste gaven du noen gang har fått?",
+"What’s the best meal you’ve had this year?": "Hva er det beste måltidet du har spist i år?",
+"What’s the bravest thing you’ve ever done?": "Hva er det modigste du noen gang har gjort?",
+"What’s the funniest thing a child in the family has said?": "Hva er det morsomste et barn i familien har sagt?",
+"What’s the kindest thing a stranger has done for you?": "Hva er det snilleste en fremmed har gjort for deg?",
+"What’s the last thing that made you laugh out loud?": "Hva var det siste som fikk deg til å le høyt?",
+"What’s the most useful thing you own?": "Hva er det mest nyttige du eier?",
+"What’s your favourite photo of the family, and what’s the story behind it?": "Hva er favorittbildet ditt av familien, og hva er historien bak?",
+"What’s your favourite season, and why?": "Hva er favorittårstiden din, og hvorfor?",
+"What’s your favourite thing about this time of year?": "Hva er det beste med denne tiden av året?",
+"What’s your favourite way to spend a lazy morning?": "Hva er din favorittmåte å tilbringe en lat morgen på?",
+"What’s your go-to comfort food?": "Hva er trøstematen din?",
+"What’s your hidden talent?": "Hva er ditt skjulte talent?",
+"What’s your proudest moment this year?": "Hva er ditt stolteste øyeblikk i år?",
+"Which animal would you be, and why?": "Hvilket dyr ville du vært, og hvorfor?",
+"Which board game or card game do you always win?": "Hvilket brettspill eller kortspill vinner du alltid?",
+"Which book would you hand to everyone here?": "Hvilken bok ville du gitt til alle her?",
+"Which dish do you cook best?": "Hvilken rett lager du best?",
+"Which song always gets you dancing?": "Hvilken sang får deg alltid til å danse?",
+"Which three things would you take to a desert island?": "Hvilke tre ting ville du tatt med til en øde øy?",
+"Which year of your life would you relive?": "Hvilket år av livet ditt ville du levd på nytt?",
+"Who in the family do you take after, and how?": "Hvem i familien ligner du på, og hvordan?",
+"Who was your favourite teacher, and why?": "Hvem var favorittæreren din, og hvorfor?",
+"a family": "en familie",
+"a group": "en gruppe",
+"a group of friends": "en vennegjeng",
+"colleagues at work": "kolleger på jobben",
+"coming up": "snart",
+"in 7 days": "om 7 dager",
+"this week": "denne uken",
+"wishlist update": "oppdatering av ønskeliste",
+"wishlist updates": "oppdateringer av ønskelister",
+"The database isn’t connected yet. Add a Neon database to the Vercel project.": "Databasen er ikke koblet til ennå. Legg til en Neon-database i Vercel-prosjektet.",
+"The exclusions leave no fair way to draw names. Remove one or two exclusions and try again.": "Unntakene gjør det umulig å trekke navn rettferdig. Fjern ett eller to unntak og prøv igjen.",
+"The roster is already being locked. Try again in a minute.": "Listen holder allerede på å låses. Prøv igjen om et minutt.",
+"You need at least 3 people (not opted out) to lock the roster.": "Du trenger minst 3 personer (som ikke har meldt seg av) for å låse listen.",
+"your match": "trekningen din",
+"Beauty & self-care": "Skjønnhet og velvære",
+"Books & stationery": "Bøker og papirvarer",
+"Cozy": "Koselig",
+"Elf’s pick": "Alvens valg",
+"Fashion & accessories": "Mote og tilbehør",
+"Fitness & outdoors": "Trening og friluft",
+"For travel": "For reiser",
+"Funny": "Morsomt",
+"Handmade": "Håndlaget",
+"Hobbies & DIY": "Hobby og gjør-det-selv",
+"Home & kitchen": "Hjem og kjøkken",
+"Luxe": "Luksus",
+"Nostalgic": "Nostalgisk",
+"Personalised": "Personlig",
+"Personalised gifts": "Personlige gaver",
+"Pick a price range first.": "Velg en prisklasse først.",
+"Pick at least one kind of gift.": "Velg minst én type gave.",
+"Practical": "Praktisk",
+"Tech & gadgets": "Teknologi og dingser",
+"The elf came back empty-handed. Try again.": "Alven kom tomhendt tilbake. Prøv igjen.",
+"The elf has done a lot of searching for you today. Your saved ideas are all still here; try new searches tomorrow.": "Alven har søkt mye for deg i dag. De lagrede ideene dine er fortsatt her; prøv nye søk i morgen.",
+"The elf’s answer came out garbled. Try again.": "Svaret fra alven ble rotete. Prøv igjen.",
+"The gift elf is resting right now. Try again later.": "Gavealven hviler akkurat nå. Prøv igjen senere.",
+"The gift elf isn’t set up yet. Ask the site owner to add an Anthropic API key.": "Gavealven er ikke satt opp ennå. Be eieren av nettstedet legge til en Anthropic API-nøkkel.",
+"Toys & games": "Leker og spill",
+"anything that suits them best, based on their profile": "det som passer dem best, basert på profilen deres",
+"A group is your family, office or friend circle, kept together year after year. Groups are invite-only: an admin sends personal email invites or shares the group link. Every new Secret Santa in the group reaches everyone with one tap.": "En gruppe er familien, kontoret eller vennegjengen din, samlet år etter år. Grupper er kun for inviterte: en administrator sender personlige invitasjoner på e-post eller deler gruppelenken. Hver ny hemmelig nisse i gruppen når alle med ett trykk.",
+"An AI assistant (Claude) suggests them using only what your person shared: their likes, things to avoid and wishlist. Ideas are saved, so the same search never runs twice. Check prices before you buy.": "En KI-assistent (Claude) foreslår dem ut fra bare det personen din har delt: hva de liker, hva de vil unngå og ønskelisten. Ideene lagres, så det samme søket kjøres aldri to ganger. Sjekk prisene før du kjøper.",
+"Can couples be kept from drawing each other?": "Kan par holdes fra å trekke hverandre?",
+"Can the organizer see who got whom?": "Kan arrangøren se hvem som fikk hvem?",
+"Does everyone need to install something?": "Må alle installere noe?",
+"Is it free?": "Er det gratis?",
+"No. It works in any phone or computer browser. If you’d like it on your home screen, it installs straight from the browser: tap Install on Android or a computer, or on iPhone tap Share, then Add to Home Screen. No app store, no download.": "Nei. Det virker i nettleseren på alle telefoner og datamaskiner. Vil du ha det på hjemskjermen, installeres det rett fra nettleseren: trykk på Installer på Android eller en datamaskin, eller på iPhone trykker du på Del og så Legg til på Hjem-skjerm. Ingen appbutikk, ingen nedlasting.",
+"No. Matches are stored locked, so organizers can join their own Secret Santa without spoiling it. At the end, the organizer can end it and reveal everyone at once.": "Nei. Trekningene lagres låst, så arrangører kan være med i sin egen hemmelige nisse uten å ødelegge den. Til slutt kan arrangøren avslutte og avsløre alle på én gang.",
+"Only people in your groups and Secret Santas, and only the day and month, never the year.": "Bare folk i gruppene og de hemmelige nissene dine, og bare dag og måned, aldri året.",
+"They tap “I can’t take part anymore”, the organizer sees it straight away, and can redraw with one tap. Everyone gets a fresh email.": "De trykker på «Jeg kan ikke være med likevel», arrangøren ser det med en gang og kan trekke på nytt med ett trykk. Alle får en ny e-post.",
+"What are groups?": "Hva er grupper?",
+"What if someone drops out after names are drawn?": "Hva om noen trekker seg etter at navnene er trukket?",
+"Where do the elf’s gift ideas come from?": "Hvor kommer alvens gaveideer fra?",
+"Who can see my birthday?": "Hvem kan se bursdagen min?",
+"Yes. Create as many Secret Santas as you like and invite as many people as you need.": "Ja. Lag så mange hemmelige nisser du vil, og inviter så mange du trenger.",
+"Yes. The organizer adds exclusions before the draw, and names are drawn so those pairs never get each other.": "Ja. Arrangøren legger inn unntak før trekningen, og navnene trekkes slik at de parene aldri får hverandre.",
+"Finished. Open it to see who won": "Ferdig. Åpne det for å se hvem som vant",
+"This game was cancelled": "Dette spillet ble avlyst",
+"anagram races": "anagramløp",
+"and more": "og mer",
+"number puzzles": "tallgåter",
+"odd one out": "finn den som skiller seg ut",
+"quick daily puzzles": "raske daglige oppgaver",
+"the daily word": "dagens ord",
+"30 isn’t a perfect square.": "30 er ikke et kvadrattall.",
+"9 isn’t a prime number.": "9 er ikke et primtall.",
+"A bat is a mammal; the others are birds.": "En flaggermus er et pattedyr; de andre er fugler.",
+"A bell": "En bjelle",
+"A bird": "En fugl",
+"A candle": "Et lys",
+"A circle has no corners.": "En sirkel har ingen hjørner.",
+"A fern doesn’t flower.": "En bregne blomstrer ikke.",
+"A mouse": "En mus",
+"A pickle isn’t sweet.": "En sylteagurk er ikke søt.",
+"A prince": "En prins",
+"A pumpkin is for Halloween.": "Et gresskar hører til halloween.",
+"A salmon is a fish; the others are mammals.": "En laks er en fisk; de andre er pattedyr.",
+"A sock": "En sokk",
+"A soldier king": "En soldatkonge",
+"A star or angel": "En stjerne eller en engel",
+"African elephant": "Afrikansk elefant",
+"Amazon": "Amazonas",
+"Antarctica": "Antarktis",
+"Arctic": "Arktis",
+"Atlantic": "Atlanterhavet",
+"Avocado": "Avokado",
+"Bake": "Bake",
+"Banana": "Banan",
+"Basketball": "Basketball",
+"Bat": "Flaggermus",
+"Bauble": "Julekule",
+"Beanie": "Lue",
+"Biscuit": "Kjeks",
+"Black": "Svart",
+"Blue": "Blå",
+"Boil": "Koke",
+"Boxing": "Boksing",
+"Boxing isn’t a team sport.": "Boksing er ikke en lagidrett.",
+"Brazil": "Brasil",
+"Bread": "Brød",
+"Butter": "Smør",
+"Butter isn’t baked.": "Smør blir ikke bakt.",
+"Cake": "Kake",
+"Calf": "Kalv",
+"Carbon dioxide": "Karbondioksid",
+"Carrot": "Gulrot",
+"Carrot is a vegetable.": "Gulrot er en grønnsak.",
+"Cello": "Cello",
+"Chess": "Sjakk",
+"Chess isn’t played with a ball.": "Sjakk spilles ikke med ball.",
+"China": "Kina",
+"Chop": "Hakke",
+"Chopping doesn’t use heat.": "Hakking bruker ikke varme.",
+"Circle": "Sirkel",
+"Cocoa": "Kakao",
+"Comet": "Komet",
+"Cookie": "Småkake",
+"Copper": "Kobber",
+"Crab": "Krabbe",
+"Crow": "Kråke",
+"Cub": "Unge",
+"Cucumber": "Agurk",
+"Dew": "Dugg",
+"Dolphin": "Delfin",
+"Doughnut": "Smultring",
+"Dove": "Due",
+"Eagle": "Ørn",
+"Egypt": "Egypt",
+"Elephant": "Elefant",
+"Elf": "Alv",
+"England": "England",
+"Europe": "Europa",
+"Everest is a mountain.": "Everest er et fjell.",
+"Fern": "Bregne",
+"Fluorine": "Fluor",
+"Flute": "Fløyte",
+"Football": "Fotball",
+"Frankincense": "Røkelse",
+"Friday": "Fredag",
+"Fry": "Steke",
+"Giraffe": "Sjiraff",
+"Gold": "Gull",
+"Greece": "Hellas",
+"Green": "Grønn",
+"Guitar": "Gitar",
+"Harmonium": "Harmonium",
+"Harp": "Harpe",
+"Helium": "Helium",
+"Hippopotamus": "Flodhest",
+"Hockey": "Hockey",
+"Home Alone": "Alene hjemme",
+"Honey": "Honning",
+"How many colours are usually listed in a rainbow?": "Hvor mange farger regnes vanligvis med i en regnbue?",
+"How many continents are there?": "Hvor mange kontinenter finnes det?",
+"How many days are there in a leap year?": "Hvor mange dager er det i et skuddår?",
+"How many gifts are given in total in ‘The Twelve Days of Christmas’?": "Hvor mange gaver gis det til sammen i «The Twelve Days of Christmas»?",
+"How many legs does a spider have?": "Hvor mange bein har en edderkopp?",
+"How many minutes are there in a day?": "Hvor mange minutter er det i et døgn?",
+"How many players are there in a cricket team on the field?": "Hvor mange spillere har et cricketlag på banen?",
+"How many sides does a hexagon have?": "Hvor mange sider har en sekskant?",
+"Ice": "Is",
+"In which country did the tradition of the Christmas tree begin?": "I hvilket land begynte tradisjonen med juletre?",
+"In which film does Kevin get left home alone at Christmas?": "I hvilken film blir Kevin igjen alene hjemme i julen?",
+"In ‘The Nutcracker’, what does the nutcracker turn into?": "I «Nøtteknekkeren», hva blir nøtteknekkeren til?",
+"Indian": "Indiahavet",
+"Indonesia": "Indonesia",
+"Iron": "Jern",
+"Jingle All the Way": "Jingle All the Way",
+"Joey": "Joey",
+"Jupiter": "Jupiter",
+"Kangaroo": "Kenguru",
+"Kangaroos aren’t from Africa.": "Kenguruer kommer ikke fra Afrika.",
+"Kid": "Kje",
+"Kyoto": "Kyoto",
+"Lead": "Bly",
+"Leo Tolstoy": "Lev Tolstoj",
+"Leopard": "Leopard",
+"Lion": "Løve",
+"Lisbon": "Lisboa",
+"Lisbon is in Europe; the others are South American capitals.": "Lisboa ligger i Europa; de andre er hovedsteder i Sør-Amerika.",
+"Lotus": "Lotus",
+"Mango": "Mango",
+"March is a month.": "Mars er en måned.",
+"Mars": "Mars",
+"Mercury": "Merkur",
+"Milk": "Melk",
+"Mist": "Tåke",
+"Mitten": "Vott",
+"Monday": "Mandag",
+"Moon": "Månen",
+"Mount Everest": "Mount Everest",
+"Myrrh": "Myrra",
+"Neptune": "Neptun",
+"Nile": "Nilen",
+"Nitrogen": "Nitrogen",
+"Octopus": "Blekksprut",
+"Owl": "Ugle",
+"Oxygen": "Oksygen",
+"Oxygen isn’t a metal.": "Oksygen er ikke et metall.",
+"Pacific": "Stillehavet",
+"Papaya": "Papaya",
+"Paris": "Paris",
+"Parrot": "Papegøye",
+"Pea": "Ert",
+"Penguin": "Pingvin",
+"Penguins can’t fly.": "Pingviner kan ikke fly.",
+"Piano": "Piano",
+"Picasso was a painter.": "Picasso var maler.",
+"Pickle": "Sylteagurk",
+"Pink": "Rosa",
+"Pluto": "Pluto",
+"Pluto isn’t a planet any more.": "Pluto er ikke en planet lenger.",
+"Pumpkin": "Gresskar",
+"Python": "Python",
+"Rectangle": "Rektangel",
+"Red": "Rød",
+"Rhinoceros": "Neshorn",
+"Rome": "Roma",
+"Rose": "Rose",
+"Round": "Rund",
+"Salmon": "Laks",
+"Sandal": "Sandal",
+"Sandals aren’t winter wear.": "Sandaler er ikke vintertøy.",
+"Saturn": "Saturn",
+"Scarf": "Skjerf",
+"Seal": "Sel",
+"Seoul is in South Korea; the others are in Japan.": "Seoul ligger i Sør-Korea; de andre ligger i Japan.",
+"Shark": "Hai",
+"Sharks have a backbone.": "Haier har ryggrad.",
+"Silk": "Silke",
+"Silver": "Sølv",
+"South America": "Sør-Amerika",
+"Spaghetti": "Spagetti",
+"Sparrow": "Spurv",
+"Square": "Kvadrat",
+"Squid": "Blekksprut (akkar)",
+"Star": "Stjerne",
+"Steam": "Damp",
+"Sunday": "Søndag",
+"Swift": "Tårnseiler",
+"Sydney isn’t a capital city.": "Sydney er ikke en hovedstad.",
+"Tennis": "Tennis",
+"The Grinch": "Grinchen",
+"The Moon isn’t a planet.": "Månen er ikke en planet.",
+"The others are Santa’s reindeer.": "De andre er julenissens reinsdyr.",
+"The others are big cats.": "De andre er kattedyr.",
+"The others are brass instruments.": "De andre er messinginstrumenter.",
+"The others are made from leaves or beans.": "De andre lages av blader eller bønner.",
+"The others are primary colours of light.": "De andre er lysets primærfarger.",
+"The others are programming languages.": "De andre er programmeringsspråk.",
+"The others are string instruments.": "De andre er strykeinstrumenter.",
+"The others start with J.": "De andre begynner på J.",
+"The others were the wise men’s gifts.": "De andre var gavene fra de vise menn.",
+"Tiger": "Tiger",
+"Tin": "Tinn",
+"Tinsel": "Glitter",
+"Titanic": "Titanic",
+"Tokyo": "Tokyo",
+"Tomato": "Tomat",
+"Triangle": "Trekant",
+"Trombone": "Trombone",
+"Trumpet": "Trompet",
+"Tuba": "Tuba",
+"Tulip": "Tulipan",
+"Venus": "Venus",
+"Viola": "Bratsj",
+"Violin": "Fiolin",
+"Wax only": "Bare voks",
+"Wednesday": "Onsdag",
+"Wednesday comes every week; the others come once a year.": "Onsdag kommer hver uke; de andre kommer én gang i året.",
+"Whale": "Hval",
+"What colour are mistletoe berries?": "Hvilken farge har bærene på misteltein?",
+"What do bees make?": "Hva lager bier?",
+"What do people traditionally put on top of a Christmas tree?": "Hva setter man tradisjonelt på toppen av et juletre?",
+"What is Santa called in France?": "Hva kalles julenissen i Frankrike?",
+"What is a baby kangaroo called?": "Hva kalles en kengurunge?",
+"What is frozen water called?": "Hva kalles frosset vann?",
+"What is the capital of Australia?": "Hva er hovedstaden i Australia?",
+"What is the largest land animal?": "Hva er det største landdyret?",
+"What is the largest ocean on Earth?": "Hva er det største havet på jorden?",
+"What is the main ingredient in guacamole?": "Hva er hovedingrediensen i guacamole?",
+"What is the name of the reindeer with a red nose?": "Hva heter reinsdyret med rød nese?",
+"What is the smallest continent?": "Hva er det minste kontinentet?",
+"What shape is a snowflake usually?": "Hvilken form har et snøfnugg vanligvis?",
+"Which bird is a symbol of peace?": "Hvilken fugl er et symbol på fred?",
+"Which country gifted the Statue of Liberty to the USA?": "Hvilket land ga Frihetsgudinnen til USA?",
+"Which country has the most people (2024 onwards)?": "Hvilket land har flest innbyggere (fra 2024)?",
+"Which country hosted the first modern Olympic Games in 1896?": "Hvilket land var vertskap for de første moderne olympiske lekene i 1896?",
+"Which country is famous for the Christmas Yule Goat?": "Hvilket land er kjent for julebukken av halm?",
+"Which element has the symbol ‘Fe’?": "Hvilket grunnstoff har symbolet «Fe»?",
+"Which famous ship sank in 1912?": "Hvilket kjent skip sank i 1912?",
+"Which gas do plants take in from the air?": "Hvilken gass tar planter opp fra luften?",
+"Which instrument has 88 keys?": "Hvilket instrument har 88 tangenter?",
+"Which is the hottest planet in our solar system?": "Hvilken planet er den varmeste i solsystemet vårt?",
+"Which is the longest river in the world (most common answer)?": "Hvilken elv er verdens lengste (det vanligste svaret)?",
+"Which is the tallest mountain in the world?": "Hvilket fjell er verdens høyeste?",
+"Which planet is known as the Red Planet?": "Hvilken planet er kjent som den røde planeten?",
+"White": "Hvit",
+"Who painted the Mona Lisa?": "Hvem malte Mona Lisa?",
+"Who was the first person to walk on the Moon?": "Hvem var den første som gikk på månen?",
+"Who wrote ‘A Christmas Carol’?": "Hvem skrev «A Christmas Carol» (Et juleeventyr)?",
+"Wolf": "Ulv",
+"Yuri Gagarin": "Jurij Gagarin",
+"Zebra": "Sebra",
+"Christmas around the world": "Jul rundt om i verden",
+"Perfect score": "Alle riktige",
+"Played every day": "Spilte hver dag",
+"films and music": "film og musikk",
+"science and nature": "vitenskap og natur",
+"world cultures": "verdens kulturer",
+"Hit the target with four numbers": "Treff målet med fire tall",
+"Unknown game": "Ukjent spill",
+"Pick a relationship.": "Velg et slektskap.",
+"Pick people from this group.": "Velg personer fra denne gruppen.",
+"Someone can have at most two parents in the tree.": "En person kan ha høyst to foreldre i treet.",
+"Someone in your family": "Noen i familien din",
+"That would make someone their own ancestor.": "Da ville noen blitt sin egen stamfar.",
+"You can only add links that include you. A group admin can add others.": "Du kan bare legge til koblinger som gjelder deg. En gruppeadministrator kan legge til andre.",
+"You can only remove links that include you.": "Du kan bare fjerne koblinger som gjelder deg.",
+"Your group admin": "Gruppeadministratoren din",
+"Couldn’t find that website.": "Fant ikke det nettstedet.",
+"Only normal http(s) links work here.": "Bare vanlige http(s)-lenker virker her.",
+"Product": "Produkt",
+"That doesn’t look like a web link.": "Det ser ikke ut som en nettlenke.",
+"That link can’t be used.": "Den lenken kan ikke brukes.",
+"That shop doesn’t let other sites read its pages. We guessed the name from the link; check it and add the price and picture yourself.": "Den butikken lar ikke andre nettsteder lese sidene sine. Vi gjettet navnet ut fra lenken; sjekk det og legg inn pris og bilde selv.",
+"That shop’s website is busy or down right now, so we couldn’t read the page. We guessed the name from the link; check it and add the price and picture yourself, or try again later.": "Nettsiden til butikken er travel eller nede akkurat nå, så vi fikk ikke lest siden. Vi gjettet navnet ut fra lenken; sjekk det og legg inn pris og bilde selv, eller prøv igjen senere.",
+"Christmas Eve": "Julaften",
+"Light and calm. White, spruce and lingonberry, with straw ornaments.": "Lyst og rolig. Hvitt, gran og tyttebær, med halmpynt.",
+"Midnight pines, holly and gold. The original.": "Midnattsfuru, kristtorn og gull. Originalen.",
+"Nordic": "Nordisk",
+"Northern lights": "Nordlys",
+"Wintry, not Christmassy. Night blue, ice and an aurora.": "Vinterlig, ikke juleaktig. Nattblått, is og nordlys.",
+"A temporary invite can last up to a year.": "En midlertidig invitasjon kan vare opptil ett år.",
+"Pick an end time in the future.": "Velg en sluttid fram i tid.",
+"That end date isn’t valid.": "Den sluttdatoen er ikke gyldig.",
+"Only the super organizer can do that.": "Bare superarrangøren kan gjøre det.",
+"Please sign in first.": "Logg inn først.",
+"Something went wrong.": "Noe gikk galt.",
+"Someone reserved this a moment ago.": "Noen reserverte denne for et øyeblikk siden.",
+"That person isn’t in this Secret Santa.": "Den personen er ikke med i denne hemmelige nissen.",
+"That person isn’t in this group.": "Den personen er ikke i denne gruppen.",
+"That wish isn’t there anymore.": "Det ønsket er ikke der lenger.",
+"That’s your own wish.": "Det er ditt eget ønske.",
+"Animals": "Dyr",
+"Cars & trains": "Biler og tog",
+"Dinosaurs": "Dinosaurer",
+"Dolls & figures": "Dukker og figurer",
+"Jewellery": "Smykker",
+"Lego & building": "Lego og bygging",
+"Outdoor play": "Utelek",
+"Pets": "Kjæledyr",
+"Photography": "Fotografering",
+"Pick a budget first.": "Velg et budsjett først.",
+"Pick at least one thing you’re into.": "Velg minst én ting du liker.",
+"Puzzles": "Puslespill",
+"Science kits": "Vitenskapssett",
+"Space": "Verdensrommet",
+"Sports": "Sport",
+"Stationery": "Papirvarer",
+"That’s plenty of ideas for today! Your saved ones are still here, and you can add wishes by hand.": "Det er mange nok ideer for i dag! De lagrede er fortsatt her, og du kan legge til ønsker for hånd.",
+"The elf came back empty-handed. Try different interests.": "Alven kom tomhendt tilbake. Prøv andre interesser.",
+"The elf is resting right now. Try again later, or add a wish by hand.": "Alven hviler akkurat nå. Prøv igjen senere, eller legg til et ønske for hånd.",
+"The elf isn’t set up yet. Add a few wishes by hand for now.": "Alven er ikke satt opp ennå. Legg til noen ønsker for hånd så lenge.",
+"Ask about sizes and colours. They’ll never know it’s you.": "Spør om størrelser og farger. De får aldri vite at det er deg.",
+"wish": "ønske",
+"wishes": "ønsker",
+"member": "medlem",
+"members": "medlemmer",
+"people": "personer",
+"day": "dag",
+"days": "dager",
+"week": "uke",
+"weeks": "uker",
+"door": "luke",
+"doors": "luker",
+"hour": "time",
+"hours": "timer",
+"minute": "minutt",
+"minutes": "minutter",
+"try": "forsøk",
+"tries": "forsøk",
+"letter": "bokstav",
+"letters": "bokstaver",
+"answer": "svar",
+"answers": "svar",
+"family": "familien",
+"team": "teamet",
+"group": "gruppen",
+"reader": "leser",
+"readers": "lesere",
+"celebration": "feiring",
+"celebrations": "feiringer",
+"idea": "idé",
+"ideas": "ideer",
+"point": "poeng",
+"points": "poeng",
+"game": "spill",
+"games": "spill",
+"child": "barn",
+"children": "barn",
+"Open Santa’s Secret Space": "Åpne Santa’s Secret Space",
+"Read the guide": "Les guiden",
+"Run yours in two minutes": "Kjør din på to minutter",
+"Share one link, draw names in secret, and let everyone keep a wishlist.": "Del én lenke, trekk navn i hemmelighet, og la alle ha en ønskeliste.",
+"Secret Santa guides and gift ideas": "Guider og gaveideer til hemmelig nisse",
+"Rules, budgets, gift ideas and plans for families, friends and offices. A new guide every day.": "Regler, budsjetter, gaveideer og planer for familier, venner og kontorer. En ny guide hver dag.",
+"The elves are still writing. Check back soon.": "Alvene skriver fortsatt. Kom tilbake snart.",
+"In this guide": "I denne guiden",
+"More guides": "Flere guider",
+"Run your Secret Santa here, free": "Kjør den hemmelige nissen din her, gratis",
+"One invite link, a fair secret draw, wishlists and anonymous chat. Even the organizer can’t peek.": "Én invitasjonslenke, en rettferdig hemmelig trekning, ønskelister og anonym chat. Selv arrangøren kan ikke kikke.",
+"min read": "min lesing",
+"Create your Secret Santa": "Lag din hemmelige nisse",
+". The first few words come from": ". De første ordene kommer fra",
+"Create Secret Santa": "Lag hemmelig nisse",
+". The Secret Santa icon appears with your apps.": ". Ikonet for hemmelig nisse dukker opp blant appene dine.",
+". Open it from the new icon to turn on notifications.": ". Åpne den fra det nye ikonet for å slå på varsler.",
+". All done ✨": ". Alt er ferdig ✨",
+". Opens at": ". Åpner kl.",
+". A missed day uses one instead of breaking your streak": ". En dag du går glipp av bruker én i stedet for å bryte rekka",
+". One way:": ". Én måte:",
+"Select the text above to copy it.": "Merk teksten ovenfor for å kopiere den.",
+"Create the group": "Lag gruppen",
+"With this many exclusions, the draw may not find a fair way. If it can’t, it will tell you.": "Med så mange unntak er det ikke sikkert trekningen finner en rettferdig løsning. Hvis den ikke gjør det, sier den fra.",
+"Delete this Secret Santa": "Slett denne hemmelige nissen",
+"Create one and share the invite link.": "Lag en og del invitasjonslenken.",
+"Create and get my invite link": "Lag og få invitasjonslenken min",
+"Create one, share the invite link, and draw names when everyone’s in.": "Lag en, del invitasjonslenken, og trekk navn når alle er med.",
+"of": "av",
+"(you)": "(deg)",
+"you": "deg",
+"has a wishlist": "har en ønskeliste",
+"no wishlist yet": "ingen ønskeliste ennå",
+"are": "er",
+"wishlist": "ønskelisten",
+"Story book": "Fortellingsbok",
+"streak": "rekke",
+"freeze": "frys",
+"freezes": "frys",
+"left": "igjen",
+"speed bonus": "fartsbonus",
+"Message your person…": "Skriv til personen din…",
+"Message your Santa…": "Skriv til nissen din…",
+"Example photo": "Eksempelbilde",
+"↗": "↗",
+"Example photo ·": "Eksempelbilde ·"
+},
+"tpl": [
+[
+", {0} waiting for you",
+", {0} venter på deg"
+],
+[
+"Add a name for {0}.",
+"Legg til et navn for {0}."
+],
+[
+"Added {0}, but the redraw didn’t run:",
+"La til {0}, men den nye trekningen ble ikke gjort:"
+],
+[
+"Check the email for {0}. It doesn’t look right.",
+"Sjekk e-posten for {0}. Den ser ikke riktig ut."
+],
+[
+"The list changed while you were confirming: there are now {0} people. Check the list and try again.",
+"Listen endret seg mens du bekreftet: nå er det {0} personer. Sjekk listen og prøv igjen."
+],
+[
+"{0} (already in)",
+"{0} (allerede med)"
+],
+[
+"{0} (opted out)",
+"{0} (har meldt seg av)"
+],
+[
+"That code isn’t right. {0} {1} left.",
+"Den koden er ikke riktig. {0} {1} igjen."
+],
+[
+"{0} is already on the list.",
+"{0} står allerede på listen."
+],
+[
+"This invite was sent to {0}. Sign in with that email to accept it.",
+"Denne invitasjonen ble sendt til {0}. Logg inn med den e-posten for å godta den."
+],
+[
+", because {0} lives in {1}.",
+", fordi {0} bor i {1}."
+],
+[
+", from your country. {0} hasn’t said where they live.",
+", fra landet ditt. {0} har ikke sagt hvor de bor."
+],
+[
+"5 more {0} ideas",
+"5 flere ideer: {0}"
+],
+[
+"Ask {0} anything: sizes, favourite colours, what they already own. They won’t know it’s you.",
+"Spør {0} om hva som helst: størrelser, favorittfarger, hva de allerede har. De får ikke vite at det er deg."
+],
+[
+"Done! {0} got an email asking for a few wishes. It doesn’t say who asked. You’ll get a nudge when they add some.",
+"Ferdig! {0} fikk en e-post som ber om noen ønsker. Den sier ikke hvem som spurte. Du får en påminnelse når de legger til noe."
+],
+[
+"In {0} days",
+"Om {0} dager"
+],
+[
+"Join our Secret Santa, “{0}”! 🎄 Sign up here before names are drawn:",
+"Bli med i vår hemmelige nisse, «{0}»! 🎄 Meld deg på her før navnene trekkes:"
+],
+[
+"Lovely! {0} will hear a gift is on its way (not who it’s from).",
+"Så fint! {0} får vite at en gave er på vei (ikke hvem den er fra)."
+],
+[
+"Message everyone in {0}…",
+"Skriv til alle i {0}…"
+],
+[
+"Message {0}…",
+"Skriv til {0}…"
+],
+[
+"Noted. {0} will hear their Santa has an idea.",
+"Notert. {0} får vite at nissen deres har en idé."
+],
+[
+"People, the draw and reminders for {0}.",
+"Folk, trekningen og påminnelser for {0}."
+],
+[
+"Say hello to everyone in {0}! Plan the gift exchange, share the excitement, or ask who’s bringing dessert. Everyone here sees your name.",
+"Si hei til alle i {0}! Planlegg gaveutvekslingen, del forventningene, eller spør hvem som tar med dessert. Alle her ser navnet ditt."
+],
+[
+"{0} hasn’t added any wishes yet.",
+"{0} har ikke lagt til noen ønsker ennå."
+],
+[
+"{0} invited you to",
+"{0} har invitert deg til"
+],
+[
+"{0}: {1} days, {2} hours, {3} minutes",
+"{0}: {1} dager, {2} timer, {3} minutter"
+],
+[
+"· {0} bought for you",
+"· {0} kjøpte til deg"
+],
+[
+"Automatic ({0})",
+"Automatisk ({0})"
+],
+[
+"Already added by {0}: {1} {2}.",
+"Allerede lagt til av {0}: {1} {2}."
+],
+[
+"Saved as {0}. Pick the full date to update it.",
+"Lagret som {0}. Velg hele datoen for å oppdatere den."
+],
+[
+"Shared with {0}, so either of you can add it.",
+"Deles med {0}, så begge kan legge den inn."
+],
+[
+"{0} is on for this device. It couldn’t be saved to your account.",
+"{0} er på for denne enheten. Det kunne ikke lagres på kontoen din."
+],
+[
+"{0} is on.",
+"{0} er på."
+],
+[
+"Add to {0}’s list",
+"Legg til på listen til {0}"
+],
+[
+"Added “{0}” 🎁 Add another, or carry on.",
+"La til «{0}» 🎁 Legg til en til, eller fortsett."
+],
+[
+"Added “{0}” 🎁 That shop’s site didn’t answer, so we guessed the name from the link. You can fix it and add a price on your wishlist.",
+"La til «{0}» 🎁 Nettsiden til butikken svarte ikke, så vi gjettet navnet ut fra lenken. Du kan rette det og legge inn en pris på ønskelisten."
+],
+[
+"Help me build {0}’s list",
+"Hjelp meg å lage listen til {0}"
+],
+[
+"More ideas for {0}?",
+"Flere ideer til {0}?"
+],
+[
+"Not sure what to put on {0}’s list?",
+"Usikker på hva du skal sette på listen til {0}?"
+],
+[
+"Pick a budget and what {0} is into. Santa’s elf suggests things for the list.",
+"Velg et budsjett og hva {0} liker. Nissens alv foreslår ting til listen."
+],
+[
+"What is {0} into?",
+"Hva liker {0}?"
+],
+[
+"Added to {0}’s wishlist! 🎄",
+"Lagt til på ønskelisten til {0}! 🎄"
+],
+[
+"Paste a link to something {0} would love",
+"Lim inn en lenke til noe {0} ønsker seg"
+],
+[
+"Wants it {0} out of 5",
+"Ønsker seg den {0} av 5"
+],
+[
+"Wants it {0}/5",
+"Ønsker seg den {0}/5"
+],
+[
+"{0} is happy with anything you pick. Add hints and a budget.",
+"{0} er fornøyd med hva du enn velger. Legg til hint og et budsjett."
+],
+[
+"{0} of 5",
+"{0} av 5"
+],
+[
+"{0}’s wishlist is empty. Add a few ideas so the family knows what to get.",
+"Ønskelisten til {0} er tom. Legg til noen ideer så familien vet hva de skal kjøpe."
+],
+[
+"Days in a row on which at least {0} of you played",
+"Dager på rad der minst {0} av dere spilte"
+],
+[
+"Make {0} an organizer of this game?",
+"Gjøre {0} til arrangør av dette spillet?"
+],
+[
+"Nudge saved. {0} hasn’t turned on notifications, so tell them in the chat too.",
+"Puffet er lagret. {0} har ikke slått på varsler, så si fra i chatten også."
+],
+[
+"Nudged {0} 👋",
+"Puffet på {0} 👋"
+],
+[
+"Play together to start a {0} streak.",
+"Spill sammen for å starte en rekke for {0}."
+],
+[
+"Play {0} with {1} 🎄 A quick puzzle a day on Santa’s Secret Space.",
+"Spill {0} med {1} 🎄 En rask oppgave hver dag på Santa’s Secret Space."
+],
+[
+"Remove {0} as an organizer?",
+"Fjerne {0} som arrangør?"
+],
+[
+"Send it to your {0} chat. The link shows the game’s picture and where it’s up to. Only people in {1} can open it and play.",
+"Send den til chatten for {0}. Lenken viser spillets bilde og hvor langt det har kommet. Bare folk i {1} kan åpne det og spille."
+],
+[
+"The {0} streak grows each day at least {1} of you play. {2} played today.",
+"Rekka til {0} vokser hver dag minst {1} av dere spiller. {2} har spilt i dag."
+],
+[
+"played, {0} points",
+"spilt, {0} poeng"
+],
+[
+"{0} can now help run this game.",
+"{0} kan nå hjelpe til med å styre dette spillet."
+],
+[
+"{0} is no longer an organizer.",
+"{0} er ikke lenger arrangør."
+],
+[
+"{0} is over. See who won 🏆",
+"{0} er over. Se hvem som vant 🏆"
+],
+[
+"{0} pts",
+"{0} p"
+],
+[
+"{0}, open now",
+"{0}, åpen nå"
+],
+[
+"Ask {0}.",
+"Spør {0}."
+],
+[
+"Edit {0}’s wishlist",
+"Rediger ønskelisten til {0}"
+],
+[
+"Empty for now. Everyone in {0} will see it.",
+"Tom foreløpig. Alle i {0} kommer til å se den."
+],
+[
+"Invite sent to {0}.",
+"Invitasjon sendt til {0}."
+],
+[
+"Join {0} on Santa’s Secret Space 🎄",
+"Bli med i {0} på Santa’s Secret Space 🎄"
+],
+[
+"Keep {0} in the group for good?",
+"Beholde {0} i gruppen for godt?"
+],
+[
+"Leave {0}?",
+"Gå ut av {0}?"
+],
+[
+"Make {0} an admin? They can invite, remove people and change the group.",
+"Gjøre {0} til administrator? De kan invitere, fjerne folk og endre gruppen."
+],
+[
+"Remove {0} as an admin?",
+"Fjerne {0} som administrator?"
+],
+[
+"Remove {0} from the group?",
+"Fjerne {0} fra gruppen?"
+],
+[
+"Remove {0}?",
+"Fjerne {0}?"
+],
+[
+"Say hello to everyone in {0}! Plan the gift exchange, share photos of the tree, or ask who’s bringing dessert.",
+"Si hei til alle i {0}! Planlegg gaveutvekslingen, del bilder av juletreet, eller spør hvem som tar med dessert."
+],
+[
+"Show all {0} ▸",
+"Vis alle {0} ▸"
+],
+[
+"Start {0}’s wishlist",
+"Start ønskelisten til {0}"
+],
+[
+"Started! {0} {1} emailed to join.",
+"Startet! {0} {1} fikk e-post om å bli med."
+],
+[
+"The last one was {0}. A group admin can start the next.",
+"Den forrige var {0}. En gruppeadministrator kan starte den neste."
+],
+[
+"When {0}’s access ends",
+"Når tilgangen til {0} slutter"
+],
+[
+"You’re in {0}! 🎄",
+"Du er med i {0}! 🎄"
+],
+[
+"in {0} days",
+"om {0} dager"
+],
+[
+"in {0} months",
+"om {0} måneder"
+],
+[
+"{0} and {1} are married",
+"{0} og {1} er gift"
+],
+[
+"{0} children",
+"{0} barn"
+],
+[
+"{0} emailed to join.",
+"{0} fikk e-post om å bli med."
+],
+[
+"{0} is no longer an admin.",
+"{0} er ikke lenger administrator."
+],
+[
+"{0} is now a permanent member.",
+"{0} er nå et permanent medlem."
+],
+[
+"{0} is now an admin.",
+"{0} er nå administrator."
+],
+[
+"{0} of {1} {2} in{3}{4}.",
+"{0} av {1} {2} med{3}{4}."
+],
+[
+"{0} people are buying gifts{1}.",
+"{0} personer kjøper gaver{1}."
+],
+[
+"{0} stays until {1}.",
+"{0} blir værende til {1}."
+],
+[
+"{0} {1}. Everyone in {2} can see it.",
+"{0} {1}. Alle i {2} kan se den."
+],
+[
+"Pick yours below, or add your own ({0}).",
+"Velg deres nedenfor, eller legg til deres egne ({0})."
+],
+[
+"Stop marking {0}?",
+"Slutte å markere {0}?"
+],
+[
+"e.g. The book {0} mentioned at lunch",
+"f.eks. Boken {0} nevnte i lunsjen"
+],
+[
+"{0} added.",
+"{0} lagt til."
+],
+[
+"{0} marked",
+"{0} markert"
+],
+[
+"{0} of the {1} {2} answered. Answer to see what they said.",
+"{0} i {1} {2} har svart. Svar for å se hva de sa."
+],
+[
+"{0} {1} gift exchange",
+"Gaveutveksling: {0} {1}"
+],
+[
+"You scored {0} today",
+"Du fikk {0} i dag"
+],
+[
+"{0} won",
+"{0} vant"
+],
+[
+"+ {0} speed bonus",
+"+ {0} i fartsbonus"
+],
+[
+"Close: you made {0}.",
+"Nesten: du fikk {0}."
+],
+[
+"Got it in {0}!",
+"Klarte det på {0}!"
+],
+[
+"Type the word ({0} letters)",
+"Skriv ordet ({0} bokstaver)"
+],
+[
+"You made {0}. Not close enough this time.",
+"Du fikk {0}. Ikke nærme nok denne gangen."
+],
+[
+"{0} of {1} right",
+"{0} av {1} riktige"
+],
+[
+"{0} {1} left.",
+"{0} {1} igjen."
+],
+[
+"🔥 {0} in a row",
+"🔥 {0} på rad"
+],
+[
+"{0} am",
+"kl. {0}"
+],
+[
+"{0} pm",
+"kl. {0}"
+],
+[
+"This invite is for {0}. Use that email.",
+"Denne invitasjonen er for {0}. Bruk den e-posten."
+],
+[
+"and {0} more",
+"og {0} til"
+],
+[
+"Added {0} and redrew for {1} people. {2} of {3} emails sent.",
+"La til {0} og trakk på nytt for {1} personer. {2} av {3} e-poster sendt."
+],
+[
+"It locks again on {0}.",
+"Den låses igjen {0}."
+],
+[
+"Redraw for {0} people? Everyone gets a new match, and chats start fresh.",
+"Trekke på nytt for {0} personer? Alle får en ny person, og chattene starter på nytt."
+],
+[
+"Skipped: {0}.",
+"Hoppet over: {0}."
+],
+[
+", {0} opted out",
+", {0} har meldt seg av"
+],
+[
+"Done! Names drawn for {0} people. {1} of {2} emails sent.",
+"Ferdig! Navn trukket for {0} personer. {1} av {2} e-poster sendt."
+],
+[
+"Drawn {0} for {1} people. {2} of {3} emailed.",
+"Trakk {0} for {1} personer. {2} av {3} fikk e-post."
+],
+[
+"Email sent to {0}.",
+"E-post sendt til {0}."
+],
+[
+"Ended! The full list was emailed to {0} of {1} people.",
+"Avsluttet! Hele listen ble sendt på e-post til {0} av {1} personer."
+],
+[
+"Join our Secret Santa “{0}” 🎁",
+"Bli med i vår hemmelige nisse «{0}» 🎁"
+],
+[
+"Redrawn for {0} people. {1} emails sent.",
+"Trukket på nytt for {0} personer. {1} e-poster sendt."
+],
+[
+"Reminder sent to {0} of {1}.",
+"Påminnelse sendt til {0} av {1}."
+],
+[
+"Results emailed to {0} of {1} people.",
+"Resultatene ble sendt til {0} av {1} personer."
+],
+[
+"Waiting for people to join. You need at least 3 (now {0}).",
+"Venter på at folk blir med. Du trenger minst 3 (nå {0})."
+],
+[
+"{0} is back in.",
+"{0} er med igjen."
+],
+[
+"{0} is no longer a co-organizer.",
+"{0} er ikke lenger medarrangør."
+],
+[
+"{0} is now a co-organizer. They’ll find it in the organizer panel.",
+"{0} er nå medarrangør. De finner den i arrangørpanelet."
+],
+[
+"{0} is opted out.",
+"{0} har meldt seg av."
+],
+[
+"{0} joined",
+"{0} ble med"
+],
+[
+"{0} of {1} bought",
+"{0} av {1} har kjøpt"
+],
+[
+"{0} of {1} emails sent.",
+"{0} av {1} e-poster sendt."
+],
+[
+"{0} opted out",
+"{0} har meldt seg av"
+],
+[
+"{0} was removed.",
+"{0} ble fjernet."
+],
+[
+"{0} {1} in the draw.",
+"{0} {1} med i trekningen."
+],
+[
+"{0} {1} opted out, so someone has no gift.",
+"{0} {1} meldt seg av, så noen har ingen gave."
+],
+[
+"{0}’s Secret Santas",
+"Hemmelige nisser for {0}"
+],
+[
+"Published “{0}”.",
+"Publiserte «{0}»."
+],
+[
+"{0} hidden",
+"{0} skjult"
+],
+[
+"{0} this week",
+"{0} denne uken"
+],
+[
+"+{0} this week",
+"+{0} denne uken"
+],
+[
+"Hi {0} 👋",
+"Hei {0} 👋"
+],
+[
+"admin of {0} · {1} members",
+"administrator for {0} · {1} medlemmer"
+],
+[
+"last 7 days · {0} app installs this month",
+"siste 7 dager · {0} appinstallasjoner denne måneden"
+],
+[
+"{0} members",
+"{0} medlemmer"
+],
+[
+"{0} open, {1} drawn · +{2} this week",
+"{0} åpne, {1} trukket · +{2} denne uken"
+],
+[
+"{0} open, {1} drawn, {2} ended",
+"{0} åpne, {1} trukket, {2} avsluttet"
+],
+[
+"{0} to resend",
+"{0} å sende på nytt"
+],
+[
+"{0} {1} in the last day",
+"{0} {1} siste døgn"
+],
+[
+"{0}{1}% on the week before",
+"{0}{1} % mot uken før"
+],
+[
+"· {0} on the site now",
+"· {0} på nettstedet nå"
+],
+[
+"· {0} views this week",
+"· {0} visninger denne uken"
+],
+[
+", {0} failed",
+", {0} feilet"
+],
+[
+"Visitors per day over {0} days",
+"Besøkende per dag over {0} dager"
+],
+[
+"{0} new",
+"{0} nye"
+],
+[
+"{0} on the site in the last 30 minutes.",
+"{0} på nettstedet de siste 30 minuttene."
+],
+[
+"{0} pages each",
+"{0} sider hver"
+],
+[
+"{0}% of visitors · {1} new accounts",
+"{0} % av besøkende · {1} nye kontoer"
+],
+[
+"{0}:00 – {1} views",
+"{0}:00 – {1} visninger"
+],
+[
+"{0} and up",
+"{0} og oppover"
+],
+[
+"{0} is coming up",
+"{0} nærmer seg"
+],
+[
+"🎁 {0} added new wishes",
+"🎁 {0} har lagt til nye ønsker"
+],
+[
+"💬 {0} {1} to the question of the day",
+"💬 {0} {1} på dagens spørsmål"
+],
+[
+"That’s plenty of {0} ideas. Try a different kind of gift or add a keyword.",
+"Det er mange nok ideer i kategorien {0}. Prøv en annen type gave eller legg til et stikkord."
+],
+[
+"{0}. Next {1} soon",
+"{0}. Neste {1} snart"
+],
+[
+"{0}-day streak",
+"{0} dager på rad"
+],
+[
+"{0}× day winner",
+"Dagens vinner {0} ganger"
+],
+[
+"{0} already bought this.",
+"{0} har allerede kjøpt denne."
+],
+[
+"{0} already reserved this.",
+"{0} har allerede reservert denne."
+],
+[
+"Pick at least one thing {0} is into.",
+"Velg minst én ting {0} liker."
+],
+[
+"{0} January",
+"{0}. januar"
+],
+[
+"{0} February",
+"{0}. februar"
+],
+[
+"{0} March",
+"{0}. mars"
+],
+[
+"{0} April",
+"{0}. april"
+],
+[
+"{0} May",
+"{0}. mai"
+],
+[
+"{0} June",
+"{0}. juni"
+],
+[
+"{0} July",
+"{0}. juli"
+],
+[
+"{0} August",
+"{0}. august"
+],
+[
+"{0} September",
+"{0}. september"
+],
+[
+"{0} October",
+"{0}. oktober"
+],
+[
+"{0} November",
+"{0}. november"
+],
+[
+"{0} December",
+"{0}. desember"
+],
+[
+"{0} min read",
+"{0} min lesing"
+],
+[
+". Next: {0}.",
+". Neste: {0}."
+],
+[
+". Their access ends {0}.",
+". Tilgangen deres slutter {0}."
+],
+[
+". 🔥 {0}-day streak",
+". 🔥 {0} dager på rad"
+],
+[
+"{0} Jan",
+"{0}. jan"
+],
+[
+"{0} Jan {1}",
+"{0}. jan {1}"
+],
+[
+"{0} Feb",
+"{0}. feb"
+],
+[
+"{0} Feb {1}",
+"{0}. feb {1}"
+],
+[
+"{0} Mar",
+"{0}. mar"
+],
+[
+"{0} Mar {1}",
+"{0}. mar {1}"
+],
+[
+"{0} Apr",
+"{0}. apr"
+],
+[
+"{0} Apr {1}",
+"{0}. apr {1}"
+],
+[
+"{0} Jun",
+"{0}. jun"
+],
+[
+"{0} Jun {1}",
+"{0}. jun {1}"
+],
+[
+"{0} Jul",
+"{0}. jul"
+],
+[
+"{0} Jul {1}",
+"{0}. jul {1}"
+],
+[
+"{0} Aug",
+"{0}. aug"
+],
+[
+"{0} Aug {1}",
+"{0}. aug {1}"
+],
+[
+"{0} Sep",
+"{0}. sep"
+],
+[
+"{0} Sep {1}",
+"{0}. sep {1}"
+],
+[
+"{0} Oct",
+"{0}. okt"
+],
+[
+"{0} Oct {1}",
+"{0}. okt {1}"
+],
+[
+"{0} Nov",
+"{0}. nov"
+],
+[
+"{0} Nov {1}",
+"{0}. nov {1}"
+],
+[
+"{0} Dec",
+"{0}. des"
+],
+[
+"{0} Dec {1}",
+"{0}. des {1}"
+],
+[
+"{0} (you)",
+"{0} (deg)"
+],
+[
+", {0} days",
+", {0} dager"
+],
+[
+", {0} day",
+", {0} dag"
+],
+[
+". Saved your streak on {0}",
+". Reddet rekka di på {0}"
+],
+[
+"door {0}",
+"luke {0}"
+],
+[
+"day {0}",
+"dag {0}"
+],
+[
+"{0} wishes",
+"{0} ønsker"
+],
+[
+"{0} wish",
+"{0} ønske"
+],
+[
+"with {0}",
+"med {0}"
+],
+[
+"{0} open",
+"{0} åpne"
+],
+[
+"{0} drawn",
+"{0} trukket"
+],
+[
+"{0} ended",
+"{0} avsluttet"
+],
+[
+"{0} joined. Share the invite link (3 needed to draw)",
+"{0} er med. Del invitasjonslenken (3 trengs for å trekke)"
+],
+[
+". Gift exchange {0}",
+". Gaveutveksling {0}"
+],
+[
+"My Santa view of {0}",
+"Min nissevisning av {0}"
+],
+[
+"You scored {0}",
+"Du fikk {0}"
+],
+[
+"👑 {0} leads with {1}",
+"👑 {0} leder med {1}"
+],
+[
+"in {0} days, {1}",
+"om {0} dager, {1}"
+],
+[
+"in {0} day, {1}",
+"om {0} dag, {1}"
+],
+[
+"{0} on the site now",
+"{0} på nettstedet nå"
+],
+[
+"Story book ({0})",
+"Fortellingsbok ({0})"
+],
+[
+"Day {0}: {1}",
+"Dag {0}: {1}"
+],
+[
+"Starts {0}",
+"Starter {0}"
+],
+[
+"{0} streak freezes left",
+"{0} frys igjen"
+],
+[
+"{0} streak freeze left",
+"{0} frys igjen"
+],
+[
+"{0} Secret Santa",
+"{0} hemmelig nisse"
+],
+[
+"{0} Secret Santas",
+"{0} hemmelige nisser"
+]
+]
+}

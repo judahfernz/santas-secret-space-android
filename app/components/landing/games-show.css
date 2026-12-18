@@ -1,0 +1,102 @@
+/* Games on show (13 Dec 2026): the practice slot machine, the game toys, game cards and the "More than Secret Santa" board. */
+
+/* ---- the practice slot machine ---- */
+.sd{position:relative;width:min(100%,21rem);margin:0 auto;padding:.9rem 3.2rem 1rem 1rem;border-radius:22px;text-align:center;
+  background:linear-gradient(180deg,#C0283C,#8E1A2B);box-shadow:inset 0 2px 0 rgba(255,255,255,.25),inset 0 -6px 0 rgba(0,0,0,.25),0 20px 40px -18px rgba(0,0,0,.7)}
+.sd-top{display:flex;flex-direction:column;align-items:center;gap:.3rem;margin-bottom:.6rem}
+.sd-top b{font-family:var(--font-display);color:#FFE6A8;letter-spacing:.06em;font-size:1.15rem;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.sd-bulbs{display:flex;gap:.45rem}
+.sd-bulbs i{width:8px;height:8px;border-radius:50%;background:#FFD36B;box-shadow:0 0 6px #FFD36B;animation:sd-blink 1.2s steps(2) calc(var(--i) * .1s) infinite}
+@keyframes sd-blink{50%{background:#7a4b12;box-shadow:none}}
+.sd-window{display:flex;gap:.4rem;padding:.45rem;border-radius:14px;background:#2A0E14;box-shadow:inset 0 3px 8px rgba(0,0,0,.6)}
+.sd-reel{flex:1;height:4.2rem;border-radius:10px;overflow:hidden;background:linear-gradient(180deg,#e9dfc8,#fffaf0 30%,#fffaf0 70%,#e9dfc8);position:relative}
+.sd-strip{display:flex;flex-direction:column}
+.sd-strip i{height:4.2rem;display:grid;place-items:center;font-style:normal;font-size:2.3rem;line-height:1}
+.sd-strip.go{animation:sd-roll 1s cubic-bezier(.15,.7,.25,1.08) forwards}
+@keyframes sd-roll{from{transform:translateY(0)}to{transform:translateY(calc(var(--n) * -4.2rem))}}
+.sd-lever{position:absolute;right:.6rem;top:2.6rem;width:1.6rem;height:5.4rem;border:0;background:none;cursor:pointer;padding:0}
+.sd-lever::before{content:"";position:absolute;left:50%;bottom:0;width:6px;height:100%;margin-left:-3px;border-radius:3px;background:linear-gradient(90deg,#bbb,#fff,#999);transform-origin:50% 100%;transition:transform .2s}
+.sd-lever i{position:absolute;left:50%;top:-.6rem;width:1.5rem;height:1.5rem;margin-left:-.75rem;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff8a8a,#C0283C 60%,#7a1020);transition:transform .2s;box-shadow:0 3px 6px rgba(0,0,0,.4)}
+.sd-lever.down::before{transform:scaleY(.35)}
+.sd-lever.down i{transform:translateY(3.5rem)}
+.sd-pull{margin-top:.8rem}
+.sd-msg{color:#FFF1CC;font-size:.86rem;margin:.6rem -2.2rem 0 0;min-height:2.7em;line-height:1.35}
+.sd.compact{padding:.7rem 2.8rem .8rem .8rem}
+.sd.compact .sd-reel,.sd.compact .sd-strip i{height:3.4rem}
+.sd.compact .sd-strip i{font-size:1.9rem}
+.sd.compact .sd-strip.go{animation-name:sd-roll-s}
+@keyframes sd-roll-s{from{transform:translateY(0)}to{transform:translateY(calc(var(--n) * -3.4rem))}}
+
+/* ---- Housie toy ---- */
+.toy-housie{display:flex;align-items:center;justify-content:center;gap:1.2rem;flex-wrap:wrap}
+.th-cage{display:flex;flex-direction:column;align-items:center;gap:.4rem;color:var(--frost);font-size:.85rem}
+.th-ball{width:5rem;height:5rem;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:1.9rem;color:#1C2B25;
+  background:radial-gradient(circle at 35% 30%,#fff,#FFE08A 45%,#E3B95A 80%);box-shadow:0 10px 24px rgba(0,0,0,.45)}
+.th-ball.on{animation:th-pop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes th-pop{from{transform:scale(.3) translateY(-30px);opacity:0}}
+.th-ticket{background:var(--card);border-radius:14px;padding:.5rem;display:grid;gap:4px;box-shadow:0 14px 30px -14px rgba(0,0,0,.6)}
+.th-row{display:grid;grid-template-columns:repeat(9,2.1rem);gap:4px}
+.th-row span{height:2.1rem;display:grid;place-items:center;border-radius:6px;background:#FBF6EA;color:var(--ink);font-weight:700;font-size:.9rem;position:relative}
+.th-row span.blank{background:repeating-linear-gradient(45deg,#F2E8D2 0 4px,#FBF6EA 4px 8px)}
+.th-row span.hit::after{content:"";position:absolute;inset:3px;border-radius:50%;background:rgba(192,40,60,.55);animation:th-daub .3s ease-out}
+@keyframes th-daub{from{transform:scale(1.8);opacity:0}}
+@media (max-width:480px){.th-row{grid-template-columns:repeat(9,1.75rem)}.th-row span{height:1.75rem;font-size:.78rem}}
+
+/* ---- Sketch toy ---- */
+.toy-sketch{display:flex;align-items:center;justify-content:center;gap:1rem;flex-wrap:wrap}
+.ts-pad{width:min(15rem,70vw);background:#fff;border-radius:18px;box-shadow:0 14px 30px -14px rgba(0,0,0,.6)}
+.ts-pad *{transition:stroke-dashoffset .07s linear}
+.ts-guesses{display:flex;flex-direction:column;gap:.45rem;min-width:11rem;min-height:8rem}
+.ts-guesses span{background:var(--card);color:var(--ink);border-radius:14px 14px 14px 4px;padding:.45rem .75rem;font-size:.92rem;animation:dd-pop .35s cubic-bezier(.3,1.6,.5,1) backwards}
+.ts-guesses b{display:block;font-size:.72rem;color:var(--muted)}
+.ts-guesses .right{background:#2E8A64;color:#fff}.ts-guesses .right b{color:#d8f0e4}
+
+/* ---- game cards ---- */
+.gx-card{display:flex;flex-direction:column;align-items:flex-start;gap:.35rem;height:100%;padding:1rem;border-radius:20px;text-decoration:none;color:#fff;position:relative;overflow:hidden;
+  background:radial-gradient(circle at 85% 15%,rgba(255,255,255,.22),transparent 45%),var(--c,#1F5A44);box-shadow:inset 0 -5px 0 rgba(0,0,0,.18);transition:transform .2s}
+.gx-card:hover,.gx-card:focus-visible{transform:translateY(-4px) rotate(-1deg)}
+.gx-icon{font-size:2.4rem;line-height:1;filter:drop-shadow(0 4px 6px rgba(0,0,0,.3));margin-bottom:.4rem}
+.gx-card b{font-size:1.05rem;line-height:1.2}
+.gx-card small{opacity:.85;font-size:.8rem}
+.gx-card[style*="#E3B95A"]{color:#1C2B25}
+
+/* ---- More than Secret Santa ---- */
+.mt{max-width:64rem;margin:1rem auto 3.5rem}
+.mt-title{font-family:var(--font-display);text-align:center;font-size:clamp(2rem,5.5vw,3.2rem);line-height:1.05;margin:0 0 1.4rem;color:var(--snow)}
+.mt-title span{color:var(--gold)}
+.mt-board{display:grid;grid-template-columns:repeat(6,1fr);gap:.9rem}
+.mt-tile{position:relative;border-radius:22px;padding:1.2rem 1.2rem 1.1rem;background:var(--card);color:var(--ink);overflow:hidden;min-width:0}
+.mt-tile h3{margin:0 0 .35rem;font-size:1.3rem;color:var(--pine)}
+.mt-tile p{margin:0;color:var(--muted);line-height:1.45;font-size:.95rem}
+.mt-big{position:absolute;right:.8rem;top:.6rem;font-size:3.2rem;opacity:.9;filter:drop-shadow(0 6px 8px rgba(0,0,0,.18));transform:rotate(8deg)}
+.mt-tile h3,.mt-tile > p{padding-right:3.2rem}
+.mt-santa{grid-column:span 3;background:linear-gradient(160deg,#C0283C,#8E1A2B);color:#fff}
+.mt-santa h3{color:#FFE6A8}.mt-santa p{color:#FBE3DF}
+.mt-live{grid-column:span 3;background:linear-gradient(160deg,#1F5A44,#0E2A22);color:#fff}
+.mt-live h3{color:#FFE6A8}.mt-live p{color:#d8e8df}
+.mt-spin{grid-column:span 2;grid-row:span 2;background:linear-gradient(180deg,#FFF6E0,#F6E3B4);text-align:center;display:flex;flex-direction:column;gap:.6rem}
+.mt-spin h3,.mt-spin > p{padding-right:0}
+.mt-daily{grid-column:span 4}
+.mt-family{grid-column:span 2}
+.mt-elf{grid-column:span 2}
+.mt-link{display:inline-block;margin-top:.7rem;font-weight:800;color:inherit;text-underline-offset:3px}
+.mt-santa .mt-link,.mt-live .mt-link{color:#FFE6A8}
+.mt-chips{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.8rem}
+.mt-chip{display:inline-flex;align-items:center;gap:.35rem;padding:.4rem .75rem;border-radius:999px;background:rgba(255,255,255,.14);color:inherit;text-decoration:none;font-weight:700;font-size:.88rem;border:1px solid rgba(255,255,255,.25);transition:transform .15s}
+.mt-daily .mt-chip{background:#E3EFE8;border-color:transparent;color:var(--pine)}
+.mt-chip:hover{transform:translateY(-2px)}
+.mt-games{margin-top:2.2rem}
+.mt-games-head{display:flex;justify-content:space-between;align-items:baseline;gap:1rem}
+.mt-games-head h3{font-family:var(--font-display);font-size:clamp(1.6rem,4vw,2.1rem);margin:0;color:var(--snow)}
+.mt-games-head a{color:var(--gold);font-weight:700}
+.mt-row{list-style:none;margin:.8rem 0 0;padding:.4rem .2rem 1rem;display:grid;grid-auto-flow:column;grid-auto-columns:9.5rem;gap:.7rem;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin}
+.mt-row li{scroll-snap-align:start}
+.mt-row .gx-card{min-height:9rem}
+@media (max-width:860px){
+  .mt-board{grid-template-columns:1fr 1fr}
+  .mt-santa,.mt-live,.mt-daily{grid-column:span 2}
+  .mt-spin{grid-column:span 2;grid-row:auto}
+  .mt-family,.mt-elf{grid-column:span 1}
+}
+@media (max-width:520px){.mt-family,.mt-elf{grid-column:span 2}}
+@media (prefers-reduced-motion:reduce){.sd-bulbs i,.sd-strip.go,.th-ball.on,.th-row span.hit::after{animation:none}}

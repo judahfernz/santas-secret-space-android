@@ -1,0 +1,7 @@
+.gv-actions{display:flex;gap:8px;flex-wrap:wrap}
+.gv-meta{margin:-6px 0 14px;color:var(--a-muted);font-size:.92rem}
+.gv-name{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.gv-go{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;border:1px solid rgba(0,0,0,.12);text-decoration:none;font-size:.95rem;line-height:1;flex:none}
+.gv-go:hover,.gv-go:focus-visible{background:var(--tint-gold,#FFF0CC);border-color:#c9a23a}
+.gv-go:focus-visible{outline:2px solid var(--pine,#1F5A44);outline-offset:2px}
+@media (max-width:640px){.gv-go{width:36px;height:36px}}

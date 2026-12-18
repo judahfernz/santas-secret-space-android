@@ -1,0 +1,22 @@
+/* Watching a live game, and its full-screen TV view (13 Dec 2026). See WatchMode.js. */
+.wm-bar{position:fixed;right:max(.6rem,env(safe-area-inset-right));bottom:calc(.6rem + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:.35rem;
+  background:rgba(14,42,34,.88);color:#fff;border:1.5px solid color-mix(in srgb,var(--gold) 70%,transparent);border-radius:999px;padding:.22rem .25rem .22rem .6rem;
+  box-shadow:0 6px 18px rgba(0,0,0,.3);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:opacity .4s,transform .4s}
+.wm-eye{font-size:1rem}
+.wm-text{font-weight:800;font-size:.8rem;margin-right:.15rem}
+.wm-ic{font:inherit;width:2.1rem;height:2.1rem;border-radius:50%;display:grid;place-items:center;font-size:1rem;line-height:1;cursor:pointer;color:#fff;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08)}
+.wm-ic:hover,.wm-ic:focus-visible{background:var(--gold);color:#0E2A22;border-color:var(--gold)}
+/* Phones in a group: sit just above the group's tab bar. */
+@media (max-width:760px){html.watching:not(.tv) .wm-bar{bottom:calc(4.6rem + env(safe-area-inset-bottom))}}
+.wm-bar.sleepy{opacity:.35}
+@media (max-width:480px){.wm-text{display:none}.wm-bar{padding-left:.45rem}}
+html.tv .wm-bar.sleepy{opacity:0;transform:translateY(.4rem);pointer-events:none}
+/* While watching: no join or move buttons (they'd do nothing), and room for the bar. */
+html.watching main .btn:not(.wm-keep),html.watching main button.btn:not(.wm-keep),html.watching .ln-share,html.watching .pt-join,html.watching .ct-join{display:none!important}
+html.watching main input,html.watching main textarea,html.watching main select,html.watching main form{display:none!important}
+/* Full screen: only the game, big. */
+html.tv .topbar,html.tv .apptabs,html.tv .footer,html.tv .wayf,html.tv .ip-wrap,html.tv .install-prompt{display:none!important}
+html.tv body{font-size:clamp(16px,1.35vw,30px)}
+html.tv main.page{max-width:min(96vw,1700px)}
+html.tv header.scene .lede{display:none}
+html.tv header.scene.compact{padding-top:.3rem;padding-bottom:.3rem}

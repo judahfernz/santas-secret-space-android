@@ -1,0 +1,49 @@
+/* Group dashboard */
+.dash-now{position:relative;background:linear-gradient(135deg,var(--holly) 0%,#8E1C2D 100%);color:#fff;border-radius:22px;padding:1.4rem 1.4rem 1.2rem;margin-top:1rem;box-shadow:0 18px 40px -24px rgba(0,0,0,.6);overflow:hidden}
+.dash-now::after{content:"❄";position:absolute;right:-.4rem;top:-1.6rem;font-size:7rem;opacity:.08;pointer-events:none}
+.dash-now h2{font-family:var(--font-display);font-size:clamp(1.8rem,6vw,2.4rem);margin:.35rem 0 .2rem;color:#fff;line-height:1.1}
+.dash-now p{margin:0;color:var(--tint-red,#FBE3DF);max-width:38rem}
+.dash-now .notice{color:var(--ink);margin-top:1rem}
+.dash-now .msg{color:var(--tint-gold,#FFE7C2)}
+.dn-tag{display:inline-block;background:var(--gold);color:var(--night);font-weight:800;font-size:.78rem;border-radius:999px;padding:.2rem .7rem}
+.dn-prog{height:8px;border-radius:99px;background:rgba(255,255,255,.22);margin-top:.8rem;max-width:26rem;overflow:hidden}
+.dn-prog i{display:block;height:100%;background:var(--gold);border-radius:99px}
+.dash-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;margin-top:.8rem}
+.dash-stats div{background:var(--card);border-radius:16px;padding:.8rem .9rem;display:flex;flex-direction:column;min-width:0}
+.dash-stats b{font-size:1.5rem;color:var(--pine);line-height:1.1}
+.dash-stats span{color:var(--muted);font-size:.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dash-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:0 1rem;align-items:start}
+.faces-wall{list-style:none;margin:.8rem 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:.7rem .4rem}
+.faces-wall button{display:flex;flex-direction:column;align-items:center;gap:.3rem;width:100%;background:none;border:0;font:inherit;color:inherit;cursor:pointer;padding:.2rem;border-radius:12px}
+.faces-wall button:focus-visible{outline:2px solid var(--pine);outline-offset:2px}
+.fw-av{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:1rem;border:3px dashed #CFC6B5;box-shadow:0 0 0 2px #fff inset}
+.faces-wall .has .fw-av{border:3px solid var(--gold)}
+.fw-n{font-size:.82rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fw-key{display:inline-block;width:.8rem;height:.8rem;border-radius:50%;border:2px solid var(--gold);vertical-align:-.1rem;margin-right:.2rem}
+.todo{list-style:none;margin:.5rem 0 0;padding:0}
+.todo li{border-top:1px solid var(--line)}
+.todo li:first-child{border-top:0}
+.todo a,.todo button{display:flex;align-items:center;gap:.7rem;width:100%;padding:.65rem .1rem;background:none;border:0;font:inherit;color:inherit;text-decoration:none;text-align:left;cursor:pointer}
+.todo .g-t{flex:1;min-width:0;display:flex;flex-direction:column}
+.todo small{color:var(--muted)}
+.td-dot{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--holly)}
+@media (max-width:760px){.dash-grid{grid-template-columns:1fr}.dash-stats{grid-template-columns:repeat(2,1fr)}}
+/* Home order (7 Dec 2026): today's game, then the Daily Spin / live Tombola, then the Secret Santa and the rest. */
+.page.g-wide:has(> .td-first){display:flex;flex-direction:column}
+.page > .td-first{order:-2}
+/* Live now sits above everything, even today's game (9 Dec 2026). */
+.page > .live-now{order:-3}
+.page > .td-first:empty{display:none}
+.page > .td-first .gm-today{margin-top:1rem}
+/* No Secret Santa running (the block has no Secret Santa name link): a small card at the bottom of Home
+   instead of the big red block at the top, so today's game and the Daily Spin come first. */
+.page > .dash-now:not(:has(.dn-name)){order:5;background:var(--card);color:var(--ink);box-shadow:none;border:1.5px dashed var(--line);padding:1rem 1.1rem;margin-top:1.25rem}
+.page > .dash-now:not(:has(.dn-name))::after{display:none}
+.page > .dash-now:not(:has(.dn-name)) .dn-tag{background:var(--tint-red,#FBE3DF);color:var(--holly)}
+.page > .dash-now:not(:has(.dn-name)) h2{font-family:inherit;font-size:1.15rem;font-weight:800;color:var(--pine);margin:.4rem 0 .15rem}
+.page > .dash-now:not(:has(.dn-name)) p{color:var(--muted);font-size:.92rem;margin:0}
+.page > .dash-now:not(:has(.dn-name)) .row{margin-top:.6rem!important}
+.page > .dash-now:not(:has(.dn-name)) .btn.gold{background:var(--holly);color:#fff;box-shadow:0 3px 0 var(--holly-dk);padding:.45rem 1rem;font-size:.9rem}
+.page > .dash-now:not(:has(.dn-name)) .ae-open{color:var(--pine)}
+.page > .dash-now:not(:has(.dn-name)) .g-field.ae.light label{color:var(--ink)}
+.page > .dash-now:not(:has(.dn-name)) .notice{margin-top:.8rem}

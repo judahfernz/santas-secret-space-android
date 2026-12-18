@@ -1,0 +1,173 @@
+/* Ten to Find (13 Dec 2026): pass-the-phone quiz. The card sits in a dark green "box" with a gold rim. */
+.tn-page{display:grid;gap:1rem}
+.tn-page > .card{margin:0}
+.tn-setup h2{font-size:1.05rem;margin:1rem 0 .4rem}
+.tn-setup h2:first-child{margin-top:0}
+.tn-setup select{width:100%}
+.tn-chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.5rem 0}
+.tn-chip{font:inherit;font-weight:700;font-size:.9rem;border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:.35rem .8rem;cursor:pointer}
+.tn-chip:hover{border-color:var(--pine)}
+.tn-order{list-style:none;padding:0;margin:.8rem 0 0;display:grid;gap:.4rem}
+.tn-order li{display:flex;align-items:center;gap:.6rem;background:var(--tint-paper,#F2EBDD);border-radius:12px;padding:.45rem .6rem}
+.tn-order b{flex:1;min-width:0;overflow-wrap:anywhere}
+.tn-order small{color:var(--holly);font-weight:800}
+.tn-num{flex:none;width:1.8rem;height:1.8rem;border-radius:50%;display:grid;place-items:center;background:var(--pine);color:#fff;font-weight:800;font-size:.85rem}
+.tn-move{display:flex;gap:.25rem;flex:none}
+.tn-move .btn.sm{min-width:2.2rem;padding-left:.5rem;padding-right:.5rem;margin:0}
+.tn-levels{display:grid;gap:.5rem}
+@media (min-width:640px){.tn-levels{grid-template-columns:repeat(3,1fr)}}
+.tn-level{font:inherit;text-align:left;display:grid;grid-template-columns:auto 1fr;column-gap:.6rem;align-items:center;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:14px;padding:.7rem .8rem;cursor:pointer}
+.tn-level span{grid-row:span 2;font-size:1.6rem}
+.tn-level small{color:var(--muted);font-size:.82rem;line-height:1.3}
+.tn-level.on{border-color:var(--holly);box-shadow:0 0 0 3px var(--tint-red,#FBE3DF)}
+.tn-seg{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:1rem}
+.tn-seg button{font:inherit;font-weight:800;display:flex;flex-direction:column;align-items:center;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:.55rem;cursor:pointer}
+.tn-seg button small{font-weight:600;color:var(--muted)}
+.tn-seg button.on{border-color:var(--holly);box-shadow:0 0 0 3px var(--tint-red,#FBE3DF)}
+
+/* Scores strip */
+.tn-scores{list-style:none;padding:0;margin:0;display:flex;gap:.4rem;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:.2rem}
+.tn-scores li{flex:none;min-width:4.6rem;display:flex;flex-direction:column;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:.35rem .55rem;font-size:.85rem}
+.tn-scores li b{max-width:7rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tn-scores li span{font-size:1.15rem;font-weight:800;color:var(--pine)}
+.tn-scores li small{color:var(--muted);font-size:.72rem}
+.tn-scores li.now{border-color:var(--holly);box-shadow:0 0 0 3px var(--tint-red,#FBE3DF)}
+.tn-scores li.out{opacity:.55}
+.tn-scores li.passed small{color:var(--pine);font-weight:700}
+
+/* Handing the phone on */
+.tn-handoff,.tn-over{text-align:center}
+.tn-pass-to{margin:0;color:var(--muted);font-weight:700}
+.tn-who{font-size:clamp(1.8rem,8vw,2.6rem);margin:.2rem 0 .3rem;overflow-wrap:anywhere}
+.tn-last{border-radius:12px;padding:.55rem .75rem;margin:0 0 .9rem;font-size:.95rem;text-align:left}
+.tn-last.ok{background:#E3F2E6;color:#1E5631}
+.tn-last.no{background:var(--tint-red,#FBE3DF);color:#8A1F16}
+.tn-last.pass{background:var(--tint-paper,#F2EBDD)}
+.tn-now{margin:0 0 .2rem;font-size:1.1rem}
+.tn-turn .btn.wide{margin-top:.6rem}
+
+/* The box */
+.tn-box{background:var(--pine,#1F4D3A);border:3px solid var(--gold);border-radius:22px;padding:.8rem;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.tn-q{background:#FFFDF7;border-radius:14px;padding:.75rem .9rem;text-align:center;margin-bottom:.7rem}
+.tn-q p{margin:.3rem 0 0;font-weight:800;font-size:1.08rem;line-height:1.3;color:var(--ink)}
+.tn-type{display:inline-block;border-radius:999px;padding:.12rem .65rem;font-size:.75rem;font-weight:800;color:#fff;background:var(--holly)}
+.t-tf .tn-type{background:#5B6B7A}
+.t-num .tn-type{background:#B7791F}
+.t-order .tn-type{background:#2F7D4F}
+.t-era .tn-type{background:#2B6CB0}
+.t-colour .tn-type{background:#B03A7A}
+.t-open .tn-type{background:#1C7C86}
+.tn-pegs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.tn-peg{font:inherit;width:100%;height:100%;min-height:3.6rem;display:grid;grid-template-columns:auto 1fr;column-gap:.5rem;align-items:center;text-align:left;background:#FFFDF7;color:var(--ink);border:2px solid transparent;border-radius:12px;padding:.45rem .55rem;cursor:pointer}
+.tn-peg:not(:disabled):hover{border-color:var(--gold)}
+.tn-peg:disabled{cursor:default}
+.tn-dot{grid-row:span 2;width:1.7rem;height:1.7rem;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:.8rem;background:var(--holly);color:#fff;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}
+.tn-label{font-weight:700;font-size:.9rem;line-height:1.25;overflow-wrap:anywhere}
+.tn-ans{font-size:.82rem;font-weight:800;color:var(--pine);overflow-wrap:anywhere}
+.tn-peg.got{background:#E3F2E6}
+.tn-peg.got .tn-dot{background:#2F7D4F}
+.tn-peg.miss{background:#F6DEDA}
+.tn-peg.miss .tn-dot{background:#8A1F16}
+.tn-peg.miss .tn-ans{color:#8A1F16}
+.tn-peg.shown{background:#EFE8D8}
+.tn-peg.shown .tn-dot{background:#8C8473}
+.tn-peg.is-false .tn-ans{color:#8A1F16}
+.tn-peg.pick{border-color:var(--gold)}
+@media (max-width:360px){.tn-pegs{grid-template-columns:1fr}}
+
+/* Revealing one answer */
+.tn-reveal{text-align:center}
+.tn-q-small{margin:0;color:var(--muted);font-weight:700}
+.tn-item{font-size:1.5rem;font-weight:800;margin:.3rem 0 .6rem;overflow-wrap:anywhere}
+.tn-answer{font-size:clamp(1.6rem,7vw,2.2rem);font-weight:800;color:var(--pine);margin:.2rem 0 .4rem;overflow-wrap:anywhere}
+.tn-reveal .btn.wide + .btn.wide{margin-top:.5rem}
+.tn-judge{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:.6rem}
+.tn-judge .btn{margin:0;font-size:1.05rem;padding:.8rem}
+.btn.tn-right{background:#2F7D4F;border-color:#2F7D4F;color:#fff}
+.btn.tn-wrong{background:#8A1F16;border-color:#8A1F16;color:#fff}
+
+/* End of a card / game */
+.tn-banked{list-style:none;padding:0;margin:.4rem 0 .8rem;display:grid;gap:.3rem;text-align:left}
+.tn-banked li{display:flex;align-items:center;gap:.6rem;border-bottom:1px solid var(--line);padding:.35rem .1rem}
+.tn-banked b{flex:1;min-width:0;overflow-wrap:anywhere}
+.tn-banked span{color:var(--muted);font-size:.88rem}
+.tn-banked em{font-style:normal;font-weight:800;font-size:1.15rem;color:var(--pine);min-width:2rem;text-align:right}
+.tn-foot{text-align:center}
+.tn-confirm{display:inline-flex;flex-wrap:wrap;gap:.4rem;align-items:center;justify-content:center}
+.tn-rules summary{font-weight:800;cursor:pointer}
+.tn-rules ol,.tn-rules ul{padding-left:1.2rem;margin:.5rem 0}
+.tn-rules li{margin:.3rem 0}
+.tn-rules h3{font-size:1rem;margin:.8rem 0 .2rem}
+.tn-foot .btn{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.55)}
+.tn-foot .btn.red{background:var(--holly);border-color:var(--holly)}
+.tn-confirm{color:#fff;font-weight:700}
+.btn.tn-passbtn{margin:0;background:#fff;font-size:1.05rem;padding:.85rem}
+.tn-turn .hint{margin-bottom:0}
+
+/* 13 Dec 2026: Circle / Grid switch, the circle layout (like the real box), and watching on another screen. */
+.tn-view{display:flex;justify-content:center;gap:.4rem;margin:0}
+.tn-view button{font:inherit;font-weight:800;font-size:.85rem;border:2px solid rgba(255,255,255,.45);background:rgba(255,255,255,.1);color:#fff;border-radius:999px;padding:.3rem .85rem;cursor:pointer}
+.tn-view button.on{background:var(--gold);border-color:var(--gold);color:#0E2A22}
+.tn-ringwrap{display:flex;justify-content:center}
+.tn-ring{position:relative;container-type:inline-size;width:min(100%,46rem);aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle at 50% 50%,var(--pine,#1F4D3A) 0 30%,#16392B 30.5% 59%,var(--pine,#1F4D3A) 59.5%);
+  border:6px solid var(--gold);box-shadow:0 10px 28px rgba(0,0,0,.3),inset 0 0 0 3px rgba(255,255,255,.08)}
+.tn-hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:42%;aspect-ratio:1;border-radius:50%;background:#FFFDF7;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4%;box-shadow:0 0 0 4px var(--gold)}
+.tn-hub p{margin:.35em 0 0;font-weight:800;color:var(--ink);font-size:clamp(.72rem,3.4cqi,1.6rem);line-height:1.22}
+.tn-hub small{margin-top:.4em;color:var(--muted);font-weight:700;font-size:clamp(.6rem,2.2cqi,1rem)}
+.tn-hub .tn-type{font-size:clamp(.6rem,2.1cqi,1rem)}
+.tn-slot{position:absolute;width:20.5%;transform:translate(-50%,-50%);display:flex;justify-content:center}
+.tn-slot .tn-peg{min-height:0;height:auto;grid-template-columns:1fr;justify-items:center;text-align:center;row-gap:.15em;padding:.35em .3em;border-radius:14px;
+  font-size:clamp(.58rem,2.15cqi,1.15rem);box-shadow:0 3px 8px rgba(0,0,0,.25)}
+.tn-slot .tn-dot{grid-row:auto;width:2em;height:2em;font-size:.95em}
+.tn-slot .tn-label{font-size:1em;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tn-slot .tn-ans{font-size:.95em}
+.tn-tvhint{margin:0;color:#fff;font-size:.88rem;text-align:center;display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;justify-content:center}
+.tn-watch{display:grid;gap:1rem}
+.tn-status{text-align:center}
+.tn-status .tn-last{text-align:center}
+.tn-reveal-tv .tn-item{margin-bottom:.2rem}
+.tn-idle{padding:2rem 1rem}
+/* Full screen on a TV: the circle as big as the screen allows. */
+html.tv .tn-ring{width:min(100%,calc(100vh - 10rem))}
+html.tv .tn-watch{grid-template-columns:minmax(17rem,27%) 1fr;align-items:start;gap:1.2rem}
+html.tv .tn-watch > *{grid-column:1}
+html.tv .tn-watch > .tn-ringwrap,html.tv .tn-watch > .tn-box{grid-column:2;grid-row:1 / span 4}
+html.tv .tn-watch .tn-scores{flex-wrap:wrap}
+html.tv .tn-scores{justify-content:center}
+html.tv .tn-scores li{min-width:7rem;font-size:1.1rem}
+html.tv .tn-scores li span{font-size:1.6rem}
+html.tv .tn-status .tn-now{font-size:1.5rem}
+html.watching .tn-view button{display:inline-block!important}
+
+/* 17 Dec 2026: whose turn it is, loud and clear (players and watchers). */
+.tn-scores li{position:relative}
+.tn-scores li.now{background:var(--gold);border-color:var(--gold);color:#0E2A22;box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 45%,transparent);animation:tn-now 1.6s ease-in-out infinite}
+.tn-scores li.now span,.tn-scores li.now small{color:#0E2A22}
+.tn-scores{padding-top:.55rem}
+.tn-scores li.now{padding-top:.55rem}
+.tn-turnflag{position:absolute;top:-.55rem;left:50%;transform:translateX(-50%);font-style:normal;font-size:.62rem;font-weight:900;letter-spacing:.02em;background:var(--holly);color:#fff;border-radius:999px;padding:.05rem .45rem;white-space:nowrap}
+@keyframes tn-now{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--gold) 20%,transparent)}}
+.tn-spot{display:flex;align-items:center;justify-content:center;gap:1rem;text-align:left;animation:tn-spot-in .5s cubic-bezier(.2,1.4,.4,1)}
+.tn-avatar{flex:none;width:4.2rem;height:4.2rem;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:2rem;color:#0E2A22;
+  background:radial-gradient(circle at 35% 30%,#FFF4CF,var(--gold) 60%,#B98A1E);box-shadow:0 0 0 4px #fff,0 0 0 7px var(--holly),0 10px 24px -8px rgba(0,0,0,.45);animation:tn-ring 1.6s ease-in-out infinite}
+.tn-spot-t{display:flex;flex-direction:column;min-width:0;line-height:1.1}
+.tn-spot-t small{font-weight:800;color:var(--muted);font-size:.85rem}
+.tn-spot-t b{font-size:clamp(1.8rem,7vw,2.8rem);overflow-wrap:anywhere}
+.tn-spot-t em{font-style:normal;font-weight:700;color:var(--holly);font-size:.95rem}
+.tn-spot.handoff .tn-avatar{animation:tn-hop .9s ease-in-out infinite alternate}
+@keyframes tn-ring{50%{box-shadow:0 0 0 4px #fff,0 0 0 11px color-mix(in srgb,var(--holly) 55%,transparent),0 10px 24px -8px rgba(0,0,0,.45)}}
+@keyframes tn-hop{to{transform:translateY(-6px) rotate(-6deg)}}
+@keyframes tn-spot-in{from{transform:scale(.85);opacity:0}}
+html.tv .tn-avatar{width:6.5rem;height:6.5rem;font-size:3.2rem}
+html.tv .tn-spot-t b{font-size:clamp(2.4rem,4vw,4.4rem)}
+html.tv .tn-spot{flex-direction:column;text-align:center}
+html.tv .tn-spot-t{align-items:center}
+html.tv .tn-scores li.now{transform:scale(1.08)}
+@media (prefers-reduced-motion:reduce){.tn-scores li.now,.tn-avatar,.tn-spot,.tn-spot.handoff .tn-avatar{animation:none}}
+
+/* 18 Dec 2026: whose turn is one line above the card, not a card of its own; the Circle/Grid switch is small */
+.tn-line{margin:.2rem 0 .6rem;color:#fff;font-size:1.05rem;display:flex;flex-direction:column;gap:.1rem}
+.tn-line small{font-size:.82rem;opacity:.8}
+.gt-left .tn-view button{padding:.25rem .65rem;font-size:.8rem}

@@ -1,0 +1,59 @@
+/* ---------- v6: people table ---------- */
+.table-wrap{overflow-x:auto;margin:0 -.25rem}
+.ptable{width:100%;border-collapse:collapse;font-size:.95rem}
+.ptable th{text-align:left;font-size:.8rem;color:var(--muted);font-weight:700;padding:.5rem .6rem;border-bottom:1.5px solid var(--line);white-space:nowrap}
+.ptable td{padding:.6rem .6rem;border-bottom:1px solid #EFE7D8;vertical-align:middle}
+.ptable td small{display:block;font-size:.8rem}
+.ptable td.warn{color:var(--holly);font-weight:700}
+.ptable .ok{color:var(--pine);font-weight:700}
+.ptable tr.open td{border-bottom-color:transparent;background:var(--tint-paper,#FBF6EC)}
+.p-name{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .4rem}
+.p-name b{font-weight:700}
+.p-name small{flex-basis:100%;color:var(--muted)}
+.p-name:hover b{text-decoration:underline}
+.p-detail td{background:var(--tint-paper,#FBF6EC);padding:.2rem .8rem 1rem}
+.p-more > :last-child{margin-bottom:0}
+.inline-confirm{margin:.4rem 0 .9rem}
+.inline-confirm p{margin:0 0 .6rem}
+.t-menu{position:relative;width:44px;text-align:right}
+.dots{font:inherit;width:36px;height:36px;border-radius:10px;border:1.5px solid transparent;background:none;color:var(--muted);cursor:pointer;display:grid;place-items:center}
+.dots:hover,.dots[aria-expanded="true"]{border-color:var(--line);background:#fff;color:var(--ink)}
+.dots svg{width:20px;height:20px}
+.menu{position:absolute;right:.4rem;top:calc(100% - .3rem);z-index:20;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 40px -16px rgba(0,0,0,.4);padding:.3rem;min-width:13rem;text-align:left}
+.menu button{display:block;width:100%;font:inherit;font-size:.92rem;text-align:left;background:none;border:0;border-radius:8px;padding:.5rem .7rem;cursor:pointer;color:var(--ink)}
+.menu button:hover{background:var(--tint-paper,#F6F1E6)}
+.menu button.danger{color:var(--holly)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:640px){.ptable th:nth-child(3),.ptable td:nth-child(3){display:none}}
+
+/* timeline */
+.timeline{list-style:none;display:flex;padding:0;margin:0;overflow-x:auto}
+.timeline li{flex:1 0 7.5rem;position:relative;padding-top:1.5rem;font-size:.85rem;color:var(--muted);padding-right:.5rem}
+.timeline li b{display:block;color:var(--ink);font-size:.95rem}
+.timeline li::before{content:"";position:absolute;top:.42rem;left:0;right:0;height:3px;background:var(--line)}
+.timeline li::after{content:"";position:absolute;top:0;left:0;width:17px;height:17px;border-radius:50%;background:var(--line);border:3px solid #fff;box-sizing:border-box}
+.timeline li.d::before,.timeline li.d::after{background:var(--pine)}
+.timeline li.n::after{background:var(--holly);box-shadow:0 0 0 4px rgba(192,40,60,.16)}
+.timeline li.n b{color:var(--holly)}
+
+/* nudges, exclusions, qr */
+.nudges{display:grid;gap:.6rem}
+.nudges > div{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;background:var(--tint-paper,#FBF6EC);border-radius:12px;padding:.65rem .8rem}
+.excl{list-style:none;padding:0;margin:0 0 1rem;display:flex;flex-wrap:wrap;gap:.45rem}
+.excl li{display:inline-flex;align-items:center;gap:.3rem;background:var(--tint-red,#FBE3DF);color:var(--holly-dk);border-radius:999px;padding:.25rem .3rem .25rem .8rem;font-weight:700;font-size:.9rem}
+.excl li i{font-style:normal;opacity:.6;margin:0 .15rem}
+.excl li button{width:24px;height:24px;border-radius:50%;border:0;background:rgba(154,31,48,.12);color:var(--holly-dk);font-size:1rem;line-height:1;cursor:pointer}
+.excl-add{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.excl-add select{flex:1;min-width:9rem;width:auto}
+.qr-card{text-align:center}
+.qr{width:min(260px,70vw);margin:0 auto;background:#fff;border-radius:12px;padding:.5rem;border:1px solid var(--line)}
+.qr svg{display:block;width:100%;height:auto}
+/* Phones: the timeline runs down the page instead of off the side */
+@media (max-width:640px){
+  .timeline{flex-direction:column;overflow:visible}
+  .timeline li{flex:none;padding:0 0 .65rem 1.75rem;display:flex;gap:.5rem;align-items:baseline;flex-wrap:wrap}
+  .timeline li b{display:inline}
+  .timeline li::before{top:.2rem;bottom:-.2rem;left:7px;right:auto;width:3px;height:auto}
+  .timeline li:last-child::before{display:none}
+  .timeline li::after{top:.12rem}
+}

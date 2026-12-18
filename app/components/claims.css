@@ -1,0 +1,10 @@
+/* Gift reservations: shown on every wishlist someone else is looking at */
+.gc-note{margin:.2rem 0 .6rem}
+.gc-row{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin-top:.55rem}
+.gc-tag{display:inline-flex;align-items:center;gap:.25rem;font-size:.8rem;font-weight:800;border-radius:999px;padding:.2rem .65rem;background:var(--tint-paper,#EFE4CC);color:#6F5E3E}
+.gc-tag.bought{background:var(--tint-green,#E3EFE7);color:var(--pine)}
+.wish li.gc-taken{background:var(--tint-paper,#F3F1EC);border-style:dashed;box-shadow:none}
+.wish li.gc-taken .thumb,.wish li.gc-taken .t,.wish li.gc-taken .d,.wish li.gc-taken .meta{opacity:.5;filter:grayscale(.8)}
+.wish li.gc-taken.gc-bought .t{text-decoration:line-through;text-decoration-thickness:1.5px}
+.wish li.gc-mine{border-color:var(--pine);box-shadow:0 0 0 3px rgba(31,90,68,.12)}
+.wish li.gc-mine.gc-bought .thumb,.wish li.gc-mine.gc-bought .t{opacity:.6}

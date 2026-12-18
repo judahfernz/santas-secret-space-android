@@ -1,0 +1,13 @@
+/* Welcome for someone invited from the home page snow globe (Delights.js, on /c/<slug>?for=Name). 13 Dec 2026. */
+.dl-welcome{position:fixed;inset:0;z-index:9997;display:grid;place-items:center;padding:1rem;background:rgba(5,16,12,.86);opacity:0;transition:opacity .3s ease}
+.dl-welcome.in{opacity:1}
+.dl-w-card{width:min(25rem,100%);text-align:center;color:var(--snow);transform:translateY(16px) scale(.97);transition:transform .45s cubic-bezier(.2,.9,.3,1.2)}
+.dl-welcome.in .dl-w-card{transform:none}
+.dl-w-globe{position:relative;width:min(72%,16rem);margin:0 auto;aspect-ratio:1100/1375;container-type:inline-size;filter:drop-shadow(0 20px 30px rgba(0,0,0,.6))}
+.dl-w-globe img{width:100%;height:100%;display:block}
+.dl-w-plaque{position:absolute;left:50.25%;top:83.6%;transform:translate(-50%,-50%);width:30%;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--font-display);font-weight:700;font-size:3.9cqw;color:#4A2F0C}
+.dl-w-card h2{font-family:var(--font-display);font-size:clamp(1.8rem,7vw,2.4rem);color:var(--gold);margin:.8rem 0 .3rem;line-height:1.05}
+.dl-w-card p{color:var(--frost);margin:0 0 1.1rem}
+.dl-w-globe .sg-win{position:absolute;width:2.3%;height:1.8%;margin:-.9% 0 0 -1.15%;border-radius:2px;background:radial-gradient(circle,#FFF2B8 0,#FFD36B 55%,#F2A13A 100%);
+  box-shadow:0 0 6px 2px rgba(255,200,90,.75),0 0 18px 6px rgba(255,170,60,.35);animation:dl-w-on 1s ease-out .4s both}
+@keyframes dl-w-on{0%{opacity:0;transform:scale(.3)}60%{opacity:1;transform:scale(1.6)}100%{transform:none}}

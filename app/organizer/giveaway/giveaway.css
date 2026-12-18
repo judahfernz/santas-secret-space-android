@@ -1,0 +1,21 @@
+/* Organizer panel → Giveaway */
+.gv-days{display:flex;gap:.6rem;align-items:flex-end;height:170px;padding-top:.5rem;overflow-x:auto}
+.gv-day{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:3.2rem;flex:0 0 auto}
+.gv-num{font-size:.8rem;font-weight:700;margin-bottom:.2rem}
+.gv-bar{width:2.2rem;border-radius:6px 6px 0 0;background:#BFD3C8;display:flex;align-items:flex-end;overflow:hidden}
+.gv-bar i{display:block;width:100%;background:var(--pine,#1F5A44)}
+.gv-day small{font-size:.72rem;color:#6B6B6B;margin-top:.3rem;white-space:nowrap}
+.gv-head{display:flex;justify-content:space-between;align-items:flex-end;gap:1rem;flex-wrap:wrap}
+.gv-tools{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.gv-search input{min-width:15rem;height:2.4rem;border:1px solid #DCD5C7;border-radius:10px;padding:0 .7rem;font:inherit}
+.gv-filters{display:flex;gap:.4rem;flex-wrap:wrap;margin:.6rem 0 .8rem}
+.gv-scroll{overflow-x:auto}
+.gv-table{min-width:56rem}
+.gv-table a{color:inherit}
+.gv-wrap{overflow-wrap:anywhere}
+.gv-chip{display:inline-block;padding:.15rem .55rem;border-radius:999px;font-size:.78rem;font-weight:700;white-space:nowrap}
+.gv-chip.ok{background:#DDEFE5;color:#1F5A44}
+.gv-chip.wait{background:#FFF1D6;color:#7A4E00}
+.gv-steps{margin:.4rem 0 0;padding-left:1.2rem;line-height:1.6}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:640px){.gv-search input{min-width:0;width:100%}.gv-tools{width:100%}}

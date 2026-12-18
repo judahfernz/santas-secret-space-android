@@ -1,0 +1,23 @@
+/* 16 Dec 2026: blog cards with pictures (Judah: look like a normal blog). Loaded after blog.css. */
+.b-lead{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:1.6rem;padding:1rem;margin-top:2rem}
+.b-grid a{padding:0;overflow:hidden}
+.b-lead .pc{border-radius:12px}
+.b-lead>div{padding:.4rem .6rem .4rem 0}
+@media (max-width:720px){.b-lead{grid-template-columns:1fr}.b-lead>div{padding:0 .4rem .5rem}}
+.b-grid .pc{border-radius:0}
+.b-card-in{display:flex;flex-direction:column;flex:1;padding:1rem 1.1rem 1.1rem}
+.b-desc{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.b-grid a:hover .pc-emoji,.b-lead:hover .pc-emoji{transform:translateY(-12%) scale(1.06);transition:transform .3s ease}
+.b-sec-head{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;flex-wrap:wrap;margin:1.5rem 0 .8rem}
+.b-sec-head h2{margin:0;font-size:clamp(1.3rem,3vw,1.7rem);color:var(--snow)}
+.b-sec-head a{color:var(--gold);font-weight:700}
+.b-reel-row{list-style:none;margin:0;padding:0 0 .6rem;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(10.5rem,13rem);gap:.9rem;overflow-x:auto;scroll-snap-type:x mandatory}
+.b-reel-row li{scroll-snap-align:start}
+.b-reel-row a{display:block;color:var(--snow);text-decoration:none}
+.b-poster{position:relative;display:block;aspect-ratio:9/14;border-radius:16px;overflow:hidden;background:#0E2340;box-shadow:0 14px 30px -16px rgba(0,0,0,.7);border:2px solid transparent}
+.b-poster img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s ease}
+.b-reel-row a:hover .b-poster,.b-reel-row a:focus-visible .b-poster{border-color:var(--gold)}
+.b-reel-row a:hover img{transform:scale(1.04)}
+.b-play{position:absolute;right:.55rem;bottom:.55rem;width:2.2rem;height:2.2rem;border-radius:50%;display:grid;place-items:center;background:rgba(255,248,236,.92);color:#A3243B;font-size:.85rem}
+.b-reel-row h3{font-size:.98rem;margin:.6rem 0 .2rem;line-height:1.3}
+.blog .b-reel-row .b-meta{color:var(--snow);opacity:.75;font-size:.8rem}

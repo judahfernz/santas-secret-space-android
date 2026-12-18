@@ -1,0 +1,160 @@
+/* "Toybox": the one look for every Santa's Little Helpers game (18 Dec 2026).
+   Chunky, soft, toy-like (the style of today's best children's apps): a bright winter-sky background, round friendly
+   type (Fredoka), thick white tiles that press down like real buttons, and five candy colours. Big targets (at least
+   64px), nothing small to read, and every colour also has an icon or a word so it never relies on colour alone. */
+.ty{
+  --ty-ink:#2B2D42; --ty-sky:#4DA3FF; --ty-sky-dk:#2F7ED6; --ty-sun:#FFC93C; --ty-sun-dk:#E0A100; --ty-mint:#3DD6A0; --ty-mint-dk:#1FA77A;
+  --ty-cherry:#FF5A5F; --ty-cherry-dk:#D63A40; --ty-grape:#9B6BFF; --ty-card:#FFFFFF; --ty-edge:#D9E3F0; --ty-soft:#F3F7FC;
+  --ty-r:26px; --ty-font:"Fredoka","Nunito",ui-rounded,"SF Pro Rounded",system-ui,sans-serif;
+  background:linear-gradient(180deg,#BFE6FF 0%,#DDF1FF 45%,#FFF6E6 100%) !important;color:var(--ty-ink) !important;font-family:var(--ty-font)
+}
+.ty.night{background:linear-gradient(180deg,#141B45 0%,#2A2A66 55%,#4A3B7A 100%) !important;color:#fff !important}
+.ty::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;
+  background-image:radial-gradient(circle at 12% 18%,#fff 0 2px,transparent 3px),radial-gradient(circle at 78% 12%,#fff 0 3px,transparent 4px),radial-gradient(circle at 40% 30%,#fff 0 2px,transparent 3px),radial-gradient(circle at 88% 40%,#fff 0 2px,transparent 3px),radial-gradient(circle at 25% 60%,#fff 0 3px,transparent 4px);
+  background-size:100% 100%}
+.ty > *{position:relative}
+
+/* top bar: round toy buttons */
+.ty .kp-top{padding:.6rem .7rem}
+.ty .kp-title{font-family:var(--ty-font) !important;font-weight:700;font-size:1.25rem;color:inherit}
+.ty .kp-say,.ty .kp-mute,.ty .kp-exit{width:52px;height:52px;border-radius:50%;border:0;background:var(--ty-card);color:var(--ty-ink);font-size:1.4rem;
+  box-shadow:0 5px 0 var(--ty-edge);display:grid;place-items:center;cursor:pointer}
+.ty .kp-say:active,.ty .kp-mute:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ty-edge)}
+
+/* speech bubble */
+.ty .kp-bubble{background:var(--ty-card);color:var(--ty-ink);border-radius:22px;box-shadow:0 5px 0 var(--ty-edge);font-family:var(--ty-font);font-weight:600;font-size:1.08rem}
+.ty .kp-bubble-face{background:var(--ty-soft);border-radius:50%}
+
+/* intro and party */
+.ty .kp-intro h2,.ty .kp-party h2{font-family:var(--ty-font) !important;font-weight:700;color:inherit}
+.ty .kp-intro p{font-size:1.2rem;font-weight:500}
+.ty .kp-face{filter:drop-shadow(0 8px 0 rgba(43,45,66,.12));animation:ty-bob 2.2s ease-in-out infinite}
+.ty .kp-go{font-family:var(--ty-font);background:var(--ty-sun);color:var(--ty-ink);box-shadow:0 7px 0 var(--ty-sun-dk);font-weight:700}
+.ty .kp-go:active{transform:translateY(5px);box-shadow:0 2px 0 var(--ty-sun-dk)}
+.ty .kp-mission{background:var(--ty-card);color:var(--ty-ink);border-radius:var(--ty-r);box-shadow:0 6px 0 var(--ty-edge)}
+.ty .kp-bye{font-family:var(--ty-font);color:var(--ty-cherry)}
+.ty.night .kp-bye{color:var(--ty-sun)}
+@keyframes ty-bob{50%{transform:translateY(-8px)}}
+
+/* ---------- the new game kinds ---------- */
+.ty-stage{flex:1;display:flex;flex-direction:column;align-items:center;gap:1rem;width:min(100%,34rem);margin:0 auto;padding:.4rem 1rem calc(1.2rem + env(safe-area-inset-bottom));overflow:auto}
+.ty-dots{display:flex;gap:.45rem;flex-wrap:wrap;justify-content:center}
+.ty-dots i{width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.7);box-shadow:inset 0 2px 0 rgba(43,45,66,.12)}
+.ty-dots i.on{background:var(--ty-sun);box-shadow:0 3px 0 var(--ty-sun-dk)}
+.ty-note{margin:0;text-align:center;font-weight:600;font-size:1.05rem;opacity:.85}
+.ty-note.big{font-size:1.5rem;font-weight:700;opacity:1}
+
+/* chunky buttons */
+.ty-btn{font:inherit;font-family:var(--ty-font);font-weight:700;font-size:1.35rem;border:0;border-radius:999px;min-height:68px;padding:.8rem 2rem;cursor:pointer;
+  background:var(--ty-card);color:var(--ty-ink);box-shadow:0 7px 0 var(--ty-edge);transition:transform .08s}
+.ty-btn:active{transform:translateY(5px);box-shadow:0 2px 0 var(--ty-edge)}
+.ty-btn.sun{background:var(--ty-sun);box-shadow:0 7px 0 var(--ty-sun-dk)}
+.ty-btn.mint{background:var(--ty-mint);box-shadow:0 7px 0 var(--ty-mint-dk);color:#fff}
+.ty-btn.ghost{background:rgba(255,255,255,.55);box-shadow:none;min-height:56px;font-size:1.1rem}
+.ty-btn:disabled{opacity:.7;cursor:default}
+.ty-btn.word{min-width:9rem;font-size:1.25rem}
+.ty-btn.num{width:84px;height:84px;padding:0;font-size:2.2rem;border-radius:26px}
+.ty-link{font:inherit;font-family:var(--ty-font);background:none;border:0;color:inherit;opacity:.75;text-decoration:underline;font-size:1rem;padding:.6rem;cursor:pointer}
+.wiggle{animation:ty-wiggle .45s}
+@keyframes ty-wiggle{20%,60%{transform:translateX(-8px) rotate(-3deg)}40%,80%{transform:translateX(8px) rotate(3deg)}}
+.ty-choices{display:flex;flex-wrap:wrap;gap:.8rem;justify-content:center}
+
+/* memory */
+.ty-mem{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:.7rem;width:100%;perspective:800px}
+.ty-card{position:relative;aspect-ratio:1;border:0;padding:0;background:none;cursor:pointer;transform-style:preserve-3d;transition:transform .35s}
+.ty-card > span{position:absolute;inset:0;display:grid;place-items:center;border-radius:22px;backface-visibility:hidden;font-size:clamp(2.2rem,11vw,3.4rem)}
+.ty-back{background:linear-gradient(145deg,var(--ty-sky),var(--ty-grape));box-shadow:0 6px 0 var(--ty-sky-dk)}
+.ty-front{background:var(--ty-card);box-shadow:0 6px 0 var(--ty-edge);transform:rotateY(180deg)}
+.ty-card.up{transform:rotateY(180deg)}
+.ty-card.done .ty-front{background:#E6FBF3;box-shadow:0 6px 0 var(--ty-mint)}
+
+/* move */
+.ty-move{background:var(--ty-card);border-radius:32px;box-shadow:0 8px 0 var(--ty-edge);padding:1.4rem 1.2rem;width:100%;display:grid;justify-items:center;gap:.4rem;text-align:center;color:var(--ty-ink)}
+.ty-move b{font-size:1.6rem;line-height:1.15}
+.ty-move-e{font-size:6.5rem;line-height:1.1}
+.ty-move.go .ty-move-e{animation:ty-hop .65s ease-in-out infinite}
+.ty-move.go[style*="stretch"] .ty-move-e{animation:ty-stretch 1.6s ease-in-out infinite}
+.ty-move.go[style*="sway"] .ty-move-e{animation:ty-sway 1.2s ease-in-out infinite}
+.ty-move.go[style*="spin"] .ty-move-e{animation:ty-spin 1.6s linear infinite}
+.ty-move.go[style*="still"] .ty-move-e{animation:none;filter:grayscale(.2)}
+.ty-count{font-size:2.6rem;font-weight:700;color:var(--ty-cherry)}
+@keyframes ty-hop{50%{transform:translateY(-28px) scale(1.05)}}
+@keyframes ty-stretch{50%{transform:scaleY(1.2)}}
+@keyframes ty-sway{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+@keyframes ty-spin{to{transform:rotate(360deg)}}
+
+/* hunt */
+.ty-hunt{position:relative;width:100%;background:var(--ty-card);border-radius:32px;box-shadow:0 8px 0 var(--ty-edge);padding:1.6rem 1rem;display:grid;justify-items:center;gap:.6rem;text-align:center;color:var(--ty-ink);border:6px solid var(--c)}
+.ty-hunt-e{font-size:6rem;line-height:1.1;animation:ty-bob 2s ease-in-out infinite}
+.ty-hunt b{font-size:1.7rem;line-height:1.15}
+.ty-stamp{position:absolute;inset:0;display:grid;place-items:center;font-size:7rem;color:var(--ty-mint);background:rgba(255,255,255,.75);border-radius:26px;animation:ty-pop .35s ease-out}
+@keyframes ty-pop{from{transform:scale(.3);opacity:0}}
+
+/* chores */
+.ty-steps{list-style:none;margin:0;padding:0;width:100%;display:grid;gap:.7rem}
+.ty-steps li{display:flex;gap:.5rem;align-items:center}
+.ty-step{flex:1;display:flex;align-items:center;gap:.8rem;font:inherit;font-family:var(--ty-font);border:0;cursor:pointer;text-align:left;
+  background:var(--ty-card);color:var(--ty-ink);border-radius:24px;box-shadow:0 6px 0 var(--ty-edge);padding:.7rem .9rem;min-height:80px}
+.ty-step:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ty-edge)}
+.ty-step-e{font-size:2.6rem;flex:none}
+.ty-step-t{flex:1;font-size:1.25rem;font-weight:600;line-height:1.2}
+.ty-tick{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:1.3rem;background:var(--ty-soft);color:#7A8399}
+.ty-step.done{background:#E6FBF3;box-shadow:0 6px 0 var(--ty-mint)}
+.ty-step.done .ty-tick{background:var(--ty-mint);color:#fff}
+.ty-step.done .ty-step-t{text-decoration:line-through;text-decoration-thickness:3px;opacity:.7}
+.ty-hear{flex:none;width:52px;height:52px;border-radius:50%;border:0;background:rgba(255,255,255,.7);font-size:1.3rem;cursor:pointer}
+
+/* name it */
+.ty-pic{border:0;cursor:pointer;width:min(100%,18rem);aspect-ratio:1;border-radius:40px;background:var(--ty-card);box-shadow:0 9px 0 var(--ty-edge);display:grid;place-items:center;align-content:center;gap:.2rem;color:var(--ty-ink);font-family:var(--ty-font)}
+.ty-pic span{font-size:clamp(6rem,34vw,9rem);line-height:1}
+.ty-pic b{font-size:2rem}
+.ty-pic.ok{box-shadow:0 9px 0 var(--ty-mint);animation:ty-pop .3s}
+
+/* count */
+.ty-field{position:relative;width:100%;aspect-ratio:4/3;border-radius:32px;background:var(--ty-card);box-shadow:0 8px 0 var(--ty-edge)}
+.ty-obj{position:absolute;border:0;background:none;padding:0;cursor:pointer;font-size:clamp(2.4rem,11vw,3.4rem);transform:rotate(var(--r));line-height:1}
+.ty-obj.on{filter:drop-shadow(0 0 0 #fff) saturate(1.2);transform:rotate(0) scale(1.1)}
+.ty-obj i{position:absolute;right:-.4rem;top:-.5rem;width:1.7rem;height:1.7rem;border-radius:50%;background:var(--ty-cherry);color:#fff;font-style:normal;font-size:1rem;font-weight:700;display:grid;place-items:center;font-family:var(--ty-font)}
+
+/* simon bells */
+.ty-bells{display:grid;grid-template-columns:1fr 1fr;gap:1rem;width:min(100%,22rem)}
+.ty-bell{aspect-ratio:1;border:0;border-radius:36px;background:var(--c);box-shadow:0 8px 0 rgba(0,0,0,.18);font-size:3.5rem;cursor:pointer;transition:transform .1s,filter .1s;filter:saturate(.85) brightness(.95)}
+.ty-bell.lit{transform:scale(1.08);filter:saturate(1.2) brightness(1.15);box-shadow:0 0 0 8px rgba(255,255,255,.8),0 8px 0 rgba(0,0,0,.18)}
+.ty-bell span{display:inline-block}
+.ty-bell.lit span{animation:ty-sway .4s}
+
+/* pop */
+.ty-sky{position:relative;width:100%;flex:1;min-height:60vh;overflow:hidden;border-radius:32px;background:rgba(255,255,255,.35)}
+.ty-float{position:absolute;bottom:-5rem;border:0;background:none;padding:.4rem;cursor:pointer;font-size:calc(3.4rem * var(--s));line-height:1;animation:ty-rise var(--d) linear forwards}
+@keyframes ty-rise{to{transform:translateY(calc(-60vh - 8rem)) rotate(20deg)}}
+
+/* odd one out, twin and shadow */
+.ty-odd{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;width:min(100%,24rem)}
+.ty-odd.six,.ty-odd.three{grid-template-columns:repeat(3,1fr)}
+.ty-tile{aspect-ratio:1;border:0;border-radius:30px;background:var(--ty-card);box-shadow:0 7px 0 var(--ty-edge);font-size:clamp(3rem,15vw,4.5rem);cursor:pointer}
+.ty-tile:active{transform:translateY(4px);box-shadow:0 3px 0 var(--ty-edge)}
+.ty-tile.ok{box-shadow:0 7px 0 var(--ty-mint);background:#E6FBF3;animation:ty-pop .3s}
+.ty-shadow{width:8.5rem;height:8.5rem;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.6);font-size:5.5rem}
+.ty-shadow span{filter:brightness(0) opacity(.75)}
+.ty-shadow.twin span{filter:none}
+
+/* breathe */
+.ty-breath{width:11rem;height:11rem;border-radius:50%;background:radial-gradient(circle,#fff,#CDEBFF);display:grid;place-items:center;box-shadow:0 8px 0 var(--ty-edge);transition:transform 3s ease-in-out}
+.ty-breath span{font-size:1.6rem;font-weight:700;color:var(--ty-sky-dk)}
+.ty-breath.in,.ty-breath.hold{transform:scale(1.35)}
+.ty-breath.out{transform:scale(.85);transition-duration:1s}
+.ty-candles{display:flex;gap:.8rem;flex-wrap:wrap;justify-content:center}
+.ty-candle{width:56px;height:110px;border:0;border-radius:18px 18px 12px 12px;background:linear-gradient(90deg,#FF8A8E,var(--ty-cherry));box-shadow:0 6px 0 var(--ty-cherry-dk);position:relative;cursor:pointer;margin-top:40px}
+.ty-candle i{position:absolute;left:50%;top:-38px;width:22px;height:34px;margin-left:-11px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(circle at 50% 70%,#FFF6B0,#FFC93C 55%,#FF8A3D);animation:ty-flame .5s ease-in-out infinite alternate;transform-origin:50% 100%}
+.ty-candle.out i{background:none;animation:none}
+.ty-candle.out i::after{content:"";position:absolute;left:8px;top:6px;width:6px;height:22px;border-radius:3px;background:rgba(160,160,170,.5);animation:ty-smoke 1.4s ease-out forwards}
+@keyframes ty-flame{to{transform:scaleY(1.12) rotate(3deg)}}
+@keyframes ty-smoke{to{transform:translateY(-24px);opacity:0}}
+
+.ty.night .ty-dots i{background:rgba(255,255,255,.25)}
+.ty.night .ty-link{color:#fff}
+
+@media (prefers-reduced-motion:reduce){
+  .ty .kp-face,.ty-hunt-e,.ty-move.go .ty-move-e,.ty-candle i{animation:none !important}
+  .ty-card{transition:none}.ty-float{animation-duration:12s}
+}

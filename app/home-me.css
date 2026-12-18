@@ -1,0 +1,21 @@
+/* Signed-in home: your Secret Santas and groups first */
+.hm{max-width:62rem;margin:0 auto;padding:2.2rem 1rem 2.5rem;text-align:center}
+.hm h1{margin:0}
+.hm .lede{margin:.5rem auto 0;max-width:30rem}
+.hm-grid{display:grid;gap:1rem;margin-top:1.4rem;text-align:left}
+.hm-card{margin:0;max-width:none}
+.hm-card .contest-list{margin-top:.6rem}
+.hm-card .contest-list b{min-width:0;overflow-wrap:anywhere}
+.hm-sub{flex:none;font-size:.8rem;color:var(--muted)}
+.hm-add{margin-top:.8rem}
+@media (min-width:860px){.hm-grid{grid-template-columns:1fr 1fr;align-items:start}}
+.landing .hm .lede{margin:.5rem auto 0;text-align:center;max-width:30rem}
+
+/* Landing: newest guides */
+.home-guides{list-style:none;padding:0;margin:1rem auto 0;max-width:52rem;display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:.8rem}
+.home-guides a{display:flex;gap:.7rem;align-items:center;height:100%;background:var(--card,#FFFBF3);color:var(--ink);text-decoration:none;border-radius:var(--radius-tag);padding:.9rem 1rem;border:2px solid transparent}
+.home-guides a:hover,.home-guides a:focus-visible{border-color:var(--gold)}
+.home-guides span{font-size:1.6rem}
+.home-guides b{font-size:.98rem;line-height:1.3}
+/* "Run one in three steps": the list had the browser's default left indent, which pushed the cards to the right on phones */
+ol.organize{padding:0;margin-left:0;margin-right:0}

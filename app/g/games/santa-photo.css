@@ -1,0 +1,6 @@
+/* The photo Santa (8 Dec 2026): our Higgsfield mascot, lip-synced on a canvas, with library clips as reactions. */
+.sn-portrait .sn-photo{position:absolute;inset:0;overflow:hidden;border-radius:46% 46% 40% 40%/42% 42% 44% 44%;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent);box-shadow:0 0 0 4px rgba(244,201,93,.35)}
+.sn-photo canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sn-photo .sn-clip{position:absolute;width:170.67%;left:-41.22%;height:277.98%;top:-82.83%;object-fit:fill;opacity:0;transition:opacity .35s ease;pointer-events:none}
+.sn-photo .sn-clip.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.sn-photo .sn-clip{transition:none}}

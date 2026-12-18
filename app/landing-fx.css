@@ -1,0 +1,87 @@
+/* Home page extras, 13 Dec 2026: Christmas countdown, "Try a draw", picture steps, fireplace band, parallax sky. */
+
+/* ---------- countdown flip cards (hero) ---------- */
+.cd{display:flex;align-items:flex-end;gap:.45rem;margin-top:1.2rem;min-height:3.4rem;flex-wrap:wrap}
+.cd-label{font-size:.9rem;color:var(--frost);margin-right:.2rem;align-self:center}
+.cd-unit{display:flex;flex-direction:column;align-items:center;gap:.15rem}
+.cd-unit small{font-size:.7rem;color:var(--frost);opacity:.85}
+.cd-card{display:block;min-width:2.6rem;padding:.35rem .4rem;border-radius:9px;text-align:center;font-weight:800;font-size:1.35rem;line-height:1;color:var(--night);
+  background:linear-gradient(180deg,#FFF7E3 0 49%,#F1E3C2 51% 100%);box-shadow:0 3px 0 var(--gold-dk),0 8px 18px -8px rgba(0,0,0,.6);font-variant-numeric:tabular-nums;
+  animation:cd-flip .5s cubic-bezier(.3,1.4,.5,1);transform-origin:50% 50%}
+@keyframes cd-flip{0%{transform:rotateX(-80deg);filter:brightness(.7)}100%{transform:none}}
+.cd-today{color:var(--gold);font-size:1.15rem}
+@media (max-width:860px){.cd{justify-content:center}}
+
+/* ---------- Try a draw ---------- */
+.dd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2rem;align-items:center;margin:1rem auto 3rem;max-width:62rem;
+  background:radial-gradient(120% 120% at 80% 30%,#1A4A36 0,var(--night-2) 55%,#0B231B 100%);border:1px solid rgba(227,185,90,.4);border-radius:26px;padding:2rem clamp(1.1rem,3vw,2.4rem);color:var(--snow);
+  box-shadow:0 30px 60px -30px rgba(0,0,0,.7)}
+.dd h2{font-family:var(--font-display);font-size:clamp(2rem,5vw,2.8rem);color:var(--gold);margin:0 0 .4rem;line-height:1.05}
+.dd p{color:var(--frost);margin:0 0 1rem}
+.dd-names{list-style:none;padding:0;margin:0 0 .7rem;display:flex;flex-wrap:wrap;gap:.45rem}
+.dd-names li{display:inline-flex;align-items:center;gap:.25rem;background:#FFF7E3;color:var(--night);border-radius:999px;padding:.3rem .3rem .3rem .8rem;font-weight:700;font-size:.95rem;
+  animation:dd-pop .35s cubic-bezier(.3,1.6,.5,1) backwards;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.dd-names li:nth-child(4n+2){background:#FBE3DF}.dd-names li:nth-child(4n+3){background:#E3EFE8}.dd-names li:nth-child(4n+4){background:#FFF1D2}
+.dd-names button{border:0;background:rgba(14,42,34,.12);color:var(--night);width:1.6rem;height:1.6rem;border-radius:50%;font-size:1rem;line-height:1;cursor:pointer}
+.dd-names button:hover{background:var(--holly);color:#fff}
+@keyframes dd-pop{0%{transform:scale(.4);opacity:0}100%{transform:none;opacity:1}}
+.dd-add{display:flex;gap:.45rem;max-width:22rem}
+.dd-add input{background:rgba(255,251,243,.95);font-size:16px;padding:.5rem .8rem}
+.dd-add .btn.sm{border-color:rgba(255,251,243,.6);color:var(--snow);flex:none}
+.dd-actions{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-top:1.2rem}
+.dd-hint{font-size:.88rem;color:var(--frost)}
+.dd-stage{position:relative;display:flex;flex-direction:column;align-items:center;min-height:20rem}
+.dd-box{position:relative;width:min(17rem,70vw);aspect-ratio:1}
+.dd-box::before{content:"";position:absolute;inset:-12%;border-radius:50%;background:radial-gradient(circle,rgba(255,226,160,.28),transparent 65%);animation:dd-glow 3.5s ease-in-out infinite}
+@keyframes dd-glow{50%{transform:scale(1.08);opacity:.7}}
+.dd-gift{position:absolute;left:14%;top:16%;width:72%;height:auto;filter:drop-shadow(0 14px 18px rgba(0,0,0,.45));transform-origin:50% 90%;animation:dd-idle 4s ease-in-out infinite}
+@keyframes dd-idle{0%,80%,100%{transform:none}85%{transform:rotate(-4deg) translateY(-4px)}90%{transform:rotate(3deg) translateY(-6px)}95%{transform:none}}
+.dd-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;opacity:0;transition:opacity .25s ease;
+  -webkit-mask-image:radial-gradient(circle,#000 52%,transparent 71%);mask-image:radial-gradient(circle,#000 52%,transparent 71%)}
+.dd-stage.open .dd-vid,.dd-stage.done .dd-vid{opacity:1}
+.dd-stage.open .dd-gift,.dd-stage.done .dd-gift{opacity:0;transition:opacity .2s}
+.dd-stage.drop .dd-gift{animation:dd-shake .45s ease-in-out .85s 2}
+@keyframes dd-shake{0%,100%{transform:none}25%{transform:rotate(-7deg) translateY(-3px)}75%{transform:rotate(7deg) translateY(-3px)}}
+.dd-slip{position:absolute;left:50%;top:-14%;transform:translateX(calc(-50% + var(--x)));background:#FFFBF3;color:var(--night);font-size:.78rem;font-weight:800;padding:.2rem .5rem;border-radius:4px;
+  box-shadow:0 4px 8px rgba(0,0,0,.35);white-space:nowrap;animation:dd-fall .8s cubic-bezier(.5,0,.8,.6) calc(var(--i) * .09s) both}
+@keyframes dd-fall{0%{transform:translate(calc(-50% + var(--x)),-40px) rotate(-12deg);opacity:0}25%{opacity:1}100%{transform:translate(-50%,150px) rotate(14deg) scale(.4);opacity:0}}
+.dd-pairs{list-style:none;padding:0;margin:.6rem 0 0;display:grid;gap:.4rem;width:100%;max-width:22rem;perspective:800px}
+.dd-pairs li{display:flex;align-items:center;gap:.5rem;justify-content:center;background:#FFFBF3;color:var(--night);border-radius:12px;padding:.45rem .7rem;
+  border-left:6px solid var(--holly);box-shadow:0 6px 14px -8px rgba(0,0,0,.6);animation:dd-flipin .55s cubic-bezier(.3,1.3,.5,1) calc(var(--i) * .14s) backwards;transform-origin:50% 0}
+.dd-pairs li span{font-size:.8rem;color:var(--muted)}
+.dd-pairs li b.to{color:var(--holly)}
+@keyframes dd-flipin{0%{transform:rotateX(-90deg) translateY(-10px);opacity:0}100%{transform:none;opacity:1}}
+@media (max-width:760px){.dd{grid-template-columns:minmax(0,1fr);text-align:center}.dd-names,.dd-actions{justify-content:center}.dd-add{margin:0 auto}.dd-stage{min-height:0}}
+
+/* ---------- three steps with pictures ---------- */
+.organize.pics{perspective:1200px}
+.organize.pics li{padding:0;overflow:hidden;display:flex;flex-direction:column;opacity:0;transform:rotateY(-35deg) translateY(30px);transform-origin:0 50%;
+  transition:transform .8s cubic-bezier(.2,.9,.3,1) calc(var(--i) * .15s),opacity .6s ease calc(var(--i) * .15s)}
+.organize.pics li.in{opacity:1;transform:none}
+.organize.pics img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;transition:transform 1.2s ease}
+.organize.pics li:hover img{transform:scale(1.05)}
+.organize.pics li > div{padding:1rem 1.25rem 1.3rem;position:relative}
+.organize.pics .num{position:absolute;top:-22px;left:1.1rem;box-shadow:0 0 0 4px var(--night-2)}
+
+/* ---------- fireplace band: the last call, then the whole fireplace underneath ---------- */
+.fire{position:relative;margin:3rem calc(50% - 50vw) 0;display:flex;flex-direction:column;align-items:center}
+.fire-in{position:relative;z-index:1;width:min(36rem,92vw);margin-bottom:-2.5rem}
+.fire-vid{display:block;width:100%;aspect-ratio:21/9;max-height:78vh;object-fit:cover;background:#140906 url(/art/fireplace.jpg) center/cover no-repeat;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 16%,#000 82%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 16%,#000 82%,transparent 100%)}
+@media (max-width:700px){.fire-vid{aspect-ratio:4/3}}
+.fire .cta-band{margin:0;box-shadow:0 30px 60px -20px rgba(0,0,0,.8);border:1px solid rgba(227,185,90,.5)}
+
+/* ---------- the sky drifts slower than the page (parallax), where the browser supports scroll timelines ---------- */
+@supports (animation-timeline:scroll()){
+  @media (prefers-reduced-motion:no-preference){
+    .landing .scene svg.sky{animation:par-sky linear both;animation-timeline:scroll(root);animation-range:0 700px}
+    .landing .scene .hero-copy{animation:par-copy linear both;animation-timeline:scroll(root);animation-range:0 600px}
+    @keyframes par-sky{to{transform:translateY(150px) scale(1.04)}}
+    @keyframes par-copy{to{transform:translateY(-40px);opacity:.55}}
+  }
+}
+
+@media (prefers-reduced-motion:reduce){
+  .cd-card,.dd *,.dd-box::before,.organize.pics li,.organize.pics img{animation:none!important;transition:none!important}
+  .organize.pics li{opacity:1;transform:none}
+}

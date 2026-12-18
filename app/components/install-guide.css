@@ -1,0 +1,55 @@
+/* "Santa, one tap away" (InstallGuide.js, redesigned 13 Dec 2026): a phone with our icon and a notification, then one
+   choice per phone. Short words, picture steps. */
+.ig{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:clamp(1.5rem,5vw,3.5rem);max-width:52rem;margin:3rem auto 1rem;padding:0 .25rem}
+.ig-body{min-width:0}
+.ig-body h2{font-family:var(--font-display);font-size:clamp(2rem,5vw,2.8rem);line-height:1.05;margin:0 0 .5rem;color:var(--snow)}
+.ig-lede{color:var(--frost);margin:0 0 1.2rem;max-width:30rem;line-height:1.5}
+
+/* the phone */
+.ig-phone{width:200px;aspect-ratio:9/18.5;border-radius:34px;padding:9px;background:linear-gradient(160deg,#2b3a35,#0d1714);box-shadow:0 30px 60px -20px rgba(0,0,0,.75),inset 0 0 0 1.5px rgba(255,255,255,.14);transform:rotate(-4deg)}
+.ig-screen{position:relative;height:100%;border-radius:26px;overflow:hidden;padding:42px 14px 14px;
+  background:radial-gradient(circle at 30% 15%,rgba(227,185,90,.28),transparent 45%),linear-gradient(180deg,#123c30,#0b231c 70%)}
+.ig-screen::before{content:"";position:absolute;top:9px;left:50%;width:56px;height:14px;margin-left:-28px;border-radius:10px;background:#050a08}
+.ig-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 10px;margin-top:62px}
+.ig-grid i{aspect-ratio:1;border-radius:11px;background:rgba(255,255,255,.1)}
+.ig-ours{display:flex;flex-direction:column;align-items:center;gap:4px;grid-column:2;grid-row:2}
+.ig-ours img{width:100%;aspect-ratio:1;border-radius:11px;box-shadow:0 0 0 2px var(--gold),0 0 18px 4px rgba(227,185,90,.55)}
+.ig-ours small{font-size:9px;color:#fff;font-weight:700;line-height:1}
+.ig.seen .ig-ours img{animation:ig-bounce 1s cubic-bezier(.3,1.6,.5,1) .3s both}
+@keyframes ig-bounce{0%{transform:scale(.4);opacity:0}100%{transform:none;opacity:1}}
+.ig-note-pop{position:absolute;left:8px;right:8px;top:30px;display:flex;gap:7px;align-items:center;padding:8px;border-radius:14px;background:rgba(255,251,243,.96);color:#1C2B25;
+  box-shadow:0 8px 18px rgba(0,0,0,.35);opacity:0;transform:translateY(-24px)}
+.ig.seen .ig-note-pop{animation:ig-drop .6s cubic-bezier(.2,.9,.3,1.2) 1.3s both}
+@keyframes ig-drop{to{opacity:1;transform:none}}
+.ig-note-pop img{width:26px;height:26px;border-radius:7px;flex:none}
+.ig-note-pop span{font-size:9.5px;line-height:1.25}
+.ig-note-pop b{display:block;font-size:9.5px}
+
+/* the choice */
+.ig-tabs{display:inline-flex;padding:4px;border-radius:999px;background:rgba(255,251,243,.08);border:1px solid rgba(255,251,243,.16);margin-bottom:1rem}
+.ig-tabs button{border:0;background:none;color:var(--frost);font:inherit;font-weight:700;font-size:.95rem;padding:.5rem 1.05rem;border-radius:999px;cursor:pointer;min-height:40px}
+.ig-tabs button.on{background:var(--snow);color:var(--pine)}
+.ig-panel{min-height:8.5rem}
+.ig-go{font-size:1.05rem;padding:.85rem 1.6rem}
+.ig-small{color:var(--frost);font-size:.88rem;margin:.6rem 0 0}
+.ig-steps{list-style:none;padding:0;margin:0;display:flex;gap:.6rem;counter-reset:s}
+.ig-steps li{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:.5rem;text-align:center;padding:.85rem .5rem .8rem;border-radius:16px;
+  background:var(--card);color:var(--ink);position:relative;counter-increment:s;font-size:.9rem;line-height:1.3}
+.ig-steps li::before{content:counter(s);position:absolute;top:-.55rem;left:-.35rem;width:1.5rem;height:1.5rem;border-radius:50%;background:var(--gold);color:var(--night);font-weight:800;font-size:.8rem;display:grid;place-items:center}
+.ig-steps li + li::after{content:"";position:absolute;left:-.6rem;top:50%;width:.6rem;border-top:2px dotted rgba(255,251,243,.5)}
+.ig-step-icon{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:#E3EFE8;color:var(--pine)}
+.ig-step-icon svg{width:24px;height:24px}
+.ig-alt{margin-top:.9rem}
+.ig-alt summary{color:var(--frost);font-size:.9rem;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.ig-alt .ig-steps{margin-top:.9rem}
+.ig-foot{color:var(--frost);opacity:.8;font-size:.82rem;margin:1.1rem 0 0}
+
+@media (max-width:640px){
+  .ig{grid-template-columns:1fr;justify-items:center;text-align:center;margin-top:2rem}
+  .ig-phone{width:150px;transform:rotate(-3deg)}
+  .ig-screen{padding:34px 10px 10px}
+  .ig-grid{margin-top:52px;gap:10px 8px}
+  .ig-lede{margin-left:auto;margin-right:auto}
+  .ig-steps li{font-size:.84rem;padding:.8rem .35rem .7rem}
+}
+@media (prefers-reduced-motion:reduce){.ig-note-pop{opacity:1;transform:none}.ig.seen .ig-note-pop,.ig.seen .ig-ours img{animation:none}}

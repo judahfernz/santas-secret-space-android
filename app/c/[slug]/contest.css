@@ -1,0 +1,40 @@
+/* Invite / Secret Santa page */
+.contest-page .scene.compact .inner{padding:5.25rem 1.25rem 6.5rem}
+.contest-page .scene h1{word-break:break-word}
+.contest-page .invited{font-size:1.35rem}
+
+/* "What is this?" dropdown */
+.card.how{padding:1rem 1.35rem}
+.card.how summary{cursor:pointer;font-weight:700;color:var(--pine);list-style:none;display:flex;align-items:center;gap:.5rem}
+.card.how summary::-webkit-details-marker{display:none}
+.card.how summary::before{content:"?";flex:none;width:24px;height:24px;border-radius:50%;background:var(--pine);color:#fff;display:grid;place-items:center;font-size:.85rem}
+.card.how summary::after{content:"▾";margin-left:auto;color:var(--muted)}
+.card.how[open] summary::after{content:"▴"}
+.card.how h3{margin-top:1rem}
+
+/* chat opened from a button */
+.chat-toggle-wrap{margin-top:1rem}
+.chat-toggle{display:flex;align-items:center;gap:.7rem;width:100%;font:inherit;font-weight:700;text-align:left;cursor:pointer;
+  background:var(--pine);color:#fff;border:0;border-radius:14px;padding:.85rem 1rem}
+.chat-toggle .ci{font-size:1.35rem;line-height:1}
+.chat-toggle .cl{flex:1}
+.chat-toggle .count{background:var(--holly);color:#fff;border-radius:999px;font-size:.75rem;padding:.05rem .5rem}
+.chat-toggle .chev{opacity:.8}
+.chat-toggle.on{border-radius:14px 14px 0 0}
+.chat-toggle-wrap .card.chat{margin-top:0;border-radius:0 0 14px 14px;box-shadow:none;border:1.5px solid var(--line);border-top:0}
+
+/* add to home screen */
+.a2h{display:flex;gap:.9rem;align-items:center;flex-wrap:wrap;background:var(--night-2);color:var(--snow);border:1px solid rgba(227,185,90,.45);border-radius:16px;padding:1rem 1.1rem;margin-top:1.25rem}
+.a2h-icon{font-size:1.8rem}
+.a2h-text{flex:1;min-width:12rem}
+.a2h-text b{display:block}
+.a2h-text span{font-size:.92rem;color:var(--frost)}
+.a2h-mini{font:inherit;font-size:.92rem;font-weight:700;background:var(--gold)!important;color:var(--night)!important;border-color:var(--gold)!important}
+@media (max-width:560px){.a2h-mini span{display:none}.a2h .btn{width:100%}}
+.a2h-sheet{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;padding:1rem}
+.a2h-card{background:var(--card);color:var(--ink);border-radius:18px;padding:1.4rem;max-width:26rem;width:100%;border-top:8px solid var(--holly)}
+.a2h-card h2{color:var(--pine);font-size:1.35rem;margin-bottom:.6rem}
+.a2h-card ol{padding-left:1.2rem;margin:0}
+.a2h-card li{margin:.45rem 0}
+@media (min-width:700px){.a2h-sheet{align-items:center}}
+.chat-toggle-wrap .chat-head{display:none}

@@ -1,0 +1,35 @@
+/* UI kit v1 (18 Dec 2026): shared tokens and components. See docs/ui-kit.md. New screens use these, not raw values. */
+:root{
+  --paper:#FBF8F1; --mint:#E8F5EE; --rose:#FDECEC;
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px;
+  --r-chip:10px; --r-card:16px; --r-sheet:22px;
+  --shadow-card:0 14px 40px -22px rgba(0,0,0,.55);
+}
+/* Control row: up to three equal actions under a game */
+.ctrl-row{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:var(--s2);margin-top:var(--s2)}
+.ctrl-row > .btn,.ctrl-row > .confirm{width:100%}
+.ctrl-row .btn{padding:.55rem .3rem;font-size:.85rem;line-height:1.15;white-space:normal}
+.ctrl-row .confirm{grid-column:1 / -1}
+/* Panel: a quiet box inside a card, for inline pop-outs */
+.panel{padding:var(--s3);border-radius:14px;background:var(--paper);border:1.5px solid #EFE6D2}
+/* Icon button on light surfaces (the dark version is in components/share.css) */
+.ic-btn.on-light{border-color:var(--line);background:#fff;color:var(--ink)}
+.ic-btn.on-light:hover{background:var(--paper)}
+/* Chip */
+.chip{display:inline-flex;align-items:center;gap:.3rem;height:28px;padding:0 .7rem;border-radius:999px;font-size:.82rem;font-weight:700;background:var(--gold);color:var(--night)}
+.chip.live{background:var(--holly);color:#fff}
+.chip.calm{background:var(--mint);color:var(--pine)}
+
+/* Game pages while a game is on (18 Dec 2026). The trail bar already names the game, so on phones:
+   - .in-game: the big scene is hidden (Genius 10, Live Tombola: their tabs and Full screen sit in the tools row);
+   - .in-game-tabs: the scene shrinks to just its tabs and share button (Daily Spin, daily games, Sketch & Guess, party games). */
+@media (max-width:700px){.g-inner.in-game .scene{display:none}.g-inner.in-game .page{padding-top:.7rem;margin-top:0}}
+/* Game pages that keep their tabs (Daily Spin, daily games, Sketch & Guess, party games): on phones, while a game is
+   on, the big scene shrinks to just its tabs and share button (18 Dec 2026). */
+@media (max-width:700px){
+  .g-inner.in-game-tabs .scene{min-height:0;padding:.5rem 0 .2rem;background:none}
+  .g-inner.in-game-tabs .scene > :not(.inner){display:none}
+  .g-inner.in-game-tabs .scene .inner > :not(.g-scene-tabs):not(.gp-share):not(.gp-row){display:none}
+  .g-inner.in-game-tabs .scene .inner{display:flex;align-items:center;justify-content:center;gap:.5rem;flex-wrap:wrap;padding:0 1rem}
+  .g-inner.in-game-tabs .page{margin-top:0;padding-top:.6rem}
+}

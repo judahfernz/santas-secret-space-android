@@ -1,0 +1,13 @@
+/* Organizer strip: only shown to people who run this Secret Santa */
+.org-strip{display:flex;align-items:center;gap:.55rem;background:var(--gold);color:var(--night);text-decoration:none;font-size:.92rem;padding:.5rem 1rem;position:relative;z-index:5}
+.org-strip span:nth-child(2){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.org-strip b{flex:none;white-space:nowrap}
+.org-strip:hover b,.org-strip:focus-visible b{text-decoration:underline}
+.org-strip:focus-visible{outline:3px solid var(--night);outline-offset:-3px}
+
+/* 9 Dec 2026: no marketing footer on app pages (anything with the group or Secret Santa tab bar). Space is kept for the tab bar. */
+body:has(.apptabs) .footer>*,body:has(.tabbar) .footer>*{display:none}
+body:has(.apptabs) .footer,body:has(.tabbar) .footer{padding:0 0 calc(4.5rem + env(safe-area-inset-bottom));margin:0;border:0;background:none;min-height:0}
+@media (min-width:900px){body:has(.apptabs) .footer,body:has(.tabbar) .footer{padding-bottom:2rem}}
+/* 9 Dec 2026: a smaller gift tag, so Chats and the exchange date come into view on phones. */
+.stage .tagwrap{width:min(13rem,62vw)}

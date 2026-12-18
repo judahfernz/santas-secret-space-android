@@ -1,0 +1,29 @@
+/* Live now: live games above everything on a group page (9 Dec 2026) */
+.live-now{display:flex;flex-direction:column;gap:10px;margin-top:1rem;grid-column:1/-1}
+.live-now:empty{display:none}
+.live-now>*{margin:0!important}
+.ln-item{display:flex;gap:8px;align-items:stretch;min-width:0}
+.ln-item>a,.ln-item>section{flex:1;min-width:0;margin:0!important}
+.ln-share{display:flex;flex:none}
+.ln-share .sh-btn{flex-direction:column;justify-content:center;gap:.2rem;border-radius:16px;padding:.4rem .55rem;min-width:3.6rem;font-size:.74rem;background:var(--card);color:var(--pine);border:2px solid var(--line)}
+.ln-share .sh-btn:hover{border-color:var(--gold);background:var(--card)}
+.ln-share-inline{display:inline-flex}
+.ln-share-inline .sh-btn{background:var(--gold);color:var(--night);border:0}
+@media (max-width:600px){.ln-item small{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}.ln-item b{font-size:.95rem;line-height:1.25}}
+/* Watch tile (13 Dec 2026): opens the live game to watch or put on a TV. */
+.ln-item>a.ln-watch,.ln-watch{display:flex;flex:none;width:auto;flex-direction:column;align-items:center;justify-content:center;gap:.2rem;border-radius:16px;padding:.4rem .55rem;min-width:3.6rem;
+  font-size:.74rem;font-weight:800;background:var(--card);color:var(--pine);border:2px solid var(--line);text-decoration:none}
+.ln-watch span{font-size:1.15rem;line-height:1}
+.ln-watch:hover{border-color:var(--gold)}
+@media (max-width:420px){.ln-watch,.ln-share .sh-btn{min-width:3.1rem;padding:.35rem .4rem}}
+.pt-banner.tn-banner{background:linear-gradient(120deg,#1F4D3A,#2F7D4F);border:2px solid var(--gold)}
+/* UI kit v1 (18 Dec 2026): Watch and Share are small round icon buttons beside each live game, not big tiles,
+   so the game's own strip gets the width. */
+.ln-item{align-items:center}
+.ln-item>a.ln-watch,.ln-watch,.ln-share .sh-btn{width:40px;height:40px;min-width:40px;padding:0;border-radius:50%;font-size:0;gap:0;border:1.5px solid rgba(255,255,255,.55);background:rgba(255,255,255,.1);color:#fff;align-self:center}
+.ln-watch span{font-size:1.05rem}
+.ln-share .sh-btn > span{display:none}
+.ln-share .sh-btn svg{width:18px;height:18px}
+.ln-item>a.ln-watch:hover,.ln-share .sh-btn:hover{background:rgba(255,255,255,.2);border-color:var(--gold)}
+@media (max-width:420px){.ln-item>a.ln-watch,.ln-watch,.ln-share .sh-btn{width:36px;height:36px;min-width:36px}}
+.ln-watch .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}

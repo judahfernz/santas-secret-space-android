@@ -1,0 +1,7 @@
+/* "You": your profile and settings page */
+.you-jump{display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem;margin:0 0 1rem;padding:2px}
+.you-jump::-webkit-scrollbar{display:none}
+.you-jump a{flex:none;font-weight:700;font-size:.9rem;color:var(--pine);background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:.4rem .85rem;text-decoration:none}
+.you-jump a:hover,.you-jump a:focus-visible{border-color:var(--gold)}
+.you-sec{scroll-margin-top:5rem}
+.you-out{display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap}

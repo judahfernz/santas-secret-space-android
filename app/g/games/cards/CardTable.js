@@ -1,0 +1,398 @@
+"use client";
+import { useCallback, useEffect, useRef, useState } from "react";
+import Scene from "../../../components/Scene";
+import { api, Msg, Confirm, Confetti } from "../../../components/ui";
+import { Wayfinder, GroupTabLinks, groupHref } from "../../GroupNav";
+import { PlayingCard, Chip, ChipStack, CHIPS } from "./Deck";
+import { RouletteFelt, RouletteMine, betCount } from "./Roulette";
+import "../../groups.css";
+import "../games.css";
+import "../howto.css";
+import "../sketch.css";
+import "./cards.css";
+import { LiveShare } from "../LiveShare";
+
+// Live card tables (9 Dec 2026): Texas Hold'em and Blackjack. The person who opens the table is the dealer.
+// See lib/cards.js and lib/cardsEngine.js for the rules. Everyone polls the table; faster while a hand is on.
+const TITLE = { holdem: "Texas Hold’em", blackjack: "Blackjack", roulette: "Roulette" };
+const ROUND = { holdem: "Hand", blackjack: "Hand", roulette: "Spin" };
+const STREET = { preflop: "Before the flop", flop: "The flop", turn: "The turn", river: "The river", showdown: "Showdown", done: "Hand over" };
+
+function useTable(slug, game) {
+  const [s, setS] = useState(null);
+  const [err, setErr] = useState(null);
+  const load = useCallback(() => api(`/api/groups/${slug}/cards?game=${game}`).then(r => { setS(p => ({ ...(p || {}), ...r })); setErr(null); }).catch(e => setErr(e.message)), [slug, game]);
+  const act = useCallback(async b => { const r = await api(`/api/groups/${slug}/cards`, { body: { ...b, game } }); setS(p => ({ ...(p || {}), ...r })); return r; }, [slug, game]);
+  const live = s && s.table && s.table.status === "live";
+  useEffect(() => { load(); }, [load]);
+  useEffect(() => { const t = setInterval(() => { if (!document.hidden) load(); }, live ? 1500 : 3000); return () => clearInterval(t); }, [load, live]);
+  return { s, err, act };
+}
+
+export default function CardTable({ slug, game }) {
+  const { s, err, act } = useTable(slug, game);
+  const [fresh, setFresh] = useState(false);
+  const t = s && s.table;
+  const setup = s && (!t || (t.status === "over" && fresh));
+  const title = t && !setup ? t.name : TITLE[game];
+  return (
+    <div className={"g-inner" + (t && !setup && t.status !== "over" ? " in-game" : "")}>
+      <Wayfinder crumbs={[{ label: s ? s.group.name : "Group", back: "Home", href: groupHref(slug) }, { label: "Games", href: groupHref(slug, "games") }, { label: title }]} />
+      {!(t && !setup && t.status === "live") && <Scene compact slim>
+        <h1>{title}</h1>
+        {t && !setup && <p className="lede">{t.status === "open" ? `${t.dealerName} is dealing. Sit down, then ${t.isDealer ? "deal when everyone’s here" : "wait for the first hand"}.`
+          : t.status === "live" ? `${t.dealerName} is ${game === "roulette" ? "running the wheel" : "dealing"} · ${ROUND[game]} ${t.handN || 0}` : "Game over. Here’s how the chips ended up."}</p>}
+      </Scene>}
+      <main className={"page ct-page" + (t && !setup && t.status === "live" ? " ct-live" : "")}>
+        {err && !s && <section className="card"><h2>Can’t open the table</h2><p>{err}</p><a className="btn red" href={`/g/${slug}`}>Back to the group</a></section>}
+        {!s && !err && <section className="card center"><p className="muted"><span className="ld-xmas">Shuffling the deck…</span></p></section>}
+        {setup && <Setup s={s} game={game} act={act} onMade={() => setFresh(false)} />}
+        {t && !setup && t.status !== "over" && <Table t={t} game={game} act={act} />}
+        {t && !setup && t.status === "over" && <Over t={t} onNew={() => setFresh(true)} />}
+        {t && !setup && <Rules game={game} t={t} />}
+      </main>
+      <GroupTabLinks slug={slug} />
+    </div>
+  );
+}
+
+function Setup({ s, game, act, onMade }) {
+  const [chips, setChips] = useState(1000);
+  const [custom, setCustom] = useState("");
+  const [plays, setPlays] = useState(true);
+  const start = Number(custom) || chips;
+  const [bb, setBb] = useState(null), [minBet, setMin] = useState(null), [maxBet, setMax] = useState(null);
+  const BB = bb || Math.max(2, Math.round(start / 100));
+  const MIN = minBet || Math.max(1, Math.round(start / 100)), MAX = maxBet || Math.max(MIN, Math.round(start / 4));
+  const [busy, setBusy] = useState(false), [msg, setMsg] = useState(null);
+  async function go() {
+    setBusy(true); setMsg(null);
+    try { await act({ action: "create", startChips: start, bb: BB, sb: Math.max(1, Math.floor(BB / 2)), minBet: MIN, maxBet: MAX, dealerPlays: plays }); onMade(); }
+    catch (e) { setMsg({ text: e.message, err: true }); setBusy(false); }
+  }
+  return (
+    <section className="card ct-setup">
+      <h2>Open a {TITLE[game]} table for {s.group.name}</h2>
+      <p className="muted">{game === "holdem" ? "No-limit Texas Hold’em. You’re the dealer: you deal each hand, and the dealer button moves round the table." : game === "roulette" ? "The wheel with one zero. You run it: open the betting, then spin. Everyone puts their chips down from their own phone and sees the ball land at the same moment." : "Everyone plays against the house. You’re the dealer: you deal each hand and the house plays itself by the usual rules."} Everyone in the group gets a notification to sit down.</p>
+      <h3 className="g-sub">Chips everyone starts with</h3>
+      <div className="ct-row">{s.startChips.map(v => <button key={v} type="button" className={"sk-chip" + (!custom && chips === v ? " on" : "")} onClick={() => { setChips(v); setCustom(""); setBb(null); setMin(null); setMax(null); }}>{v.toLocaleString()}</button>)}
+        <label className="ct-custom">Other <input inputMode="numeric" value={custom} onChange={e => { setCustom(e.target.value.replace(/\D/g, "").slice(0, 6)); setBb(null); setMin(null); setMax(null); }} placeholder="e.g. 2000" /></label></div>
+      <div className="ct-preview"><ChipStack amount={start} max={8} size={30} /><small>Chips are just for fun. They can’t be bought or cashed in.</small></div>
+      {game === "holdem" ? <>
+        <h3 className="g-sub">Blinds</h3>
+        <div className="ct-row">{[1, 2, 5].map(f => { const v = Math.max(2, Math.round(start / 100 * f)); return <button key={f} type="button" className={"sk-chip" + (BB === v ? " on" : "")} onClick={() => setBb(v)}>{Math.max(1, Math.floor(v / 2))} / {v}</button>; })}</div>
+        <p className="muted small">Small blind / big blind. Bigger blinds make a quicker game.</p>
+      </> : <>
+        <h3 className="g-sub">{game === "roulette" ? "Bets per spin" : "Bets per hand"}</h3>
+        <div className="ct-row"><label className="ct-custom">{game === "roulette" ? "Smallest on a spot" : "Smallest"} <input inputMode="numeric" value={MIN} onChange={e => setMin(Math.max(1, Number(e.target.value.replace(/\D/g, "")) || 1))} /></label>
+          <label className="ct-custom">{game === "roulette" ? "Most on the table" : "Biggest"} <input inputMode="numeric" value={MAX} onChange={e => setMax(Math.max(1, Number(e.target.value.replace(/\D/g, "")) || 1))} /></label></div>
+      </>}
+      <label className="ct-check"><input type="checkbox" checked={plays} onChange={e => setPlays(e.target.checked)} /> I’m playing too (as well as dealing)</label>
+      <button className="btn red wide" disabled={busy || start < 100} onClick={go}>{busy ? "Setting up the table…" : `Open the table`}</button>
+      {start < 100 && <p className="muted small">Start with at least 100 chips.</p>}
+      <Msg m={msg} />
+    </section>
+  );
+}
+
+function Table({ t, game, act }) {
+  const [msg, setMsg] = useState(null);
+  const run = async (b, ok) => { setMsg(null); try { const r = await act(b); if (ok) setMsg({ text: typeof ok === "function" ? ok(r) : ok }); } catch (e) { setMsg({ text: e.message, err: true }); } };
+  const h = t.hand;
+  const handOn = h && !h.done;
+  const awake = useWakeLock(t.seated || t.isDealer);
+  const waitingOn = handOn && (game === "holdem" ? h.toAct : game === "blackjack" ? h.turn && h.turn.id : null);
+  const meId = (t.players.find(p => p.me) || {}).id;
+  const waitName = waitingOn && waitingOn !== meId && (h.players.find(p => p.id === waitingOn) || {}).name;
+  const bets = game === "blackjack" ? t.players.filter(p => p.bet > 0 && p.chips >= p.bet).length : 0;
+  return (
+    <>
+      {game === "holdem" ? <HoldemFelt t={t} /> : game === "roulette" ? <RouletteFelt t={t} /> : <BlackjackFelt t={t} />}
+      <div className="ct-tools">
+        {awake.supported && <button type="button" className={"ct-awake" + (awake.on ? " on" : "")} aria-pressed={awake.on} onClick={awake.toggle}>{awake.on ? "🔆 Screen stays on" : "🔅 Keep screen on"}</button>}
+      </div>
+      <div className={"ct-dock" + (game === "roulette" ? " rl-dock" : "")}>
+        {t.seated ? (game === "holdem" ? <HoldemMine t={t} run={run} /> : game === "roulette" ? <RouletteMine t={t} run={run} /> : <BlackjackMine t={t} run={run} />)
+          : <section className="card ct-join"><p>{t.status === "open" ? "Grab a seat before the first hand." : "Sit down and you’re dealt in from the next hand."} You’ll get {t.startChips.toLocaleString()} chips.</p>
+            <button className="btn red wide" onClick={() => run({ action: "join" })}>Sit down</button></section>}
+        {game === "roulette" && t.isDealer && handOn && h.phase === "betting" && <div className="ct-dealbar">
+          <button className="btn red wide ct-deal" onClick={() => run({ action: "spin" })}>Spin the wheel</button>
+          <small>{betCount(h)} {betCount(h) === 1 ? "player has" : "players have"} chips down. Spinning closes the betting.</small>
+        </div>}
+        {game === "roulette" && t.isDealer && handOn && h.phase === "spinning" && <div className="ct-dealbar"><small>The ball is rolling…</small></div>}
+        {t.isDealer && !handOn && game === "roulette" && <div className="ct-dealbar">
+          <button className="btn red wide ct-deal" onClick={() => run({ action: "deal" })}>{t.handN ? "Open bets for the next spin" : "Open bets for the first spin"}</button>
+        </div>}
+        {t.isDealer && !handOn && game !== "roulette" && <div className="ct-dealbar">
+          <button className="btn red wide ct-deal" onClick={() => run({ action: "deal" })}>{t.handN ? "Deal the next hand" : "Deal the first hand"}</button>
+          {game === "blackjack" && <small>{bets} {bets === 1 ? "player has" : "players have"} a bet down</small>}
+        </div>}
+        {t.isDealer && waitName && <p className="ct-wait-on">Waiting for <b>{waitName}</b>. <button className="linkbtn" onClick={() => run({ action: "skip" }, `${waitName} was skipped.`)}>{game === "holdem" ? "Check or fold for them" : "Stand for them"}</button></p>}
+        <Msg m={msg} />
+      </div>
+      {!handOn && <Seats t={t} />}
+      {t.isDealer && <DealerPanel t={t} run={run} handOn={handOn} />}
+      {t.seated && !t.isDealer && <p className="center"><button className="linkbtn" onClick={() => run({ action: "leave" })}>{handOn ? (game === "roulette" ? "Leave the table (your chips come off the layout)" : "Leave the table (folds this hand)") : "Leave the table"}</button></p>}
+      {t.history.length > 0 && <details className="card ct-history"><summary><b>Last hands</b></summary><ul>{t.history.map(x => <li key={x.n}><b>#{x.n}</b> {x.text}</li>)}</ul></details>}
+    </>
+  );
+}
+
+// Keep the phone's screen on while you're at the table (9 Dec 2026). Remembered on this phone; on by default.
+function useWakeLock(want) {
+  const [supported, setSupported] = useState(false);
+  const [on, setOn] = useState(true);
+  useEffect(() => { setSupported(typeof navigator !== "undefined" && "wakeLock" in navigator); try { setOn(localStorage.getItem("ct-awake") !== "0"); } catch {} }, []);
+  useEffect(() => {
+    if (!supported || !want || !on) return;
+    let lock = null, dead = false;
+    const get = async () => { try { if (document.visibilityState === "visible") { lock = await navigator.wakeLock.request("screen"); if (dead) lock.release(); } } catch {} };
+    get();
+    const vis = () => { if (document.visibilityState === "visible") get(); };
+    document.addEventListener("visibilitychange", vis);
+    return () => { dead = true; document.removeEventListener("visibilitychange", vis); try { lock && lock.release(); } catch {} };
+  }, [supported, want, on]);
+  return { supported, on, toggle: () => setOn(v => { try { localStorage.setItem("ct-awake", v ? "0" : "1"); } catch {} return !v; }) };
+}
+
+// A buzz (and a soft chime) when it becomes your turn (9 Dec 2026). iPhones don't let websites vibrate, so they only chime.
+function useTurnAlert(active, key) {
+  const last = useRef(null);
+  useEffect(() => {
+    if (!active || last.current === key) return;
+    last.current = key;
+    try { navigator.vibrate && navigator.vibrate([180, 90, 180]); } catch {}
+    try {
+      const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+      const ctx = new A(), o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "sine"; o.frequency.setValueAtTime(880, ctx.currentTime); o.frequency.setValueAtTime(1320, ctx.currentTime + .12);
+      g.gain.setValueAtTime(.0001, ctx.currentTime); g.gain.exponentialRampToValueAtTime(.18, ctx.currentTime + .02); g.gain.exponentialRampToValueAtTime(.0001, ctx.currentTime + .45);
+      o.connect(g).connect(ctx.destination); o.start(); o.stop(ctx.currentTime + .5); setTimeout(() => ctx.close(), 800);
+    } catch {}
+  }, [active, key]);
+}
+
+function Seats({ t }) {
+  return (
+    <section className="card ct-seats">
+      <h3>At the table <small className="muted">({t.players.length})</small></h3>
+      <ul>{t.players.map(p => <li key={p.id} className={p.me ? "me" : ""}><span className="ct-av">{p.name.slice(0, 1)}</span><b>{p.name}{p.me ? " (you)" : ""}</b>
+        {p.dealer && <span className="ct-tag">Dealer</span>}<ChipStack amount={p.chips} max={4} size={20} /></li>)}</ul>
+      {!t.players.length && <p className="muted">Nobody has sat down yet.</p>}
+    </section>
+  );
+}
+
+// ---------- Hold'em ----------
+function HoldemFelt({ t }) {
+  const h = t.hand;
+  if (!h) return <section className="ct-felt ct-wait"><span className="ct-felt-ring" /><p>{t.isDealer ? "When everyone’s sitting down, tap Deal." : `Waiting for ${t.dealerName} to deal the first hand.`}</p><Blinds t={t} /></section>;
+  const winIds = new Set((h.winners || []).map(w => w.id));
+  return (
+    <section className="ct-felt">
+      <span className="ct-felt-ring" />
+      <div className="ct-felt-top"><span className="ct-street">{h.cancelled ? "Stopped" : STREET[h.street]}</span><span className="ct-hand">Hand {h.n}</span></div>
+      <div className="ct-board">{[0, 1, 2, 3, 4].map(i => h.board[i] ? <PlayingCard key={i + h.board[i]} c={h.board[i]} delay={i * 90} glow={h.done && (h.winners || []).some(w => { const pp = h.players.find(p => p.id === w.id); return pp && pp.best && pp.best.cards.includes(h.board[i]); })} /> : <span key={i} className="pc pc-md pc-slot" />)}</div>
+      <div className="ct-pot"><ChipStack amount={h.pot} max={6} size={26} /><small>{h.livePots && h.livePots.length > 1 ? `Main pot and ${h.livePots.length - 1} side pot${h.livePots.length > 2 ? "s" : ""}` : "Pot"}</small></div>
+      <div className="ct-ring">{h.players.map(p => {
+        const tags = [p.id === h.button && "D", p.id === h.sb && "SB", p.id === h.bb && "BB"].filter(Boolean);
+        return <div key={p.id} className={"ct-pl" + (p.id === h.toAct ? " turn" : "") + (p.folded ? " folded" : "") + (winIds.has(p.id) ? " won" : "")}>
+          <div className="ct-pl-cards">{p.cards.map((c, i) => <PlayingCard key={i} c={c} size="sm" />)}</div>
+          <b>{p.name}</b>
+          <small>{p.folded ? "Folded" : p.allin ? "All in" : `${p.stack.toLocaleString()} chips`}</small>
+          {tags.length > 0 && <span className="ct-btns">{tags.map(x => <i key={x} className={x === "D" ? "d" : ""}>{x}</i>)}</span>}
+          {p.bet > 0 && <span className="ct-bet"><ChipStack amount={p.bet} max={3} size={16} /></span>}
+          {p.best && <em>{p.best.name}</em>}
+        </div>;
+      })}</div>
+      {h.done && h.winners && h.winners.length > 0 && <div className="ct-result">{h.winners.map(w => { const pp = h.players.find(p => p.id === w.id); return <p key={w.id}>🏆 <b>{pp ? pp.name : "Someone"}</b> wins {w.amount.toLocaleString()}{w.hand ? ` with ${w.hand.toLowerCase()}` : ""}</p>; })}</div>}
+      {!h.done && h.log.length > 0 && <p className="ct-last">{(() => { const x = h.log[h.log.length - 1]; return `${x.name}: ${x.a}${x.to ? ` to ${x.to}` : x.amt ? ` ${x.amt}` : ""}`; })()}</p>}
+    </section>
+  );
+}
+const Blinds = ({ t }) => <p className="ct-blinds">Blinds {t.sb} / {t.bb} · Everyone starts with {t.startChips.toLocaleString()}</p>;
+
+function HoldemMine({ t, run }) {
+  const h = t.hand;
+  const me = h && h.players.find(p => p.id === t.players.find(x => x.me).id);
+  const L = h && h.legal;
+  const [to, setTo] = useState(0);
+  const [raising, setRaising] = useState(false);
+  useEffect(() => { if (L) setTo(L.minTo); setRaising(false); }, [L && L.minTo, h && h.n, h && h.street]);
+  useTurnAlert(!!L, h ? `${h.n}-${h.street}-${h.currentBet}-${(h.log || []).length}` : "");
+  if (!h || !me) return <section className="card ct-mine"><p className="muted">{h && !h.done ? "You’ll be dealt in from the next hand." : "Your cards show here when the hand is dealt."}</p></section>;
+  const pot = h.pot;
+  const clamp = v => Math.max(L.minTo, Math.min(L.maxTo, Math.round(v)));
+  const step = Math.max(1, t.bb || 1);
+  const quick = L ? [["Min", L.minTo], ["½ pot", L.toCall + me.bet + (pot + L.toCall) / 2], ["¾ pot", L.toCall + me.bet + (pot + L.toCall) * .75], ["Pot", L.toCall + me.bet + pot + L.toCall], ["All in", L.maxTo]].map(([k, v]) => [k, clamp(v)]) : [];
+  const allin = L && to >= L.maxTo;
+  return (
+    <section className={"card ct-mine" + (L ? " myturn" : "")}>
+      {L && <p className="ct-yourturn" role="status">Your turn{L.toCall ? `: ${L.toCall.toLocaleString()} to call` : ""}</p>}
+      <div className="ct-mine-top">
+        <div className="ct-mine-cards">{me.cards.map((c, i) => <PlayingCard key={i} c={c} size="lg" delay={i * 120} />)}</div>
+        <div className="ct-mine-info"><ChipStack amount={me.stack} max={6} size={24} /><small>{me.folded ? "You folded" : me.allin ? "You’re all in" : L ? `${me.stack.toLocaleString()} chips` : h.done ? "Hand over" : `Waiting for ${(h.players.find(p => p.id === h.toAct) || {}).name || "the others"}`}</small>
+          {me.best && <em>{me.best.name}</em>}</div>
+      </div>
+      {L && raising && L.canRaise && <div className="ct-raise">
+        <div className="ct-quick">{quick.map(([k, v]) => <button key={k} type="button" className={"ct-q" + (to === v ? " on" : "")} onClick={() => setTo(v)}>{k}<small>{v.toLocaleString()}</small></button>)}</div>
+        <div className="ct-amt">
+          <Stepper label="Less" onStep={() => setTo(v => clamp(v - step))} disabled={to <= L.minTo}>−</Stepper>
+          <div className="ct-amt-v"><small>{h.currentBet ? "Raise to" : "Bet"}</small><b>{to.toLocaleString()}</b></div>
+          <Stepper label="More" onStep={() => setTo(v => clamp(v + step))} disabled={to >= L.maxTo}>+</Stepper>
+        </div>
+      </div>}
+      {L && <div className="ct-act-row three">
+        {raising ? <>
+          <button className="btn" onClick={() => setRaising(false)}>Back</button>
+          <button className="btn red ct-confirm" onClick={() => run({ action: "move", move: allin ? "allin" : "raise", to })}>{allin ? `All in ${L.maxTo.toLocaleString()}` : `${h.currentBet ? "Raise to" : "Bet"} ${to.toLocaleString()}`}</button>
+        </> : <>
+          <button className="btn" onClick={() => run({ action: "move", move: "fold" })}>Fold</button>
+          {L.check ? <button className="btn green" onClick={() => run({ action: "move", move: "check" })}>Check</button>
+            : <button className="btn green" onClick={() => run({ action: "move", move: "call" })}>Call {L.call.toLocaleString()}</button>}
+          {L.canRaise && <button className="btn red" onClick={() => { setTo(L.minTo); setRaising(true); }}>{h.currentBet ? "Raise" : "Bet"}</button>}
+        </>}
+      </div>}
+    </section>
+  );
+}
+
+// A − or + button: one tap moves one step; holding it keeps stepping, faster and faster.
+function Stepper({ onStep, disabled, label, children }) {
+  const timer = useRef(null);
+  const stop = () => { clearTimeout(timer.current); timer.current = null; };
+  useEffect(() => stop, []);
+  const start = e => {
+    e.preventDefault(); if (disabled) return; onStep();
+    let d = 380; const go = () => { onStep(); d = Math.max(60, d * .78); timer.current = setTimeout(go, d); };
+    timer.current = setTimeout(go, d);
+  };
+  return <button type="button" className="ct-step" aria-label={label} disabled={disabled} onPointerDown={start} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop} onContextMenu={e => e.preventDefault()}>{children}</button>;
+}
+
+// ---------- Blackjack ----------
+const RES = { win: "Win", blackjack: "Blackjack!", push: "Push", lose: "Lose", bust: "Bust" };
+function BlackjackFelt({ t }) {
+  const h = t.hand;
+  return (
+    <section className="ct-felt bj">
+      <span className="ct-felt-ring" />
+      <div className="ct-felt-top"><span className="ct-street">{h ? (h.cancelled ? "Stopped" : h.done ? "Hand over" : h.phase === "playing" ? "Players’ turn" : "House’s turn") : "Place your bets"}</span>{h && <span className="ct-hand">Hand {h.n}</span>}</div>
+      <div className="bj-house"><b>🎅 The house</b>
+        <div className="bj-cards">{h ? h.dealer.cards.map((c, i) => <PlayingCard key={i + String(c)} c={c} delay={i * 110} />) : <><span className="pc pc-md pc-slot" /><span className="pc pc-md pc-slot" /></>}</div>
+        {h && h.dealer.total != null && <small>{h.dealer.total > 21 ? `Bust (${h.dealer.total})` : h.dealer.total}</small>}
+        <p className="bj-rule">Dealer stands on all 17s · Blackjack pays 3 to 2</p>
+      </div>
+      {h ? <div className="bj-players">{h.players.map(p => <div key={p.id} className={"bj-pl" + (h.turn && h.turn.id === p.id ? " turn" : "")}>
+        <b>{p.name}</b>
+        <div className="bj-hands">{p.hands.map((hh, i) => <div key={i} className={"bj-hand" + (h.turn && h.turn.id === p.id && h.turn.h === i ? " now" : "") + (hh.result ? " r-" + hh.result : "")}>
+          <div className="bj-cards sm">{hh.cards.map((c, j) => <PlayingCard key={j} c={c} size="sm" delay={j * 90} />)}</div>
+          <small>{hh.total > 21 ? `Bust (${hh.total})` : `${hh.soft && hh.total < 21 ? "Soft " : ""}${hh.total}`} · bet {hh.bet}{hh.doubled ? " (doubled)" : ""}</small>
+          {hh.result && <em>{RES[hh.result]}{hh.payout > hh.bet ? ` +${(hh.payout - hh.bet).toLocaleString()}` : hh.result === "push" ? "" : ` −${hh.bet}`}</em>}
+        </div>)}</div>
+      </div>)}</div> : <p className="ct-wait-text">{t.isDealer ? "When the bets are down, tap Deal." : `Set your bet. ${t.dealerName} deals when everyone’s ready.`}</p>}
+    </section>
+  );
+}
+
+function BlackjackMine({ t, run }) {
+  const h = t.hand;
+  const mine = t.players.find(x => x.me);
+  const inHand = h && !h.done && h.players.find(p => p.id === mine.id);
+  const L = h && h.legal;
+  const [bet, setBet] = useState(mine.bet || t.minBet);
+  useTurnAlert(!!(inHand && L), h ? `${h.n}-${h.turn ? h.turn.id + "-" + h.turn.h : ""}-${inHand ? inHand.hands.map(x => x.cards.length).join(".") : ""}` : "");
+  useEffect(() => { setBet(mine.bet || 0); }, [mine.bet]);
+  if (inHand) return (
+    <section className={"card ct-mine" + (L ? " myturn" : "")}>
+      <div className="ct-mine-top"><div className="ct-mine-info"><ChipStack amount={inHand.stack} max={6} size={24} /><small>{L ? "Your turn" : `Waiting for ${(h.players.find(p => h.turn && p.id === h.turn.id) || {}).name || "the house"}`}</small></div></div>
+      {L && <div className="ct-act-row four">
+        <button className="btn green" onClick={() => run({ action: "move", move: "hit" })}>Hit</button>
+        <button className="btn" onClick={() => run({ action: "move", move: "stand" })}>Stand</button>
+        <button className="btn" disabled={!L.double} onClick={() => run({ action: "move", move: "double" })}>Double</button>
+        <button className="btn" disabled={!L.split} onClick={() => run({ action: "move", move: "split" })}>Split</button>
+      </div>}
+    </section>
+  );
+  const add = v => setBet(b => Math.min(t.maxBet, mine.chips, (b || 0) + v));
+  const saved = mine.bet === bet;
+  return (
+    <section className="card ct-mine">
+      <div className="ct-mine-top"><div className="ct-mine-info"><ChipStack amount={mine.chips} max={6} size={24} /><small>Your chips</small></div>
+        <div className="bj-betshow"><small>Your bet</small><ChipStack amount={bet} max={5} size={28} /></div></div>
+      <div className="bj-chipbar">{CHIPS.filter(c => c.v <= Math.max(t.maxBet, 1) && c.v >= Math.min(t.minBet, 5) / 5).slice(-5).reverse().map(c => <button key={c.v} type="button" onClick={() => add(c.v)} aria-label={`Add ${c.v}`}><Chip value={c.v} size={42} /><small>{c.v}</small></button>)}</div>
+      <div className="ct-act-row">
+        <button className="btn" onClick={() => setBet(0)}>Clear</button>
+        <button className="btn red" disabled={saved || (bet !== 0 && (bet < t.minBet || bet > t.maxBet))} onClick={() => run({ action: "bet", amount: bet }, bet ? `Bet of ${bet} placed for the next hand.` : "You’ll sit out the next hand.")}>{bet ? (saved ? "Bet placed ✓" : `Place bet ${bet}`) : saved ? "Sitting out" : "Sit out next hand"}</button>
+      </div>
+      <p className="muted small">Bets {t.minBet}–{t.maxBet}. Your bet stays the same each hand until you change it.</p>
+    </section>
+  );
+}
+
+// ---------- Dealer ----------
+function DealerPanel({ t, run, handOn }) {
+  const [give, setGive] = useState(false);
+  const [who, setWho] = useState(""), [amt, setAmt] = useState(t.startChips);
+  return (
+    <details className="card ct-dealer" open={!t.handN}>
+      <summary><b>🎩 Dealer tools</b><small className="muted"> Share, give chips, notify, end</small></summary>
+      <div className="ct-row">
+        <LiveShare game={TITLE[t.game]} label="Share table" />
+        <button className="btn sm" onClick={() => setGive(!give)}>Give chips</button>
+        <button className="btn sm" onClick={() => run({ action: "notify" }, r => `Told ${r.notified ? r.notified.people : 0} people.`)}>📣 Notify everyone</button>
+        <Confirm className="btn sm" ask={handOn ? "End now? This hand is called off and everyone gets back what they put in." : "End the game for everyone?"} yes="End the game" onConfirm={() => run({ action: "end" })}>End the game</Confirm>
+      </div>
+      {give && <div className="ct-give">
+        <select value={who} onChange={e => setWho(e.target.value)}><option value="">Who?</option>{t.players.map(p => <option key={p.id} value={p.id}>{p.name} ({p.chips.toLocaleString()})</option>)}</select>
+        <input inputMode="numeric" value={amt} onChange={e => setAmt(e.target.value.replace(/\D/g, "").slice(0, 6))} aria-label="How many chips" />
+        <button className="btn red sm" disabled={!who || !Number(amt)} onClick={() => run({ action: "give", userId: who, amount: Number(amt) }, "Chips given.").then(() => setGive(false))}>Give</button>
+      </div>}
+    </details>
+  );
+}
+
+function Over({ t, onNew }) {
+  const [party, setParty] = useState(true);
+  useEffect(() => { const i = setTimeout(() => setParty(false), 4000); return () => clearTimeout(i); }, []);
+  const top = t.standings[0];
+  return (
+    <section className="card sk-over ct-over">
+      <Confetti show={party} />
+      <h2>{top ? `🏆 ${top.name} finishes with the most chips!` : "Game over"}</h2>
+      <ol className="sk-final">{t.standings.map((r, i) => <li key={r.id}><span>{i + 1}</span><b>{r.name}</b><em>{r.chips.toLocaleString()} <small className={r.net >= 0 ? "up" : "down"}>({r.net >= 0 ? "+" : ""}{r.net.toLocaleString()})</small></em></li>)}</ol>
+      <p className="muted small">{t.handN} {t.game === "roulette" ? (t.handN === 1 ? "spin" : "spins") : t.handN === 1 ? "hand" : "hands"} played. The number in brackets is chips won or lost, counting any chips the dealer gave.</p>
+      {t.isDealer ? <button className="btn red wide" onClick={onNew}>Open a new table</button> : <p className="muted">Ask {t.dealerName} to deal another game!</p>}
+    </section>
+  );
+}
+
+function Rules({ game, t }) {
+  const [open, setOpen] = useState(t.status === "open");
+  return (
+    <section className={"card gm-rules" + (open ? " open" : "")}>
+      <button type="button" className="gm-rules-head" aria-expanded={open} onClick={() => setOpen(!open)}><span><b>How to play</b><small>{game === "holdem" ? "Make the best five-card hand, or make everyone else fold." : game === "roulette" ? "Put chips where you think the ball will land." : "Get closer to 21 than the house without going over."}</small></span><span aria-hidden="true">{open ? "▾" : "▸"}</span></button>
+      {open && <div className="gm-rules-body">{game === "holdem" ? <ol>
+        <li>You get two cards only you can see. Five shared cards are dealt face up in the middle: three (the flop), then one (the turn), then one more (the river).</li>
+        <li>Before each new card, everyone still in takes a turn to <b>check</b> (pass), <b>bet</b>, <b>call</b> (match the bet), <b>raise</b> or <b>fold</b> (give up the hand).</li>
+        <li>The two players left of the dealer button put in the small and big blinds ({t.sb} and {t.bb}) to start the betting. The button moves one seat each hand.</li>
+        <li>No limit: you can bet all your chips at any time (all in). If you go all in, you can only win as much from each player as you put in; the rest goes into a side pot.</li>
+        <li>Best five cards from your two and the five in the middle wins. From best: straight flush, four of a kind, full house, flush, straight, three of a kind, two pair, pair, high card.</li>
+      </ol> : game === "roulette" ? <ol>
+        <li>The wheel has 37 pockets: 1 to 36, half red and half black, and one green zero.</li>
+        <li>When {t.dealerName} opens the betting, tap a chip, then tap a spot on the layout. Tap again to add more. <b>Undo</b> takes back your last chip, <b>Clear</b> takes them all back, and <b>Same again</b> repeats your last spin’s bets.</li>
+        <li>{t.dealerName} spins. That closes the betting. The number is drawn at random on our side, and every phone sees the ball land at the same moment.</li>
+        <li>A single number pays 35 to 1. A dozen (1st, 2nd or 3rd 12) or a column (2 to 1) pays 2 to 1. Red, black, odd, even, 1 to 18 and 19 to 36 pay 1 to 1. Zero loses every bet except a bet on zero.</li>
+        <li>Smallest bet on a spot: {t.minBet}. Most on the table in one spin: {t.maxBet.toLocaleString()}.</li>
+      </ol> : <ol>
+        <li>Set your bet with the chips, then the dealer deals. You and the house get two cards each; one of the house’s cards stays face down.</li>
+        <li>Number cards count as shown, J, Q and K count 10, and an ace counts 1 or 11.</li>
+        <li><b>Hit</b> for another card, <b>Stand</b> to stop, <b>Double</b> your bet for exactly one more card, or <b>Split</b> a pair into two hands (once; split aces get one card each).</li>
+        <li>Go over 21 and you bust. Then the house plays: it must hit up to 16 and stand on 17.</li>
+        <li>Beat the house to win your bet. A two-card 21 (blackjack) pays 3 to 2. A tie (push) gives your bet back.</li>
+      </ol>}
+        <div className="gm-rules-pts"><b>Chips</b><span>Everyone starts with {t.startChips.toLocaleString()}. Run out and the dealer can give you more. Chips are just for fun and can’t be bought or cashed in.</span></div>
+      </div>}
+    </section>
+  );
+}

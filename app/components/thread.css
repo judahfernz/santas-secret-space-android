@@ -1,0 +1,59 @@
+/* Chat thread: full-height on phones, box to type in pinned at the bottom of the card. */
+.card.th{position:relative;display:flex;flex-direction:column;padding:0;overflow:hidden;height:calc(100dvh - 13.5rem);min-height:22rem;max-height:44rem}
+.th-head{display:flex;gap:.7rem;align-items:center;padding:.75rem 1rem;border-bottom:1px solid var(--line);background:var(--tint-paper,#FBF6EC);flex:none}
+.th-head h2{margin:0;font-size:1.05rem;line-height:1.2}
+.th-head .hint{margin:0;font-size:.82rem}
+.th-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:.6rem .75rem 1rem;
+  background:var(--tint-paper,#F7F1E6) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cpath d='M20 12v16M12 20h16M14.5 14.5l11 11M25.5 14.5l-11 11' stroke='%23C9B48A' stroke-opacity='.25' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E")}
+.th-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.18rem}
+.th-day{align-self:center;margin:.8rem 0 .35rem}
+.th-day span{display:inline-block;font-size:.72rem;font-weight:800;color:#6F5E3E;background:var(--tint-paper,#EFE4CC);border-radius:999px;padding:.15rem .6rem}
+.th-msg{display:flex;align-items:flex-end;gap:.4rem;max-width:86%;align-self:flex-start;margin-top:.4rem}
+.th-msg.run{margin-top:0}
+.th-msg.mine{align-self:flex-end;flex-direction:row-reverse}
+.th-av{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;color:#fff;font-size:.7rem;font-weight:800}
+.th-b{background:#fff;border:1.5px solid var(--line);border-radius:16px 16px 16px 5px;padding:.45rem .75rem .3rem;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.4;min-width:4.5rem}
+.th-msg.run .th-b{border-top-left-radius:6px}
+.th-msg.mine .th-b{background:var(--pine);border-color:var(--pine);color:#fff;border-radius:16px 16px 5px 16px}
+.th-msg.mine.run .th-b{border-top-right-radius:6px}
+.th-msg.pending .th-b{opacity:.7}
+.th-who{display:block;font-size:.74rem;font-weight:800;color:var(--holly);margin-bottom:.05rem}
+.th-meta{display:flex;justify-content:flex-end;gap:.5rem;align-items:baseline;font-size:.68rem;opacity:.65;margin-top:.1rem}
+.th-del{font:inherit;font-size:.68rem;color:inherit;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer;opacity:0;pointer-events:none}
+.th-msg.sel .th-del,.th-del:focus-visible{opacity:1;pointer-events:auto}
+@media (hover:hover){.th-msg:hover .th-del{opacity:1;pointer-events:auto}}
+.th-gone{opacity:.7}
+.th-empty{display:grid;place-items:center;text-align:center;padding:2rem 1rem;color:var(--muted)}
+.th-empty span{font-size:2rem}
+.th-empty p{max-width:26rem;margin:.4rem 0 0}
+.th-new{position:absolute;left:50%;transform:translateX(-50%);bottom:5.2rem;z-index:2;font:inherit;font-size:.82rem;font-weight:800;color:#fff;background:var(--holly);border:0;border-radius:999px;padding:.4rem .9rem;box-shadow:0 6px 16px -6px rgba(0,0,0,.5);cursor:pointer}
+.th-chips{display:flex;gap:.4rem;overflow-x:auto;padding:.5rem .75rem 0;background:var(--card);flex:none;scrollbar-width:none}
+.th-chips::-webkit-scrollbar{display:none}
+.th-chips button{flex:none;font:inherit;font-size:.82rem;font-weight:700;color:var(--pine);background:var(--tint-green,#EEF5F0);border:1.5px solid var(--tint-green,#CFE3D7);border-radius:999px;padding:.3rem .7rem;cursor:pointer;white-space:nowrap}
+.th-form{display:flex;gap:.5rem;align-items:flex-end;padding:.55rem .75rem calc(.6rem + env(safe-area-inset-bottom) * 0);background:var(--card);flex:none}
+.th-form textarea{flex:1;min-height:2.6rem;max-height:10rem;resize:none;border-radius:20px;padding:.55rem .9rem;line-height:1.35;margin:0}
+.th-send{flex:none;display:grid;place-items:center;width:2.75rem;height:2.75rem;border-radius:50%;border:0;background:var(--holly);color:#fff;cursor:pointer}
+.th-send:disabled{opacity:.4;cursor:default}
+.th-send:focus-visible,.th-chips button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.th-err{margin:0;padding:.3rem 1rem .6rem;font-size:.85rem;color:var(--holly);background:var(--card)}
+@media (min-width:900px){.card.th{height:min(72vh,44rem)}}
+
+/* Switch between the two Secret Santa chats */
+.chat-switch{display:flex;gap:.35rem;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:.25rem;margin-bottom:.8rem}
+.chat-switch button{flex:1;display:flex;align-items:center;justify-content:center;gap:.4rem;font:inherit;font-weight:800;font-size:.9rem;color:#5C6A63;background:none;border:0;border-radius:999px;padding:.5rem .4rem;cursor:pointer;min-width:0}
+.chat-switch button span.l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-switch button[aria-pressed="true"]{background:var(--pine);color:#fff}
+.chat-switch .nb{flex:none;background:var(--holly);color:#fff;border-radius:999px;font-size:.7rem;padding:.05rem .45rem}
+.chat-switch button:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+/* Phones: on a chat tab the big header steps aside so the conversation fills the screen between the top bar and the tabs. */
+@media (max-width:899px){
+  .chat-mode .scene{display:none}
+  .chat-mode main.page{margin-top:0;padding-top:.75rem;padding-bottom:0}
+  .chat-mode .card.th{margin-top:0;height:calc(100dvh - 57px - 5.9rem - 1.6rem - env(safe-area-inset-bottom));min-height:20rem;max-height:none}
+  .chat-mode .chat-switch+.card.th{height:calc(100dvh - 57px - 5.9rem - 1.6rem - 3.3rem - env(safe-area-inset-bottom))}
+  .chat-mode .footer{display:none}
+}
+/* Secret Santa: the note above the Everyone chat before names are drawn, and room for three chat switches */
+.chat-soon{margin:0 0 .6rem;text-align:center}
+@media (max-width:899px){.chat-mode .chat-soon+.card.th{height:calc(100dvh - 57px - 5.9rem - 1.6rem - 3rem - env(safe-area-inset-bottom))}}
+@media (max-width:400px){.chat-switch button{font-size:.82rem;gap:.25rem;padding:.5rem .25rem}}

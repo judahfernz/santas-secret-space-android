@@ -1,0 +1,24 @@
+/* Game page, compact top (9 Dec 2026): the bar above names the game, so the scene only holds a small Share button and
+   the tabs; today's door comes first; who has played shows as small chips. */
+.gp-row{display:flex;align-items:center;justify-content:center;gap:.5rem;flex-wrap:wrap}
+.gp-row .g-scene-tabs{margin:0}
+.gp-share{display:flex;justify-content:center}
+.gp-share .sh-btn{padding:.35rem .8rem;font-size:.85rem;min-height:2.2rem}
+.gp-share .sh-btn svg{width:1rem;height:1rem}
+.gp-cta{margin-top:0}
+.gp-cta>span:first-child{font-size:2rem}
+.gp-cta b{font-size:1.5rem}
+.gp-done{display:flex;align-items:center;gap:.8rem;width:100%;text-align:left;font:inherit;cursor:pointer;border:0;border-radius:18px;padding:.8rem 1rem;
+  background:var(--card);color:var(--ink);box-shadow:0 6px 16px -12px rgba(0,0,0,.4)}
+.gp-done>span:first-child{font-size:1.6rem}
+.gp-done>span:nth-child(2){flex:1;display:flex;flex-direction:column;line-height:1.25}
+.gp-done small{color:var(--muted)}
+.gp-mine{margin-top:.7rem}
+.gp-mine div{padding:.65rem .8rem}
+.gp-mine b{font-size:1.35rem}
+.gm-family .gm-fam{display:flex;flex-wrap:wrap;gap:.4rem}
+.gm-family .gm-fam li{padding:.3rem .55rem;border-radius:999px;gap:.3rem;font-size:.92rem}
+.gm-family .gm-fam li b{flex:none}
+@media (max-width:600px){.g-inner .scene .g-scene-tabs{margin-top:.6rem}}
+.gp-mine .gp-streak{position:relative}
+.gp-frz{position:absolute;top:.4rem;right:.45rem;font-style:normal;font-size:.72rem;font-weight:800;color:#3E6A93;background:#EAF2FA;border-radius:999px;padding:.1rem .4rem}

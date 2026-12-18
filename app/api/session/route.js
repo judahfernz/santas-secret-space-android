@@ -1,0 +1,25 @@
+import { sql, userByEmail, wishlistFor, publicProfile } from "@/lib/db";
+import { route, json } from "@/lib/util";
+import { skinOf } from "@/lib/skinstore";
+import { langRow } from "@/lib/langstore";
+
+export const dynamic = "force-dynamic";
+
+export const GET = route(async (request, { email, isSuper }) => {
+  if (!email) return json({ signedIn: false });
+  const u = await userByEmail(email);
+  const contests = u ? await sql`SELECT c.name, c.slug, c.status, c.exchange_date FROM entries e JOIN contests c ON c.id = e.contest_id
+                                 WHERE e.user_id = ${u.id} AND c.deleted_at IS NULL ORDER BY c.created_at DESC` : [];
+  const organizes = u ? (await sql`SELECT (SELECT count(*) FROM contests WHERE owner_id = ${u.id} AND deleted_at IS NULL)
+                                         + (SELECT count(*) FROM contest_organizers WHERE user_id = ${u.id}) AS n`)[0].n : 0;
+  const lr = u ? await langRow(u.id).catch(() => null) : null;
+  return json({
+    signedIn: true,
+    langChoice: (lr && lr.lang) || "auto", langAuto: (lr && lr.lang_auto) || null, email, isSuper, isOrganizer: Number(organizes) > 0 || isSuper,
+    profile: u ? publicProfile(u) : null,
+    notify: u ? u.notify : true,
+    skin: u ? await skinOf(u.id).catch(() => null) : null,
+    wishlist: u ? await wishlistFor(u.id) : [],
+    contests: contests.map(c => c.status === "ended" ? { ...c, status: "locked", ended: true } : c)
+  });
+});

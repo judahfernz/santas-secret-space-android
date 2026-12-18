@@ -1,0 +1,59 @@
+/* "＋ Start" menu in the top bar */
+.sm-btn{display:inline-flex;align-items:center;gap:.3rem;font:inherit;font-size:.92rem;font-weight:700;color:var(--night);background:var(--gold);border:1.5px solid var(--gold);border-radius:999px;padding:.38rem .85rem;cursor:pointer;white-space:nowrap}
+.sm-btn:hover{border-color:#fff}
+.sm-btn span:first-child{font-size:1.05em;line-height:1}
+.sm-panel{position:fixed;z-index:60;width:min(19rem,calc(100vw - 24px));background:var(--card);color:var(--ink);border-radius:16px;padding:.5rem;box-shadow:0 18px 40px -12px rgba(0,0,0,.55);border-top:6px solid var(--holly)}
+.sm-panel a{display:flex;gap:.7rem;align-items:center;padding:.6rem .65rem;border-radius:12px;color:inherit;text-decoration:none}
+.sm-panel a:hover,.sm-panel a:focus-visible{background:var(--tint-paper,#F2EBDD)}
+.sm-panel a>span:last-child{min-width:0}
+.sm-panel b{display:block;font-size:.98rem}
+.sm-panel small{display:block;color:var(--muted);font-size:.82rem;line-height:1.3}
+.sm-i{flex:none;width:2.2rem;height:2.2rem;border-radius:10px;background:var(--tint-red,#FBE3DF);display:grid;place-items:center;font-size:1.2rem}
+.sm-more{border-top:1px solid var(--line);margin-top:.3rem;padding-top:.3rem;display:flex;flex-wrap:wrap}
+.sm-more a{flex:1;justify-content:center;font-weight:600;font-size:.9rem;color:var(--pine)}
+.sm-note{margin:.2rem .6rem .3rem;font-size:.78rem;color:var(--muted)}
+@media (max-width:560px){.sm-btn{font-size:.8rem;padding:.3rem .65rem}.sm-btn span:first-child{font-size:1rem}}
+@media (max-width:340px){.sm-lbl{display:none}}
+
+/* Me tab: your spaces */
+.sp-list{list-style:none;padding:0;margin:.4rem 0 0}
+.sp-list a{display:flex;align-items:center;gap:.75rem;padding:.6rem .2rem;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
+.sp-list li:last-child a{border-bottom:0}
+.sp-i{flex:none;width:2.1rem;height:2.1rem;border-radius:10px;background:var(--tint-paper,#F2EBDD);display:grid;place-items:center}
+.sp-t{flex:1;min-width:0;line-height:1.3}
+.sp-t b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sp-t small{color:var(--muted)}
+.sp-lead{margin:1rem 0 .6rem;font-weight:600}
+
+/* People tab: invite */
+.invite-share{border-left:6px solid var(--gold)}
+.invite-share.closed{border-left-color:var(--line)}
+
+/* Nudge */
+.run-own{display:flex;gap:.9rem;align-items:flex-start;background:linear-gradient(135deg,var(--tint-gold,#FFF6E0),var(--card));border:2px solid var(--gold)}
+.ro-box{font-size:2rem;line-height:1}
+.ro-t{flex:1;min-width:0}
+.ro-t b{display:block;font-size:1.08rem;color:var(--pine)}
+.ro-t span{color:var(--muted);font-size:.95rem}
+
+/* Your profile button (initials) and its menu */
+.um-btn,.topnav .um-btn{flex:none;display:inline-grid;place-items:center;width:2.25rem;height:2.25rem;border-radius:50%;font:inherit;font-size:.85rem;font-weight:800;letter-spacing:.02em;color:var(--night);background:var(--card);border:2px solid var(--gold);cursor:pointer;padding:0}
+.um-btn svg{width:18px;height:18px}
+.um-btn:hover,.um-btn[aria-expanded="true"],.topnav .um-btn:hover,.topnav .um-btn[aria-expanded="true"]{border-color:var(--gold);background:var(--gold)}
+.um-btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.um-who{padding:.45rem .65rem .55rem;border-bottom:1px solid var(--line);margin-bottom:.3rem;min-width:0}
+.um-who b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.um-who small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.um-out{display:block;width:100%;text-align:left;font:inherit;font-weight:600;font-size:.92rem;color:var(--holly);background:none;border:0;border-top:1px solid var(--line);margin-top:.3rem;padding:.65rem .65rem .45rem;cursor:pointer;border-radius:0 0 12px 12px}
+.um-out:hover,.um-out:focus-visible{background:var(--tint-red,#FBE3DF)}
+@media (max-width:560px){.um-btn,.topnav .um-btn{width:2rem;height:2rem;font-size:.78rem;padding:0}.topnav .tn-wide{display:none}}
+.um-panel .sm-more{flex-direction:column}
+.um-panel .sm-more a{justify-content:flex-start;padding:.5rem .65rem}
+
+/* 9 Dec 2026: the tune lives in the profile menu; on phones the ♪ button leaves the top bar once signed in. */
+.um-tune{display:flex;align-items:center;gap:.7rem;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:.55rem .7rem;border-radius:12px}
+.um-tune:hover{background:rgba(0,0,0,.05)}
+.um-tune small{display:block;color:var(--muted);font-size:.78rem}
+@media (max-width:600px){.topbar:has(.um-btn) .jingle-btn{display:none}}
+/* 9 Dec 2026: on phones the Start and profile menus span the screen with an even 12px gap, instead of hanging off the left edge. */
+@media (max-width:600px){.sm-panel{left:12px!important;right:12px!important;width:auto;max-height:calc(100dvh - 90px);overflow-y:auto}}

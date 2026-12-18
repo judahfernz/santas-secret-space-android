@@ -1,0 +1,16 @@
+/* Rule book */
+.rb-toc{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.8rem}
+.rb-toc a{font-size:.88rem;background:var(--tint-paper,#F2EBDD);color:var(--ink);text-decoration:none;border-radius:999px;padding:.25rem .7rem}
+.rb-toc a:hover,.rb-toc a:focus-visible{background:var(--gold)}
+.rb{scroll-margin-top:1rem}
+.rb h2{margin-top:0}
+.rb ul{margin:.3rem 0;padding-left:1.25rem;display:grid;gap:.35rem}
+.rb ul ul{margin-top:.3rem;gap:.25rem}
+.rb li{line-height:1.5}
+.rb p{margin:.4rem 0}
+/* Topics: one card per topic in the contents, with what's inside */
+.rb-toc{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:.5rem}
+.rb-toc a{border-radius:12px;padding:.55rem .75rem;font-weight:700}
+.rb-toc a small{display:block;font-weight:400;color:var(--muted);font-size:.78rem;margin-top:.15rem;line-height:1.35}
+.rb .rb-sub{font-size:1rem;color:var(--pine);margin:1.1rem 0 .3rem;padding-top:.8rem;border-top:1px solid var(--line)}
+.rb h2+.rb-sub{border-top:0;padding-top:0;margin-top:.4rem}

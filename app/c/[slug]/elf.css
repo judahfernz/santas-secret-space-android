@@ -1,0 +1,9 @@
+/* gift elf: questions, then saved ideas grouped by kind of gift */
+.elf-q{font-weight:800;margin:1rem 0 .45rem}
+.elf-group{margin-top:1.1rem;padding-top:.9rem;border-top:1.5px dashed #E2C98F}
+.elf-group h4{margin:0;font-size:1.02rem}
+.elf-kw{font-weight:600;color:var(--muted);font-size:.9rem}
+.elf-twist{margin-top:1.2rem;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:.9rem}
+.elf-ranges{align-items:center;margin:.3rem 0 .2rem}
+.elf .toggles button[aria-pressed="true"]{background:var(--holly,#B3262E);border-color:var(--holly,#B3262E)}
+.hint-ask{background:var(--tint-gold,#FFF6E0);border:1.5px solid var(--gold);border-radius:12px;padding:.85rem 1rem;margin-top:1rem}

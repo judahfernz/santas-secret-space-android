@@ -1,0 +1,59 @@
+/* Family groups: lists, members, family tree and birthday calendar */
+.g-kind{display:inline-block;font-size:.8rem;font-weight:800;border-radius:999px;padding:.15rem .65rem;background:var(--gold);color:var(--night);margin-bottom:.5rem}
+.g-scene-tabs{max-width:36rem;margin-left:auto;margin-right:auto}
+.g-list{list-style:none;padding:0;margin:0;display:grid;gap:.7rem}
+.g-list a{display:flex;align-items:center;gap:.8rem;text-decoration:none;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:.85rem 1rem}
+.g-list a:hover{border-color:var(--pine)}
+.g-list .g-t{flex:1;min-width:0;display:flex;flex-direction:column}
+.g-list small{color:var(--muted)}
+.g-ico{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:1.35rem;background:var(--tint-paper,#F2EBDD)}
+.g-nb{background:var(--holly);color:#fff;border-radius:999px;font-size:.75rem;font-weight:800;padding:.1rem .5rem;white-space:nowrap}
+
+.g-rows{list-style:none;padding:0;margin:0}
+.g-rows li{border-top:1px solid var(--line)}
+.g-rows li:first-child{border-top:0}
+.g-rows .g-row{display:flex;align-items:center;gap:.75rem;width:100%;padding:.7rem .1rem;background:none;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.g-rows .g-row:disabled{cursor:default}
+.g-rows .g-t{flex:1;min-width:0;display:flex;flex-direction:column}
+.g-rows small{color:var(--muted)}
+.g-rows .g-act{display:flex;gap:.4rem;flex-wrap:wrap;justify-content:flex-end}
+
+.g-field{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-top:.5rem}
+.g-field select,.g-field input{flex:1;min-width:8rem}
+.g-split{display:grid;gap:1rem}
+@media (min-width:860px){.g-split{grid-template-columns:1fr 1fr;align-items:start}}
+.g-sub{margin:1.2rem 0 .5rem;font-size:1.02rem}
+.g-link{display:flex;gap:.5rem;align-items:center;background:var(--tint-paper,#F2EBDD);border-radius:12px;padding:.55rem .7rem;margin:.5rem 0;word-break:break-all;font-size:.9rem}
+.g-link code{flex:1}
+
+/* Family tree: one row per generation, lines drawn over the top */
+.ft-wrap{position:relative;overflow-x:auto;padding:.5rem 0 1rem;-webkit-overflow-scrolling:touch}
+.ft{position:relative;display:flex;flex-direction:column;gap:2.6rem;min-width:max-content;padding:0 .5rem;margin:0 auto}
+.ft svg.ft-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.ft-gen{display:flex;justify-content:center;gap:1.4rem;align-items:flex-start}
+.ft-unit{display:flex;align-items:center;gap:.35rem}
+.ft-heart{color:var(--holly);font-size:.9rem}
+.ft-node{position:relative;z-index:1;width:7.2rem;display:flex;flex-direction:column;align-items:center;gap:.25rem;text-align:center;background:#fff;border:1.5px solid var(--line);
+  border-radius:14px;padding:.6rem .4rem;font:inherit;color:inherit;cursor:pointer}
+.ft-node:hover{border-color:var(--pine)}
+.ft-node.me{border-color:var(--holly);box-shadow:0 0 0 3px var(--tint-red,#FBE3DF)}
+.ft-node.off{background:#FBF7EE;border-style:dashed}
+.ft-node b{font-size:.88rem;line-height:1.2}
+.ft-node small{font-size:.74rem;color:var(--muted)}
+.ft-gen-label{font-size:.75rem;color:var(--muted);text-align:center;margin-bottom:-1.9rem}
+
+/* Birthday calendar */
+.cal{display:grid;gap:.8rem;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr))}
+.cal-m{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:.75rem .85rem}
+.cal-m.now{border-color:var(--holly);box-shadow:0 0 0 3px var(--tint-red,#FBE3DF)}
+.cal-m h3{font-size:1rem;display:flex;justify-content:space-between;align-items:baseline}
+.cal-m h3 small{font-weight:600;color:var(--muted);font-size:.78rem}
+.cal-m ul{list-style:none;padding:0;margin:.5rem 0 0;display:grid;gap:.35rem}
+.cal-m li{display:flex;gap:.55rem;align-items:center;font-size:.92rem}
+.cal-day{flex:none;width:2rem;height:2rem;border-radius:9px;display:grid;place-items:center;background:var(--tint-paper,#F2EBDD);font-weight:800;font-size:.85rem}
+.cal-m li.soon .cal-day{background:var(--holly);color:#fff}
+.cal-empty{color:#A9A190;font-size:.85rem;margin:.4rem 0 0}
+/* 13 Dec 2026: a long email in "Waiting to accept" ran under the Resend button on phones. The email now wraps and the buttons stay beside it. */
+.g-rows .g-row > .g-t{min-width:0;flex:1 1 auto;overflow-wrap:anywhere;word-break:break-word}
+.g-rows .g-row > .btn.sm{flex:0 0 auto}
+@media (max-width:520px){.g-rows .g-row:has(> .btn.sm + .btn.sm){flex-wrap:wrap;row-gap:.5rem}.g-rows .g-row:has(> .btn.sm + .btn.sm) > .g-t{flex-basis:100%}}

@@ -1,0 +1,43 @@
+/* "Help me build my list" and the quick first-wish box */
+.wb-cta{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1rem;background:linear-gradient(135deg,var(--tint-gold,#FFF6E0),var(--card));border:2px solid var(--gold);border-radius:16px;padding:1rem 1.1rem;margin:0 0 1.1rem}
+.wb-cta.big{padding:1.2rem 1.2rem}
+.wb-cta > div{flex:1;min-width:12rem;display:grid;gap:.15rem}
+.wb-cta b{color:var(--pine);font-size:1.05rem}
+.wb-cta span{color:var(--muted);font-size:.92rem}
+.wb-elf{font-size:2rem;line-height:1}
+.wb{background:var(--card);border:2px solid var(--gold);border-radius:16px;padding:1rem 1.1rem 1.1rem;margin:0 0 1.2rem}
+.wb-title{margin:0;color:var(--pine);font-size:1.15rem}
+.wb-q{font-weight:800;margin:1rem 0 .45rem}
+.wb .toggles button[aria-pressed="true"]{background:var(--holly);border-color:var(--holly)}
+.wb .toggles button:disabled{opacity:.45;cursor:not-allowed}
+.wb .btn.wide{margin-top:1rem}
+.wb-earlier{display:flex;flex-wrap:wrap;gap:.2rem .6rem;align-items:center;margin-top:.8rem;font-size:.9rem;color:var(--muted)}
+.wb-earlier .linkbtn{padding:.1rem 0}
+.wb-ideas{list-style:none;padding:0;margin:1rem 0 0;display:grid;gap:.6rem}
+.wb-ideas li{display:flex;gap:.8rem;align-items:center;justify-content:space-between;background:#fff;border-radius:12px;border-left:6px solid var(--gold);padding:.75rem .9rem}
+.wb-ideas li > div{display:grid;gap:.12rem;min-width:0}
+.wb-ideas b{line-height:1.3}
+.wb-price{font-weight:800;color:var(--pine);font-size:.92rem}
+.wb-ideas small{color:var(--muted);font-size:.86rem}
+.wb-ideas a{font-size:.82rem;color:var(--holly);font-weight:700}
+.wb-ideas .btn{flex:none}
+.wb-added{flex:none;font-weight:800;color:var(--pine);font-size:.9rem}
+.wb-foot{margin-top:.9rem;align-items:center}
+.wb-count{font-weight:700;color:var(--pine)}
+.quickwish{background:#fff;border:2px dashed var(--gold);border-radius:14px;padding:.9rem 1rem;margin:1rem 0}
+.quickwish label{margin-top:0;font-weight:800}
+@media (max-width:560px){.wb-ideas li{flex-direction:column;align-items:stretch}.wb-ideas .btn{width:100%}.wb-cta .btn{width:100%}}
+
+/* Idea cards with a big picture (6 Dec 2026): picture on top, then the details and the button. */
+.wb-ideas li.has-pic{flex-direction:column;align-items:stretch;border-left:0;border-top:6px solid var(--gold);padding:0;overflow:hidden}
+.wb-ideas li.has-pic .wb-body{padding:.75rem .9rem 0}
+.wb-ideas li.has-pic > .btn, .wb-ideas li.has-pic > .wb-added{margin:.6rem .9rem .9rem}
+.wb-pics{margin:0;display:grid;gap:2px;background:#F2EBDD;position:relative}
+.wb-pics.two{grid-template-columns:1fr 1fr}
+.wb-pics img{width:100%;height:230px;object-fit:cover;display:block}
+.wb-pics.two img{height:200px}
+.wb-pics figcaption{position:absolute;left:.5rem;bottom:.45rem;background:rgba(0,0,0,.55);color:#fff;font-size:.7rem;padding:.15rem .45rem;border-radius:999px;max-width:calc(100% - 1rem);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wb-pics figcaption a{color:#fff;font-weight:400;font-size:.7rem}
+.wb-shop{display:inline-block;margin-top:.2rem}
+@media (min-width:700px){.wb-ideas:has(li.has-pic){grid-template-columns:1fr 1fr}.wb-pics img{height:260px}.wb-pics.two img{height:200px}}
+.wb-ideas li.has-pic > .btn{width:auto!important}

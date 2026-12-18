@@ -1,0 +1,40 @@
+/* The game pages (/games and /games/<slug>), 13 Dec 2026. Each game has its own colour (--c). */
+.gx-page{padding-bottom:3rem}
+.gx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(10rem,1fr));gap:.8rem;max-width:56rem;margin:1rem auto 2.2rem}
+.gx-grid .gx-card{min-height:9.5rem}
+.gx-cta{margin-top:1rem}
+.gx-back{display:inline-block;color:var(--frost);margin:1.2rem 0 0;font-weight:700}
+.gx-back::before{content:"‹ "}
+.gx-hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(1.2rem,5vw,3rem);align-items:center;max-width:56rem;margin:1.2rem auto 2.5rem}
+.gx-poster{position:relative;width:clamp(9rem,26vw,15rem);aspect-ratio:1;border-radius:32%;display:grid;place-items:center;
+  background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.35),transparent 40%),var(--c);box-shadow:inset 0 -10px 0 rgba(0,0,0,.2),0 30px 60px -20px rgba(0,0,0,.7);transform:rotate(-6deg)}
+.gx-poster span{font-size:clamp(4.5rem,13vw,7.5rem);line-height:1;filter:drop-shadow(0 10px 12px rgba(0,0,0,.35));animation:gx-bob 3.5s ease-in-out infinite}
+@keyframes gx-bob{50%{transform:translateY(-8px) rotate(4deg)}}
+.gx-poster i{position:absolute;width:14px;height:14px;border-radius:50%;background:#FFE08A;box-shadow:0 0 12px #FFE08A;animation:gx-twinkle 2.4s ease-in-out infinite}
+.gx-poster i:nth-of-type(1){top:8%;right:10%}.gx-poster i:nth-of-type(2){bottom:12%;left:6%;animation-delay:.8s;width:10px;height:10px}.gx-poster i:nth-of-type(3){top:45%;right:-4%;animation-delay:1.6s;width:8px;height:8px}
+@keyframes gx-twinkle{50%{opacity:.2;transform:scale(.6)}}
+.gx-kind{color:var(--gold);font-weight:700;font-size:.9rem}
+.gx-hero h1{font-family:var(--font-display);color:var(--snow);font-size:clamp(2.6rem,8vw,4.2rem);line-height:1;margin:.2rem 0 .2rem}
+.gx-alt{color:var(--frost);margin:0 0 .8rem;font-weight:700}
+.gx-line{color:var(--snow);font-size:1.08rem;line-height:1.5;margin:0 0 1rem;max-width:34rem}
+.gx-facts{list-style:none;padding:0;margin:0 0 1.2rem;display:flex;flex-wrap:wrap;gap:.5rem}
+.gx-facts li{display:inline-flex;align-items:center;gap:.4rem;padding:.4rem .8rem;border-radius:999px;background:rgba(255,251,243,.1);border:1px solid rgba(255,251,243,.2);color:var(--snow);font-weight:600;font-size:.9rem}
+.gx-try,.gx-how,.gx-more{max-width:56rem;margin:0 auto 2.6rem}
+.gx-try h2,.gx-how h2,.gx-more h2{font-family:var(--font-display);color:var(--snow);text-align:center;font-size:clamp(1.8rem,5vw,2.4rem);margin:0 0 1rem}
+.gx-ex{max-width:30rem;margin:0 auto}
+.gx-steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem;counter-reset:st}
+.gx-steps li{position:relative;counter-increment:st;background:var(--card);color:var(--ink);border-radius:20px;padding:1.6rem 1rem 1rem;text-align:center;
+  border-top:6px solid var(--c);animation:gx-in .6s cubic-bezier(.2,.9,.3,1.2) calc(var(--i) * .12s) backwards}
+@keyframes gx-in{from{opacity:0;transform:translateY(20px) rotate(-2deg)}}
+.gx-steps li::before{content:counter(st);position:absolute;top:-.9rem;left:50%;transform:translateX(-50%);width:1.8rem;height:1.8rem;border-radius:50%;display:grid;place-items:center;
+  background:var(--gold);color:var(--night);font-weight:800;font-size:.9rem;box-shadow:0 3px 6px rgba(0,0,0,.3)}
+.gx-step-icon{display:block;font-size:2.6rem;line-height:1;margin-bottom:.6rem}
+.gx-steps p{margin:0;line-height:1.4;font-size:.95rem}
+.gx-faq{max-width:44rem;margin:0 auto 2.6rem}
+@media (max-width:760px){
+  .gx-hero{grid-template-columns:1fr;justify-items:center;text-align:center}
+  .gx-facts{justify-content:center}
+  .gx-line{margin-left:auto;margin-right:auto}
+  .gx-steps{grid-template-columns:1fr 1fr}
+}
+@media (prefers-reduced-motion:reduce){.gx-poster span,.gx-poster i,.gx-steps li{animation:none}}

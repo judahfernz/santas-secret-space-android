@@ -1,0 +1,48 @@
+/* Roulette (15 Dec 2026): the wheel on the same pine felt as the card tables, and a layout you tap on your phone. */
+.rl-felt{display:grid;justify-items:center;gap:10px;padding-bottom:20px}
+.rl-felt .ct-felt-top{justify-self:stretch}
+.rl-wheel{position:relative;filter:drop-shadow(0 14px 20px rgba(0,0,0,.45))}
+.rl-wheel svg{display:block;will-change:transform}
+.rl-hit{stroke:#FFF6DA;stroke-width:2.4;animation:rl-glow 1s ease-in-out infinite alternate}
+@keyframes rl-glow{to{filter:brightness(1.6)}}
+.rl-ballring{position:absolute;inset:0;pointer-events:none;will-change:transform}
+.rl-ball{position:absolute;left:50%;top:8.5%;width:4.6%;height:4.6%;margin-left:-2.3%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#D9D2C3 70%,#A79F8F);box-shadow:0 1px 3px rgba(0,0,0,.6)}
+.rl-marker{position:absolute;left:50%;top:-6px;margin-left:-8px;border:8px solid transparent;border-top:12px solid #F4D35E;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+.rl-result{display:flex;align-items:center;gap:12px;background:rgba(0,0,0,.28);border-radius:16px;padding:8px 14px 8px 8px;animation:rl-pop .5s cubic-bezier(.3,1.5,.5,1)}
+.rl-result>b{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:1.6rem;color:#FFF8E7;box-shadow:inset 0 0 0 3px #E9C978}
+.rl-result.red>b{background:#B3122E}.rl-result.black>b{background:#13261D}.rl-result.green>b{background:var(--pine)}
+.rl-result span{display:flex;flex-direction:column}.rl-result small{opacity:.85;font-size:.82rem}
+@keyframes rl-pop{from{transform:scale(.6);opacity:0}}
+.rl-mine-line{font-weight:800;color:#F4D35E}
+.rl-recent{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;max-width:100%}
+.rl-recent i{font-style:normal;font-weight:800;font-size:.78rem;min-width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#FFF8E7;box-shadow:inset 0 0 0 1.5px rgba(233,201,120,.7)}
+.rl-recent i:first-child{transform:scale(1.15);box-shadow:inset 0 0 0 2px #F4D35E}
+.rl-recent .red{background:#B3122E}.rl-recent .black{background:#13261D}.rl-recent .green{background:var(--pine)}
+
+.rl-nomore{margin:.4rem 0;padding:.5rem .8rem;border-radius:12px;background:#FFF4D6;font-weight:800;text-align:center}
+.rl-tray{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:.6rem 0}
+.rl-tray button{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;padding:4px;border-radius:12px;cursor:pointer;font:inherit;font-weight:800;font-size:.75rem;color:var(--ink)}
+.rl-tray button.on{background:#FFF4D6;box-shadow:0 0 0 2px #C9A24A;transform:translateY(-3px)}
+.rl-layout{display:grid;gap:4px;padding:8px;border-radius:16px;background:radial-gradient(120% 80% at 50% 0,#2C7A50,#0F3B27);box-shadow:inset 0 0 0 3px #C9A24A}
+.rl-layout.closed{opacity:.92}
+.rl-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.rl-cols,.rl-dozens{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.rl-even{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.rl-spot{position:relative;min-height:44px;border:1.5px solid rgba(233,201,120,.6);border-radius:10px;background:rgba(0,0,0,.12);color:#FFF8E7;font:inherit;font-weight:800;font-size:.95rem;cursor:pointer;padding:0 4px;display:flex;align-items:center;justify-content:center}
+.rl-spot.red{background:#B3122E}.rl-spot.black{background:#13261D}.rl-spot.green{background:var(--pine)}
+.rl-spot.zero{min-height:48px;font-size:1.1rem}
+.rl-spot:disabled{cursor:default}
+.rl-spot:not(:disabled):active{transform:scale(.96)}
+.rl-spot.mine{box-shadow:0 0 0 2px #F4D35E}
+.rl-spot.won{box-shadow:0 0 0 3px #F4D35E,0 0 14px #F4D35E}
+.rl-spot.lost{opacity:.6}
+.rl-chip{position:absolute;right:-5px;top:-7px;z-index:2;display:flex;align-items:center;gap:1px;pointer-events:none}
+.rl-chip .xchip{width:20px;height:20px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+.rl-chip b{font-size:.66rem;line-height:1.3;background:#FFF8E7;color:#13261D;border-radius:6px;padding:0 4px;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.rl-others{position:absolute;left:3px;top:3px;font-size:.62rem;line-height:1;background:#FFF8E7;color:#13261D;border-radius:6px;padding:2px 4px}
+@media (prefers-reduced-motion:reduce){.rl-wheel svg,.rl-ballring{transition:none!important}.rl-hit{animation:none}}
+/* The betting layout is taller than a phone screen, so here the dock scrolls with the page (on the card tables it
+   stays at the bottom), and the dealer's Spin button sits above the layout. */
+.ct-dock.rl-dock{position:static}
+.rl-dock .ct-dealbar{order:-1}
+.rl-spot{overflow:visible}

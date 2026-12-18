@@ -1,0 +1,50 @@
+/* Saved details shown read-only, with an Edit button that opens the fields (Save / Cancel). */
+.ve-head{display:flex;align-items:flex-start;justify-content:space-between;gap:.8rem;flex-wrap:wrap}
+.ve-head h2{margin:0}
+.ve-list{margin:.9rem 0 0;padding:0}
+.ve-list>div{display:grid;grid-template-columns:minmax(7rem,34%) 1fr;gap:.2rem 1rem;padding:.65rem 0;border-top:1px solid var(--line)}
+.ve-list>div:first-child{border-top:0}
+.ve-list dt{font-weight:700;color:var(--ink);font-size:.92rem}
+.ve-list dd{margin:0;min-width:0;overflow-wrap:anywhere;white-space:pre-line}
+.ve-list dd .chips{margin:0}
+.ve-empty{color:var(--muted)}
+.ve-add{font:inherit;font-weight:700;color:var(--holly);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.ve-actions{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1.1rem}
+.ve-editing{outline:3px solid var(--gold);outline-offset:-3px}
+@media (max-width:480px){.ve-list>div{grid-template-columns:1fr}}
+
+/* Compact read view (Me pages): tighter rows, short labels, and missing details on one line. */
+.ve-compact .ve-list{margin-top:.6rem}
+.ve-compact .ve-list>div{grid-template-columns:6.5rem 1fr;padding:.45rem 0}
+.ve-compact .ve-list dt{font-size:.85rem;color:var(--muted)}
+.ve-missing{margin:.6rem 0 0;padding-top:.55rem;border-top:1px dashed var(--line);font-size:.9rem;color:var(--muted)}
+.ve-missing>span:first-child{font-weight:700}
+.ve-missing .ve-add{font-size:.9rem}
+@media (max-width:480px){.ve-compact .ve-list>div{grid-template-columns:5.5rem 1fr}}
+/* Collapsible sections on Me pages */
+details.card.fold{padding:0}
+details.card.fold>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:1rem;cursor:pointer;padding:1rem 1.2rem;font-weight:800;font-size:1.05rem}
+details.card.fold>summary::-webkit-details-marker{display:none}
+details.card.fold>summary small{display:block;font-weight:400;font-size:.85rem;color:var(--muted)}
+details.card.fold>summary::after{content:"";flex:none;width:.6rem;height:.6rem;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg);margin-top:-.3rem;transition:transform .15s}
+details.card.fold[open]>summary::after{transform:rotate(-135deg);margin-top:.2rem}
+details.card.fold>summary:focus-visible{outline:3px solid var(--gold);outline-offset:-3px;border-radius:14px}
+details.card.fold>.fold-in{padding:0 1.2rem 1.2rem}
+details.card.fold>.fold-in>.card{box-shadow:none;border:0;padding:0;margin:0;background:none}
+.me-foot{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;justify-content:center;margin:1.2rem 0 .5rem;font-size:.92rem}
+.me-foot>button,.me-foot>a,.me-foot .mf{font:inherit;color:var(--frost);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.me-org{display:flex;align-items:center;gap:.8rem;text-decoration:none;color:inherit}
+.me-org .mo-i{flex:none;display:grid;place-items:center;width:2.6rem;height:2.6rem;border-radius:12px;background:#FFF1D6;font-size:1.3rem}
+.me-org b{display:block}
+.me-org small{color:var(--muted)}
+.me-org .mo-c{flex:1;min-width:0}
+details.card.fold>summary{color:var(--pine)}
+details.card.fold>.fold-in>.card>h2:first-child,details.card.fold>.fold-in>.card>.row:first-child>h2{display:none}
+details.card.fold>.fold-in>.card.wrapped::after{display:none}
+details.card.fold>.fold-in>.card.wrapped{border-top:0;padding-top:0}
+.me-foot .confirm{color:var(--snow);display:inline-flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+/* Brief "About you" (inside a Secret Santa or group) */
+.ve-brief .ve-head{align-items:center}
+.ve-meter{height:6px;border-radius:99px;background:var(--tint-paper,#EFE4CC);margin-top:.45rem;max-width:14rem;overflow:hidden}
+.ve-meter i{display:block;height:100%;background:var(--pine);border-radius:99px}
+.ve-brief .btn.red{color:#fff}

@@ -1,0 +1,29 @@
+/* Organizer panel → Traffic */
+.tr-note{color:var(--muted);font-size:.92rem;margin:0 0 1rem}
+.tr-kpis{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media (max-width:1180px){.tr-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:560px){.tr-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tr-kpis em{font-style:normal;font-weight:700}
+.tr-kpis em.up{color:#1F7A4D}
+.tr-kpis em.down{color:#B3261E}
+.tr-chart{position:relative}
+.tr-chart svg{width:100%;height:auto;display:block;touch-action:pan-y}
+.tr-chart .grid{stroke:#E8E3D8;stroke-width:1}
+.tr-chart .ax{fill:#6B6B6B;font-size:11px}
+.tr-chart .ln{fill:none;stroke:var(--pine,#1F5A44);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.tr-chart .dot{fill:var(--pine,#1F5A44);stroke:#fff;stroke-width:2}
+.tr-chart .cross{stroke:#9A9A9A;stroke-width:1;stroke-dasharray:3 3}
+.tr-tip{position:absolute;top:0;transform:translateX(-50%);background:#1C2B25;color:#fff;border-radius:8px;padding:.4rem .6rem;font-size:.82rem;pointer-events:none;display:grid;white-space:nowrap}
+.tr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(22rem,1fr));gap:0 1.1rem}
+.tr-panel{min-width:0}
+.tr-table{width:100%;border-collapse:collapse;font-size:.92rem}
+.tr-table th{text-align:left;font-weight:600;color:#6B6B6B;font-size:.8rem;padding:.3rem .4rem;border-bottom:1px solid #E8E3D8}
+.tr-table td{padding:.42rem .4rem;border-bottom:1px solid #F1ECE2;vertical-align:top}
+.tr-table .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tr-l{display:block;overflow-wrap:anywhere}
+.tr-bar{display:block;height:4px;border-radius:4px;background:var(--pine,#1F5A44);opacity:.7;margin-top:.25rem}
+.tr-hours{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;height:120px;align-items:end}
+.tr-hour{display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+.tr-hour i{display:block;background:var(--pine,#1F5A44);border-radius:4px 4px 0 0}
+.tr-hour small{font-size:.66rem;color:#6B6B6B;height:1rem;text-align:left}
+@media (max-width:640px){.tr-grid{grid-template-columns:1fr}}

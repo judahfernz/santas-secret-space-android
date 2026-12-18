@@ -1,0 +1,65 @@
+/* ---------- Blog: guide index and articles ---------- */
+.blog.page.wide{max-width:64rem}
+.blog .b-meta{font-size:.86rem;color:var(--muted);margin:0 0 .35rem}
+.b-meta.light{color:var(--snow);opacity:.85;margin-top:.6rem}
+.b-crumb{font-size:.88rem;margin-bottom:.6rem;color:var(--snow);opacity:.85}
+.b-crumb a{color:inherit}
+
+.b-lead{display:grid;grid-template-columns:auto 1fr;gap:1.4rem;align-items:center;background:var(--card,#FFFBF3);color:var(--ink);text-decoration:none;
+  border-radius:var(--radius-tag);padding:1.6rem 1.5rem;margin-top:1.25rem;box-shadow:0 14px 40px -18px rgba(0,0,0,.55);border:2px solid transparent}
+.b-lead:hover,.b-lead:focus-visible{border-color:var(--gold)}
+.b-lead h2{font-size:clamp(1.4rem,3.6vw,1.9rem);margin:0 0 .5rem}
+.b-lead p{color:var(--muted);margin:0 0 .7rem}
+.b-more{font-weight:700;color:var(--holly)}
+.b-emoji{display:grid;place-items:center;width:5.5rem;height:5.5rem;border-radius:22px;background:var(--tint-red,#FBE3DF);font-size:2.8rem}
+.b-emoji.sm{width:3rem;height:3rem;border-radius:14px;font-size:1.6rem;margin-bottom:.7rem}
+
+.b-grid{list-style:none;padding:0;margin:1.25rem 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(17rem,1fr));gap:1rem}
+.b-grid a{display:flex;flex-direction:column;height:100%;background:var(--card,#FFFBF3);color:var(--ink);text-decoration:none;border-radius:var(--radius-tag);
+  padding:1.25rem 1.2rem;box-shadow:0 14px 40px -22px rgba(0,0,0,.55);border:2px solid transparent}
+.b-grid a:hover,.b-grid a:focus-visible{border-color:var(--gold)}
+.b-grid h3{font-size:1.12rem;margin:0 0 .45rem}
+.b-grid p{color:var(--muted);font-size:.95rem;margin:0 0 .6rem}
+.b-grid .b-meta{margin-top:auto}
+
+/* Article */
+.blog.post{max-width:46rem}
+.b-article{background:var(--card,#FFFBF3);color:var(--ink);border-radius:var(--radius-tag);padding:1.8rem 1.5rem 1.5rem;margin-top:1.25rem;box-shadow:0 14px 40px -18px rgba(0,0,0,.55)}
+.b-body{font-size:1.06rem;line-height:1.7}
+.b-body>p:first-child{font-size:1.14rem}
+.b-body h2{font-size:1.45rem;margin:2.1rem 0 .7rem;scroll-margin-top:5rem}
+.b-body h3{font-size:1.12rem;margin:1.5rem 0 .4rem;scroll-margin-top:5rem}
+.b-body ul,.b-body ol{padding-left:1.3rem;margin:0 0 1.1rem}
+.b-body li{margin:.3rem 0}
+.b-body li::marker{color:var(--holly)}
+.b-body strong{color:var(--ink)}
+.b-body a{font-weight:600}
+.b-body .tip{background:var(--tint-green,#EEF5F0);border-left:4px solid var(--pine);border-radius:0 12px 12px 0;padding:.8rem 1rem;margin:1.2rem 0}
+.b-toc{background:var(--tint-gold,#FFF6E0);border-radius:12px;padding:.8rem 1rem;margin-bottom:1.4rem}
+.b-toc summary{font-weight:700;cursor:pointer}
+.b-toc ol{margin:.6rem 0 0;padding-left:1.3rem}
+.b-toc li{margin:.2rem 0}
+.b-toc a{color:var(--ink)}
+.b-tags{margin-top:1.6rem}
+
+.b-cta{display:grid;grid-template-columns:auto 1fr auto;gap:1rem;align-items:center;background:var(--holly);color:#fff;border-radius:var(--radius-tag);padding:1.2rem 1.3rem;margin-top:1.25rem}
+.b-cta>span{font-size:2.2rem}
+.b-cta b{display:block;font-size:1.1rem}
+.b-cta p{margin:.2rem 0 0;color:var(--tint-red,#FBE3DF);font-size:.95rem}
+.b-cta .btn.red{background:#fff;color:var(--holly);border-color:#fff}
+.b-related h2{color:var(--snow);font-size:1.4rem;margin:2.4rem 0 0}
+
+@media (max-width:640px){
+  .b-lead{grid-template-columns:1fr;padding:1.3rem 1.15rem}
+  .b-emoji{width:4rem;height:4rem;font-size:2rem}
+  .b-article{padding:1.4rem 1.1rem 1.2rem}
+  .b-cta{grid-template-columns:1fr;text-align:center}
+  .b-cta>span{display:none}
+}
+
+/* Light looks: headings on the page background need dark text */
+html[data-skin="nordic"] .b-related h2{color:var(--ink)}
+html[data-skin="nordic"] .b-crumb,html[data-skin="nordic"] .b-meta.light{color:inherit}
+/* 11 Dec 2026: the brand's gift box (not an emoji) on the Start box, on a cream disc so it shows on the red. */
+.b-cta>span.b-cta-mark{display:flex;align-items:center;justify-content:center;width:58px;height:58px;border-radius:50%;background:#FFFBF3;font-size:0}
+@media (max-width:640px){.b-cta>span.b-cta-mark{justify-self:center}}

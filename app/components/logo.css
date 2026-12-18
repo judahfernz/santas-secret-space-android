@@ -1,0 +1,18 @@
+.ssp-logo{display:inline-flex;align-items:center;gap:.55rem}
+/* The name: always the brand's Christmas display font, same weight and size wherever it appears, whatever look is on. */
+.ssp-logo .ssp-logo-name{font-family:"Mountains of Christmas","Figtree",system-ui,cursive;font-weight:700;font-size:var(--ln,24px);line-height:1;letter-spacing:.01em;white-space:nowrap;color:inherit;text-transform:none}
+/* Top bars (.brand) and other tight spots (fit) on phones: the name stacks ("Santa’s" over "Secret Space") instead of being hidden.
+   (This beats the old "hide the name under 400px" rule in globals.css, which no longer applies.) */
+@media (max-width:560px){
+  .ssp-logo.ssp-fit,.brand .ssp-logo{gap:.4rem}
+  .ssp-logo.ssp-fit svg,.brand .ssp-logo svg{width:32px;height:26px}
+  .ssp-logo.ssp-fit .ssp-logo-name,.brand .ssp-logo .ssp-logo-name{display:flex;flex-direction:column;font-size:17px;line-height:.92}
+  .ssp-logo.ssp-fit .ln1,.brand .ssp-logo .ln1{font-size:.82em;opacity:.92}
+}
+.lg-hop{transform-box:fill-box;transform-origin:50% 100%;animation:lg-hop 4.2s ease-in-out infinite}
+.lg-lid{transform-box:fill-box;transform-origin:50% 50%;animation:lg-lid 4.2s cubic-bezier(.45,0,.55,1) infinite}
+.lg-spark{opacity:0;transform-box:fill-box;transform-origin:50% 50%;animation:lg-spark 4.2s ease-out infinite}
+@keyframes lg-hop{0%,8%{transform:none}13%{transform:scale(1.1,.86)}21%{transform:translateY(-5px) scale(.94,1.07)}29%{transform:none}33%{transform:scale(1.06,.93)}38%,100%{transform:none}}
+@keyframes lg-lid{0%,10%{transform:none}21%{transform:translateY(-9px)}30%{transform:translate(5px,-13px) rotate(22deg)}42%{transform:translate(23px,4px) rotate(82deg)}47%{transform:translate(24px,1px) rotate(70deg)}53%,82%{transform:translate(24px,5px) rotate(75deg)}92%{transform:translateY(-8px)}100%{transform:none}}
+@keyframes lg-spark{0%,28%{opacity:0;transform:translateY(4px) scale(.4)}36%{opacity:1;transform:translateY(-4px) scale(1.1)}62%{opacity:0;transform:translateY(-16px) scale(.6) rotate(90deg)}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.lg-hop,.lg-lid,.lg-spark{animation:none}}

@@ -1,0 +1,91 @@
+/* ---------- v6 shared ---------- */
+.codeboxes{position:relative;max-width:20rem;margin:1rem auto .2rem}
+.code-input{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px;caret-color:transparent;z-index:2;cursor:text}
+.code-cells{display:grid;grid-template-columns:repeat(6,1fr);gap:.45rem}
+.code-cells span{aspect-ratio:4/5;border:2px solid var(--line);background:#fff;border-radius:12px;display:grid;place-items:center;font-size:1.6rem;font-weight:800;color:var(--night)}
+.code-cells span.f{border-color:#B9CFC3}
+.code-cells span.on{border-color:var(--pine);box-shadow:0 0 0 3px rgba(31,90,68,.16)}
+.tipbox{background:var(--tint-gold,#FFF3D6);color:#5a4410;border-radius:12px;padding:.7rem .85rem;font-size:.9rem;margin:1rem 0 0}
+.confirm{display:inline-flex;align-items:center;gap:.35rem;flex-wrap:wrap;background:var(--tint-red,#FBE3DF);border-radius:999px;padding:.2rem .25rem .2rem .75rem}
+.confirm-q{font-weight:700;font-size:.88rem;color:var(--holly-dk)}
+.hint{font-size:.92rem}
+.card.night .hint,.scene .hint{color:var(--snow);opacity:.85}
+.jingle-btn{display:inline-flex;align-items:center;gap:.45rem;font:inherit;font-weight:700;font-size:.92rem;color:var(--snow);background:transparent;border:1.5px solid rgba(255,251,243,.35);border-radius:999px;padding:.34rem .6rem;cursor:pointer}
+.jingle-btn:hover{border-color:var(--gold)}
+.jingle-btn.on{background:var(--gold);border-color:var(--gold);color:var(--night)}
+.jingle-btn .jb-icon{display:grid;place-items:center;width:18px;height:18px}
+.eq{display:flex;align-items:flex-end;gap:2px;height:14px}
+.eq i{width:3px;background:currentColor;border-radius:2px;animation:eq .7s ease-in-out infinite alternate}
+.eq i:nth-child(2){animation-delay:.2s}.eq i:nth-child(3){animation-delay:.4s}
+@keyframes eq{from{height:3px}to{height:14px}}
+@media (prefers-reduced-motion:reduce){.eq i{animation:none;height:10px}}
+.go-page{min-height:100vh;display:grid;place-items:center;padding:1rem}
+.go-card{background:var(--card);border-radius:18px;padding:1.6rem;max-width:26rem;width:100%;text-align:center;border-top:8px solid var(--holly)}
+.go-card h1{color:var(--pine);font-size:1.5rem;margin:.5rem 0}
+.go-card .contest-list{text-align:left}
+.go-logo svg{width:55px;height:44px}
+
+/* ---------- v6 landing hero ---------- */
+.landing .scene .inner{max-width:72rem;padding:5.5rem 1.5rem 7.5rem;text-align:left}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:2.5rem;align-items:center}
+.landing .scene h1{font-size:clamp(3rem,6.4vw,5.6rem);line-height:.98}
+.landing .scene .lede{margin:1rem 0 0;max-width:32rem}
+.landing .scene .ctas{justify-content:flex-start;margin-top:1.5rem}
+.hero-jingle{padding:.62rem 1rem;border-color:rgba(255,251,243,.6)}
+.proof{display:flex;gap:1.1rem;flex-wrap:wrap;margin:1.1rem 0 0;color:var(--frost);font-size:.95rem}
+.proof b{color:var(--gold)}
+.find-card{background:var(--card);color:var(--ink);border-radius:16px;padding:1.1rem 1.2rem 1.2rem;margin-top:1.6rem;max-width:30rem;border-top:6px solid var(--holly)}
+.find-card h2{color:var(--pine);font-size:1.2rem;margin-bottom:.2rem}
+.find-card .muted{font-size:.95rem;margin-bottom:.6rem}
+.find-card form label{margin-top:.4rem}
+.find-card .btn.wide{margin-top:.8rem}
+.find-card .msg:empty{display:none}
+.hero-grid{grid-template-areas:"copy demo" "find demo";row-gap:0}
+.hero-copy{grid-area:copy;align-self:end}
+.hero-find{grid-area:find;align-self:start}
+.hero-demo{grid-area:demo;display:block;scroll-margin-top:5rem}
+.hero-demo .hw-player{max-width:520px;margin:0 0 0 auto}
+.features.three{grid-template-columns:repeat(3,1fr)}
+.also{text-align:center;color:var(--frost);max-width:40rem;margin:1.2rem auto 0}
+@media (max-width:900px){
+  .landing .scene .inner{padding:4.5rem 1.15rem 6.5rem;text-align:center}
+  .landing .scene .garland-g{display:none}
+  .hero-grid{grid-template-columns:minmax(0,1fr);gap:1.8rem;grid-template-areas:"copy" "demo" "find"}
+  .hero-demo .hw-player{margin:0 auto}
+  .hero-find .find-card{margin-top:0}
+  .landing .scene .lede,.find-card{margin-left:auto;margin-right:auto}
+  .landing .scene .ctas,.proof{justify-content:center}
+  .find-card{text-align:left}
+  .features.three{grid-template-columns:1fr}
+}
+.a2h-sheet{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;padding:1rem}
+.a2h-card{background:var(--card);color:var(--ink);border-radius:18px;padding:1.4rem;max-width:26rem;width:100%;border-top:8px solid var(--holly)}
+.a2h-card h2{color:var(--pine);font-size:1.35rem;margin-bottom:.6rem}
+.a2h-card ol{padding-left:1.2rem;margin:0}
+.a2h-card li{margin:.45rem 0}
+@media (min-width:700px){.a2h-sheet{align-items:center}}
+.a2h{display:flex;gap:.9rem;align-items:center;flex-wrap:wrap;background:var(--night-2);color:var(--snow);border:1px solid rgba(227,185,90,.45);border-radius:16px;padding:1rem 1.1rem;margin-top:1.25rem}
+.a2h-icon{font-size:1.8rem}
+.a2h-text{flex:1;min-width:12rem}
+.a2h-text b{display:block}
+.a2h-text span{font-size:.92rem;color:var(--frost)}
+.a2h-mini{font:inherit;font-size:.92rem;font-weight:700;background:var(--gold)!important;color:var(--night)!important;border-color:var(--gold)!important}
+@media (max-width:560px){.a2h-mini span{display:none}.a2h .btn{width:100%}}
+/* No sideways scrolling on phones. "clip" (not "hidden") keeps the sticky top bar working. */
+html,body{overflow-x:clip;max-width:100%}
+/* Safari can let the walkthrough's 3D card flip paint outside its frame; keep it inside. */
+.hw-box{contain:paint;isolation:isolate}
+.hero-copy,.hero-find,.hero-demo{min-width:0}
+.landing .scene h1{overflow-wrap:break-word}
+/* 9 Dec 2026: a confirm that has to wrap (host bars, settings rows on phones) becomes a tidy card: the question on its own line,
+   then the two buttons side by side, instead of a squashed pill with buttons spilling out. */
+.ct-row .confirm,.pt-host .confirm,.g-act .confirm{display:flex;flex-basis:100%;flex-wrap:wrap;border-radius:14px;padding:.6rem .7rem;gap:.5rem}
+.ct-row .confirm-q,.pt-host .confirm-q,.g-act .confirm-q{flex-basis:100%}
+.ct-row .confirm .btn,.pt-host .confirm .btn,.g-act .confirm .btn{flex:1;min-height:2.6rem}
+@media (max-width:600px){.confirm{border-radius:14px}}
+/* 11 Dec 2026 (UI check): the site-wide input rule made checkboxes and radio buttons full width, so in Live Tombola's
+   prize list and Daily Spin's "How long" each box took a wide column and squeezed the text beside it. */
+input[type=checkbox],input[type=radio]{width:auto;flex:none;padding:0;margin:0 .15rem 0 0;accent-color:var(--holly)}
+/* 11 Dec 2026 (UI check): on phones, organizer table rows split a value from its unit ("6 … days", "0 … (0 readers)").
+   The label stays on the left; the value and its unit stay together on the right. */
+@media (max-width:640px){.org-table.stack td{justify-content:flex-end;gap:.3rem}.org-table.stack td::before{margin-right:auto;padding-right:.5rem}}

@@ -1,0 +1,31 @@
+/* Results (13 Dec 2026): finished live games. */
+.rs-page{display:grid;gap:1rem}
+.rs-day{display:grid;gap:.7rem}
+.rs-date{color:#fff;font-size:1.05rem;margin:.4rem 0 0}
+.rs-card{background:var(--card,#FFFDF7);border-radius:18px;padding:.9rem 1rem;box-shadow:0 4px 14px rgba(0,0,0,.12);scroll-margin-top:7rem}
+.rs-card.rs-flash{box-shadow:0 0 0 4px var(--gold)}
+.rs-head{display:flex;gap:.7rem;align-items:center}
+.rs-emoji{flex:none;width:2.4rem;height:2.4rem;border-radius:12px;display:grid;place-items:center;font-size:1.35rem;background:var(--tint-paper,#F2EBDD)}
+.rs-title{display:flex;flex-direction:column;min-width:0}
+.rs-title b{overflow-wrap:anywhere}
+.rs-title small{color:var(--muted)}
+.rs-headline{margin:.6rem 0 .3rem;font-weight:800;color:var(--pine)}
+.rs-podium{list-style:none;padding:0;margin:.3rem 0 0;display:grid;gap:.25rem}
+.rs-podium li{display:flex;align-items:center;gap:.6rem;border-bottom:1px solid var(--line);padding:.3rem .1rem}
+.rs-podium b{flex:1;min-width:0;overflow-wrap:anywhere}
+.rs-podium em{font-style:normal;font-weight:700;color:var(--muted);white-space:nowrap}
+.rs-place{width:1.8rem;text-align:center;font-weight:800}
+.rs-lines{margin:.5rem 0 0;padding-left:1.1rem;color:var(--ink)}
+.rs-lines li{margin:.15rem 0}
+.rs-strip{display:grid;gap:10px}
+.rs-mini{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:16px;text-decoration:none;color:#fff;background:linear-gradient(120deg,#7A5A12,#B5862A);border:2px solid var(--gold)}
+.rs-mini .rs-emoji{background:rgba(255,255,255,.18)}
+.rs-mini-text{flex:1;min-width:0;display:flex;flex-direction:column}
+.rs-mini-text small{opacity:.85}
+.rs-mini-text b{overflow-wrap:anywhere}
+.gm-results{display:inline-flex;align-items:center;gap:.3rem;font:inherit;font-weight:800;color:var(--pine,#1F4D3A);text-decoration:none;margin-left:auto;margin-right:.6rem}
+.rs-mini{padding:8px 12px;gap:10px}
+.rs-mini .rs-emoji{width:2rem;height:2rem;font-size:1.1rem;border-radius:10px}
+.rs-mini-text small{font-size:.76rem}
+.rs-mini-text b{font-size:.95rem;line-height:1.25}
+@media (max-width:600px){.rs-mini-text small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}

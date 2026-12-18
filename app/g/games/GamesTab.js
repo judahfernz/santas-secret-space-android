@@ -1,0 +1,233 @@
+"use client";
+import { useEffect, useState } from "react";
+import { api, Msg } from "../../components/ui";
+import { TYPES, TYPE_IDS, KINDS, myTz, todayIn, addDays, hourLabel, adventDays, PrizeAdder, PrizeList, LineupEditor } from "./common";
+import { gamesTitle } from "@/lib/kindwords";
+import "./games.css";
+import "./game-card.css";
+import "./results/results.css";
+import SpinBanner from "./SpinBanner";
+import LiveNow from "./LiveNow";
+
+const statusText = g => g.status === "cancelled" ? "Cancelled" : g.status === "over" ? "Finished" : g.status === "upcoming" ? "Starts soon" : "Live";
+
+// The Games tab on a group page: every game in the group, and a button for anyone to start one.
+export default function GamesTab({ d }) {
+  const [list, setList] = useState(null);
+  const [err, setErr] = useState(null);
+  const [making, setMaking] = useState(false);
+  const slug = d.group.slug;
+  const load = () => api(`/api/groups/${slug}/games?tz=${encodeURIComponent(myTz())}`).then(r => setList(r.games)).catch(e => setErr(e.message));
+  useEffect(() => { load(); }, [slug]);
+  const live = (list || []).filter(g => g.status === "live" || g.status === "upcoming");
+  const past = (list || []).filter(g => g.status === "over" || g.status === "cancelled");
+  return (
+    <>
+      <LiveNow slug={slug} />
+      <div className="gm-head">
+        <h2>{gamesTitle(d.group.kind)}</h2>
+        <a className="gm-results" href={`/g/${slug}/results`}><span aria-hidden="true">🏆</span> Results</a>
+        {!making && <button type="button" className="gm-add" onClick={() => setMaking(true)}><span aria-hidden="true">+</span> Start a game</button>}
+      </div>
+      {making && <CreateGame d={d} onClose={() => setMaking(false)} />}
+      <SpinBanner slug={slug} />
+      {err && <p className="msg err">{err}</p>}
+      {live.map(g => <GameCard key={g.id} g={g} slug={slug} />)}
+      {list && !list.length && !making && <section className="card center gm-empty">
+        <div className="gm-empty-doors" aria-hidden="true">{[1, 2, 3, 4, 5].map(n => <span key={n}>{n}</span>)}</div>
+        <h2>No games yet</h2>
+        <p className="muted">A short puzzle a day, the same for everyone. Anyone in the group can start one; an advent calendar is a lovely way to count down to Christmas.</p>
+        <button className="btn red" onClick={() => setMaking(true)}>Start an advent calendar</button>
+      </section>}
+      {(d.group.kind || "family") === "family" && !making && <a className="sp-banner start tb-strip sn-strip" href={`/g/${slug}/santa`}>
+        <span className="tb-mini" aria-hidden="true">🎅</span>
+        <span className="sp-text"><small>Talking Santa</small><b>Santa’s Naughty List</b><span>Hand your phone to a child and they talk to Santa out loud.</span></span>
+        <span className="btn gold sm">Talk to Santa</span>
+      </a>}
+      {past.length > 0 && <><h3 className="gm-sub">Earlier games</h3>{past.map(g => <GameCard key={g.id} g={g} slug={slug} small />)}</>}
+    </>
+  );
+}
+
+// A running game with today's door stands out (13 Dec 2026): the door number, today's game and one big button.
+function GameCard({ g, slug, small }) {
+  const t = g.today && TYPES[g.today.type];
+  const st = g.today && g.today.state;
+  const href = `/g/${slug}/game/${g.id}`;
+  const fmtStart = () => new Date(g.startDate + "T12:00:00Z").toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
+  const meta = (
+    <div className="gc-meta">
+      {g.winner ? <span>🏆 {g.winner.isMe ? "You won" : `${g.winner.name} won`} with {g.winner.total}</span>
+        : g.leader ? <span>👑 {g.leader.name} leads with {g.leader.total}</span> : <span>{g.status === "upcoming" ? `Starts ${fmtStart()}` : "Nobody has played yet"}</span>}
+      {g.me && g.me.total > 0 && <span>You: {g.me.total} pts{g.me.rank ? `, #${g.me.rank}` : ""}{g.me.streak > 1 ? ` · 🔥 ${g.me.streak}` : ""}</span>}
+    </div>
+  );
+  if (!small && g.status === "live" && g.today) {
+    const open = st === "open" || st === "playing";
+    const unit = g.kind === "weekly" ? "Week" : "Day";
+    return (
+      <a className={"card gm-card gc-live" + (open ? " is-open" : "")} href={href}>
+        <div className="gc-top">
+          <span className="gc-status s-live">Live</span>
+          <span className="muted">{KINDS[g.kind]}{g.rounds > 1 ? `, ${g.rounds} ${g.kind === "weekly" ? "weeks" : "days"}` : ""}</span>
+        </div>
+        <h3>{g.name}</h3>
+        <div className="gc-door-row">
+          <span className="gc-door" aria-hidden="true"><small>{unit}</small>{g.today.day}</span>
+          <span className="gc-door-text">
+            <b>{t.icon} {t.name}</b>
+            <span>{st === "played" ? `Done today: you scored ${g.today.score}` : open ? (st === "playing" ? "You've started: finish it" : "Today's door is open") : st === "locked" ? "Opens later today" : "Closed"}</span>
+          </span>
+        </div>
+        <span className={"btn wide gc-play " + (open ? "red" : "")}>{open ? (st === "playing" ? `Carry on with ${unit.toLowerCase()} ${g.today.day}` : `Play ${unit.toLowerCase()} ${g.today.day}`) : st === "played" ? "See the leaderboard" : "See the calendar"}</span>
+        {meta}
+      </a>
+    );
+  }
+  return (
+    <a className={"card gm-card" + (small ? " small" : "") + (g.status === "cancelled" ? " off" : "")} href={href}>
+      <div className="gc-top">
+        <span className={"gc-status s-" + g.status}>{statusText(g)}</span>
+        <span className="muted">{KINDS[g.kind]}{g.rounds > 1 ? `, ${g.rounds} ${g.kind === "weekly" ? "weeks" : "days"}` : ""}</span>
+      </div>
+      <h3>{g.name}</h3>
+      {meta}
+    </a>
+  );
+}
+
+function CreateGame({ d, onClose }) {
+  const tz = myTz(), today = todayIn(tz);
+  const defStart = today.slice(5) <= "12-01" && today.slice(5) >= "11-01" ? `${today.slice(0, 4)}-12-01` : today;
+  const [f, setF] = useState({ kind: "advent", name: "", startDate: defStart, rounds: adventDays(defStart), openHour: 7 });
+  const [lineup, setLineup] = useState(null);
+  const [co, setCo] = useState([]);
+  const [prizes, setPrizes] = useState([]);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState(null);
+  const slug = d.group.slug;
+  const n = f.kind === "once" ? 1 : Math.max(1, Math.min(f.kind === "weekly" ? 52 : 31, Number(f.rounds) || 1));
+  const step = f.kind === "weekly" ? 7 : 1;
+  const dates = Array.from({ length: n }, (_, i) => addDays(f.startDate || today, i * step));
+  async function suggest() {
+    try { const r = await api(`/api/groups/${slug}/games`, { body: { action: "suggest", rounds: n } }); setLineup(r.lineup); }
+    catch (e) { setMsg({ text: e.message, err: true }); }
+  }
+  useEffect(() => { if (!lineup || lineup.length !== n) suggest(); }, [n]);
+  function setKind(kind) { if (kind === "party") { window.location.href = `/g/${slug}/party`; return; } if (kind === "live") { setF({ ...f, kind }); return; } setF({ ...f, kind, rounds: kind === "advent" ? adventDays(defStart) : kind === "weekly" ? 8 : 1, startDate: kind === "advent" ? defStart : today }); setLineup(null); }
+  async function create() {
+    setBusy(true); setMsg(null);
+    try {
+      const r = await api(`/api/groups/${slug}/games`, { body: { ...f, rounds: n, tz, lineup, coOrganizers: co, prizes } });
+      window.location.href = `/g/${slug}/game/${r.id}`;
+    } catch (e) { setMsg({ text: e.message, err: true }); setBusy(false); }
+  }
+  const others = d.members.filter(m => !m.isMe);
+  return (
+    <section className="card gm-create">
+      <div className="row between"><h2 style={{ margin: 0 }}>Start a game</h2><button className="linkbtn" onClick={onClose}>Cancel</button></div>
+      <p className="hint">You’ll be the organizer. Everyone in {d.group.name} can play.</p>
+      <div className="gm-kinds" role="radiogroup" aria-label="Kind of game">
+        {[["advent", "🗓️", "Advent calendar", "A door a day until Christmas Eve"], ["weekly", "📅", "Weekly puzzle", "One game a week, all year"], ["once", "⚡", "One-off challenge", "A single game for an occasion"], ["live", "🎟️", "Live games", "Tombola, drawing, cards and more"], ["party", "🎉", "Party games", "Ten quick, clean games for the room"]].map(([k, i, t, s]) =>
+          <button key={k} role="radio" aria-checked={f.kind === k} className={f.kind === k ? "on" : ""} onClick={() => setKind(k)}><span>{i}</span><b>{t}</b><small>{s}</small></button>)}
+      </div>
+      {f.kind === "live" ? <LiveGames slug={slug} family={(d.group.kind || "family") === "family"} /> : <>
+      <label htmlFor="gm-name">Name</label>
+      <input id="gm-name" maxLength={60} value={f.name} placeholder={KINDS[f.kind]} onChange={e => setF({ ...f, name: e.target.value })} />
+      <div className="grid2">
+        <div><label htmlFor="gm-start">{f.kind === "once" ? "Day" : "First day"}</label><input id="gm-start" type="date" min={today} value={f.startDate} onChange={e => { setF({ ...f, startDate: e.target.value, ...(f.kind === "advent" ? { rounds: adventDays(e.target.value) } : {}) }); setLineup(null); }} /></div>
+        {f.kind !== "once" ? <div><label htmlFor="gm-n">How many {f.kind === "weekly" ? "weeks" : "days"}</label><input id="gm-n" type="number" min="1" max={f.kind === "weekly" ? 52 : 31} value={f.rounds} onChange={e => setF({ ...f, rounds: e.target.value })} /></div> : <div />}
+      </div>
+      <label htmlFor="gm-hour">Opens at</label>
+      <select id="gm-hour" value={f.openHour} onChange={e => setF({ ...f, openHour: Number(e.target.value) })}>
+        {Array.from({ length: 24 }, (_, h) => <option key={h} value={h}>{hourLabel(h)}</option>)}
+      </select>
+      <p className="hint">Each person’s own time zone. A day stays open until midnight where they are, and missed days can’t be played later.</p>
+      {lineup && <><label>Line-up</label><LineupEditor lineup={lineup} dates={dates} onChange={setLineup} onSuggest={suggest} /></>}
+      {others.length > 0 && <>
+        <label>Co-organizers <span className="muted" style={{ fontWeight: 400 }}>(optional)</span></label>
+        <div className="gm-chips">{others.map(m => <button key={m.id} type="button" aria-pressed={co.includes(m.id)} className={co.includes(m.id) ? "on" : ""} onClick={() => setCo(co.includes(m.id) ? co.filter(x => x !== m.id) : [...co, m.id])}>{m.name}</button>)}</div>
+      </>}
+      <label>Prizes <span className="muted" style={{ fontWeight: 400 }}>(optional, on top of badges and bragging rights)</span></label>
+      <PrizeList prizes={prizes} onRemove={(_, i) => setPrizes(prizes.filter((__, k) => k !== i))} />
+      <PrizeAdder onAdd={async p => setPrizes([...prizes, p])} />
+      <button className="btn red wide" style={{ marginTop: "1rem" }} disabled={busy || !lineup} onClick={create}>{busy ? "Setting up…" : `Start ${f.name.trim() || KINDS[f.kind].toLowerCase()}`}</button>
+      </>}
+      <Msg m={msg} />
+    </section>
+  );
+}
+
+// Live games: the whole group plays together. Live Tombola (Housie), Sketch & Guess (8 Dec 2026), Texas Hold'em and Blackjack (9 Dec 2026), Roulette (15 Dec 2026) and the Daily Spin. Nothing on the Games tab
+// advertises them; they're started from here, and only show at the top of Home and Games once one is on.
+// Family groups also get Santa's Naughty List (the talking Santa), which also has its own strip on the Games tab.
+function LiveGames({ slug, family }) {
+  return (
+    <div className="gm-live">
+      <a className="gm-live-pick" href={`/g/${slug}/tombola`}>
+        <span className="gm-live-ball" aria-hidden="true">90</span>
+        <span><b>Live Tombola (Housie)</b><small>Housie for the whole group: you roll, everyone sees each ball pop out live.</small></span>
+        <span className="btn red sm">Start</span>
+      </a>
+      <a className="gm-live-pick" href={`/g/${slug}/sketch`}>
+        <span className="gm-live-ball spin" aria-hidden="true">✏️</span>
+        <span><b>Sketch &amp; Guess</b><small>Take turns to draw a secret word on your phone while everyone guesses. Solo or teams, Beginner or Advanced.</small></span>
+        <span className="btn red sm">Start</span>
+      </a>
+      <a className="gm-live-pick" href={`/g/${slug}/ten`}>
+        <span className="gm-live-ball spin" aria-hidden="true">🔟</span>
+        <span><b>Genius 10</b><small>A pass-the-phone quiz: ten answers on every card. Answer or pass before you slip up. Kids, Family or Expert, with questions about your country.</small></span>
+        <span className="btn red sm">Start</span>
+      </a>
+      <a className="gm-live-pick" href={`/g/${slug}/poker`}>
+        <span className="gm-live-ball spin" aria-hidden="true">♠️</span>
+        <span><b>Texas Hold’em</b><small>No-limit poker with Christmas cards and chips. You deal, and you can play too.</small></span>
+        <span className="btn red sm">Start</span>
+      </a>
+      <a className="gm-live-pick" href={`/g/${slug}/blackjack`}>
+        <span className="gm-live-ball spin" aria-hidden="true">🃏</span>
+        <span><b>Blackjack</b><small>Everyone against the house: get closer to 21 without going over. You deal, and you can play too.</small></span>
+        <span className="btn red sm">Start</span>
+      </a>
+      <a className="gm-live-pick" href={`/g/${slug}/roulette`}>
+        <span className="gm-live-ball spin" aria-hidden="true">🎡</span>
+        <span><b>Roulette</b><small>The casino wheel with chips, never money. You spin; everyone bets from their own phone and watches the ball land.</small></span>
+        <span className="btn red sm">Start</span>
+      </a>
+      <a className="gm-live-pick" href={`/g/${slug}/spin`}>
+        <span className="gm-live-ball spin" aria-hidden="true">🎁</span>
+        <span><b>Daily Spin</b><small>One free pull a day each, a lucky one every day and a big draw at the end.</small></span>
+        <span className="btn red sm">Start</span>
+      </a>
+      {family && <a className="gm-live-pick" href={`/g/${slug}/santa`}>
+        <span className="gm-live-ball spin" aria-hidden="true">🎅</span>
+        <span><b>Santa’s Naughty List</b><small>Hand your phone to a child and they talk to Santa out loud. Santa keeps their Nice list; you keep the Naughty list.</small></span>
+        <span className="btn red sm">Open</span>
+      </a>}
+      <p className="hint">Once a live game is on, it shows at the top of the group’s Home and Games for everyone.</p>
+    </div>
+  );
+}
+
+// Party games (9 Dec 2026): their own category under Start a game. Tapping it opens the party games page (/g/{group}/party).
+
+// "Today's game" on the group dashboard, when one is running.
+export function TodayGame({ slug, onOpenGames }) {
+  const [list, setList] = useState(null);
+  useEffect(() => { api(`/api/groups/${slug}/games?tz=${encodeURIComponent(myTz())}`).then(r => setList(r.games)).catch(() => setList([])); }, [slug]);
+  const g = (list || []).find(x => x.status === "live" && x.today) || (list || []).find(x => x.status === "upcoming");
+  if (!g) return null;
+  const t = g.today && TYPES[g.today.type];
+  const st = g.today && g.today.state;
+  return (
+    <a className="gm-today" href={`/g/${slug}/game/${g.id}`}>
+      <span className="gt-door" aria-hidden="true">{g.today ? g.today.day : "🎄"}</span>
+      <span className="gt-text">
+        <small>{g.name}</small>
+        {g.today ? <b>{st === "played" ? `You scored ${g.today.score} today` : `${t.icon} ${t.name} ${st === "locked" ? "opens later today" : "is open"}`}</b> : <b>Starts {new Date(g.startDate + "T12:00:00Z").toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" })}</b>}
+        <span>{g.leader ? `👑 ${g.leader.name} leads with ${g.leader.total}` : "Be the first on the leaderboard"}{g.me && g.me.streak > 1 ? `. 🔥 ${g.me.streak}-day streak` : ""}</span>
+      </span>
+      <span className="btn gold sm">{st === "open" || st === "playing" ? "Play" : "View"}</span>
+    </a>
+  );
+}

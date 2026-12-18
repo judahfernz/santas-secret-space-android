@@ -1,0 +1,46 @@
+/* Moving previews in the Look picker (6 Dec 2026): twinkling lights for Christmas Eve, falling snow for Nordic,
+   a drifting aurora for Northern lights. Pure CSS, so they stay sharp and cost nothing to load. Still when the
+   phone asks for less motion. */
+.sk-prev{height:112px}
+@media (max-width:719px){.sk-prev{height:84px}}
+.sk-prev i{z-index:2}
+.sk-fx{position:absolute;inset:0;z-index:1;pointer-events:none}
+.sk-fx s{position:absolute;display:block;text-decoration:none}
+
+/* Christmas Eve: a string of lights along the top, twinkling */
+.sk-prev-classic::after{display:none}
+.sk-prev-classic .sk-fx::before{content:"";position:absolute;left:-4%;right:-4%;top:-14px;height:34px;border-bottom:1.5px solid rgba(227,185,90,.55);border-radius:0 0 50% 50%}
+.sk-prev-classic .sk-fx s{width:7px;height:9px;border-radius:50% 50% 45% 45%;top:15px;left:calc(var(--k) * 8.3% + 3%);background:#E3B95A;box-shadow:0 0 8px 2px currentColor;color:#E3B95A;animation:skTwinkle 1.8s ease-in-out infinite;animation-delay:calc(var(--k) * -.31s)}
+.sk-prev-classic .sk-fx s:nth-child(3n+1){background:#E2465A;color:#E2465A}
+.sk-prev-classic .sk-fx s:nth-child(3n+2){background:#4CC38A;color:#4CC38A}
+.sk-prev-classic .sk-fx s:nth-child(even){top:19px}
+.sk-prev-classic .sk-fx s:nth-child(4n){top:21px}
+@keyframes skTwinkle{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.25;transform:scale(.8)}}
+
+/* Nordic: soft snow drifting down over the light background */
+.sk-prev-nordic::after{z-index:2}
+.sk-prev-nordic .sk-fx s{width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(46,74,66,.32),0 1px 3px rgba(46,74,66,.25);top:-8px;left:calc(var(--k) * 8.1% + 2%);animation:skSnow 4.2s linear infinite;animation-delay:calc(var(--k) * -.73s)}
+.sk-prev-nordic .sk-fx s:nth-child(3n){width:4px;height:4px;background:#DCE7EC;animation-duration:5.4s}
+.sk-prev-nordic .sk-fx s:nth-child(4n+1){width:6px;height:6px;animation-duration:3.6s}
+@keyframes skSnow{0%{transform:translate(0,0)}50%{transform:translate(6px,60px)}100%{transform:translate(-2px,124px)}}
+
+/* Northern lights: ribbons of green and violet light drifting across a night sky, with a few stars */
+.sk-prev-frost::after{display:none}
+.sk-prev-frost .sk-fx s{width:2px;height:2px;border-radius:50%;background:#F5F9FD;top:calc(var(--k) * 4% + 6px);left:calc(var(--k) * 7.7% + 4%);animation:skTwinkle 2.6s ease-in-out infinite;animation-delay:calc(var(--k) * -.4s)}
+.sk-prev-frost .sk-fx s:nth-child(-n+3){width:auto;height:26px;border-radius:50%;left:-30%;right:-30%;top:calc(var(--k) * 9px + 4px);filter:blur(7px);opacity:.75;
+  background:linear-gradient(90deg,transparent 5%,rgba(63,224,197,.85) 30%,rgba(159,227,232,.7) 50%,rgba(142,124,255,.75) 70%,transparent 95%);
+  animation:skAurora 7s ease-in-out infinite alternate;animation-delay:calc(var(--k) * -2.3s)}
+.sk-prev-frost .sk-fx s:nth-child(2){background:linear-gradient(90deg,transparent 10%,rgba(142,124,255,.7) 35%,rgba(63,224,197,.8) 60%,transparent 90%)}
+@keyframes skAurora{0%{transform:translateX(-12%) skewX(-12deg) scaleY(.8)}50%{transform:translateX(4%) skewX(6deg) scaleY(1.25)}100%{transform:translateX(12%) skewX(-4deg) scaleY(.9)}}
+
+@media (prefers-reduced-motion: reduce){.sk-fx s{animation:none!important}}
+/* Phones: preview on the left, name and description on the right. (The older phone rule lost to the
+   general .sk-opt rule that comes after it, so previews had no width on phones.) */
+@media (max-width:719px){
+  .sk-grid .sk-opt{display:grid;grid-template-columns:118px 1fr;column-gap:.8rem;align-items:center;text-align:left}
+  .sk-grid .sk-prev{width:100%;grid-row:span 2;align-self:stretch;min-height:84px}
+  .sk-grid .sk-name,.sk-grid .sk-blurb{text-align:left}
+}
+
+/* 11 Dec 2026: the Automatic look sits on its own above the others. */
+.sk-auto{margin-bottom:1.1rem}

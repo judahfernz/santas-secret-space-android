@@ -1,0 +1,16 @@
+/* Organizer panel → Looks (11 Dec 2026) */
+.lk-modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.6rem;margin:.2rem 0 .6rem}
+.lk-mode{display:flex;flex-direction:column;gap:.2rem;text-align:left;padding:.8rem .9rem;border:1.5px solid var(--line,#ddd);border-radius:12px;background:transparent;color:inherit;cursor:pointer;font:inherit}
+.lk-mode small{opacity:.75;line-height:1.35}
+.lk-mode.on{border-color:var(--holly,#C0283C);box-shadow:inset 0 0 0 1px var(--holly,#C0283C)}
+.lk-rules{font-size:.85rem;margin:.4rem 0 0}
+.lk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.8rem}
+.lk-card{display:flex;flex-direction:column;gap:.3rem;padding:.5rem;border:1px solid var(--line,#e2e2e2);border-radius:12px}
+.lk-card.on{border-color:var(--holly,#C0283C);box-shadow:inset 0 0 0 1px var(--holly,#C0283C)}
+.lk-card .sk-prev{position:relative;display:block;overflow:hidden;border-radius:9px;height:84px}
+.lk-card b em{font-style:normal;font-weight:600;color:var(--holly,#C0283C);font-size:.8rem}
+.lk-card small{opacity:.75;line-height:1.35}
+.lk-act{display:flex;gap:.4rem;margin-top:auto;padding-top:.2rem}
+.lk-count{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.4rem}
+.lk-count li{display:flex;gap:.5rem;align-items:center;padding:.3rem .6rem;border:1px solid var(--line,#e2e2e2);border-radius:99px;font-size:.88rem}
+.lk-count li span{opacity:.7}

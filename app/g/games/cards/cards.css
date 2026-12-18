@@ -1,0 +1,200 @@
+/* Live card tables (9 Dec 2026): a pine-felt table under a warm lamp, a garland of gold round its rim,
+   ivory cards with holly-red and pine-green suits, and Christmas chips. */
+.ct-page{display:grid;gap:14px}
+.ct-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:.4rem 0}
+.ct-custom{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:.9rem}
+.ct-custom input{width:6.5rem;padding:.4rem .6rem;border:2px solid var(--line);border-radius:10px;font:inherit}
+.ct-check{display:flex;gap:8px;align-items:center;margin:1rem 0;font-weight:600}
+.ct-preview{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:.6rem 0 0}
+.ct-preview small,.small{font-size:.82rem}
+.btn.green{background:var(--pine);border-color:var(--pine);color:#fff}
+.btn.green:hover{background:#17633A}
+
+/* ---- The felt ---- */
+.ct-felt{position:relative;border-radius:28px;padding:16px 14px 18px;color:#F6F1E4;overflow:hidden;
+  background:radial-gradient(120% 80% at 50% 18%,#2C7A50 0%,#1A5A3A 45%,#0F3B27 100%);
+  box-shadow:inset 0 0 0 6px #6B4423,inset 0 0 0 9px #C9A24A,inset 0 0 50px rgba(0,0,0,.45),0 10px 24px rgba(0,0,0,.18)}
+.ct-felt::before{content:"";position:absolute;inset:0;opacity:.07;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' stroke='%23fff' stroke-width='1.4' fill='none'%3E%3Cpath d='M30 20v20M21 25l18 10M21 35l18-10'/%3E%3C/svg%3E")}
+.ct-felt-ring{position:absolute;inset:16px;border:2px dashed rgba(233,201,120,.35);border-radius:22px;pointer-events:none}
+.ct-felt>*:not(.ct-felt-ring){position:relative}
+.ct-felt-top{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;font-weight:700;letter-spacing:.02em;opacity:.9;margin:0 6px 10px}
+.ct-street{background:rgba(0,0,0,.25);border-radius:999px;padding:3px 10px}
+.ct-wait{min-height:180px;display:grid;place-items:center;text-align:center}
+.ct-wait p,.ct-wait-text{margin:0;font-weight:600;text-align:center;opacity:.92}
+.ct-blinds{font-size:.85rem;opacity:.8}
+.ct-board{display:flex;justify-content:center;gap:6px;margin:4px 0 10px}
+.ct-pot{display:flex;flex-direction:column;align-items:center;gap:2px;margin-bottom:12px}
+.ct-pot small{opacity:.8;font-size:.75rem}
+.ct-pot .chipstack b{color:#FFE7A3;font-size:1.05rem}
+.ct-ring{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.ct-pl{position:relative;background:rgba(0,0,0,.22);border:2px solid transparent;border-radius:14px;padding:8px 6px 6px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;transition:border-color .2s,opacity .2s}
+.ct-pl b{font-size:.85rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ct-pl small{font-size:.72rem;opacity:.85}
+.ct-pl em{font-style:normal;font-size:.72rem;font-weight:800;color:#FFE7A3}
+.ct-pl.turn{border-color:#F4D35E;box-shadow:0 0 0 3px rgba(244,211,94,.25)}
+.ct-pl.folded{opacity:.45}
+.ct-pl.won{border-color:#F4D35E;background:rgba(244,211,94,.18)}
+.ct-pl-cards{display:flex;gap:3px;min-height:46px}
+.ct-btns{position:absolute;top:-7px;right:-4px;display:flex;gap:3px}
+.ct-btns i{font-style:normal;font-size:.62rem;font-weight:900;background:#F6F1E4;color:#14402E;border-radius:999px;padding:1px 5px}
+.ct-btns i.d{background:var(--holly);color:#fff}
+.ct-bet{margin-top:2px}
+.ct-bet .chipstack b{font-size:.75rem;color:#FFE7A3}
+.ct-result{margin-top:12px;text-align:center;background:rgba(0,0,0,.28);border-radius:14px;padding:8px}
+.ct-result p{margin:.15rem 0}
+.ct-last{margin:10px 0 0;text-align:center;font-size:.82rem;opacity:.85}
+
+/* ---- Blackjack table ---- */
+.bj-house{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:14px}
+.bj-house small{font-weight:800;color:#FFE7A3}
+.bj-rule{margin:0;font-size:.72rem;letter-spacing:.03em;opacity:.75;border-top:1px solid rgba(233,201,120,.35);border-bottom:1px solid rgba(233,201,120,.35);padding:3px 10px}
+.bj-cards{display:flex;gap:6px;justify-content:center}
+.bj-cards.sm{gap:3px}
+.bj-players{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.bj-pl{background:rgba(0,0,0,.22);border:2px solid transparent;border-radius:14px;padding:8px;text-align:center}
+.bj-pl.turn{border-color:#F4D35E}
+.bj-pl>b{font-size:.85rem}
+.bj-hands{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:4px}
+.bj-hand{display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:10px;padding:4px}
+.bj-hand.now{background:rgba(244,211,94,.18)}
+.bj-hand small{font-size:.72rem;opacity:.9}
+.bj-hand em{font-style:normal;font-weight:800;font-size:.78rem;border-radius:999px;padding:1px 8px;background:#F6F1E4;color:#14402E}
+.bj-hand.r-win em,.bj-hand.r-blackjack em{background:#F4D35E;color:#3B2A00}
+.bj-hand.r-lose em,.bj-hand.r-bust em{background:var(--holly);color:#fff}
+
+/* ---- Your own seat ---- */
+.ct-mine{border:2px solid transparent}
+.ct-mine.myturn{border-color:#C9A24A;box-shadow:0 0 0 4px rgba(201,162,74,.18)}
+.ct-mine-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:space-between}
+.ct-mine-cards{display:flex;gap:6px}
+.ct-mine-info{display:flex;flex-direction:column;gap:3px}
+.ct-mine-info small{color:var(--muted);font-weight:700}
+.ct-mine-info em{font-style:normal;font-weight:800;color:var(--holly)}
+.ct-actions{margin-top:12px;display:grid;gap:10px}
+.ct-act-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.ct-act-row.four{grid-template-columns:repeat(4,1fr)}
+.ct-act-row .btn{min-height:48px;font-size:1rem}
+.ct-raise{display:grid;gap:8px}
+.ct-quick{display:flex;gap:6px;flex-wrap:wrap}
+.ct-raise input[type=range]{width:100%;accent-color:var(--holly);height:32px}
+.bj-betshow{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.bj-betshow small{color:var(--muted);font-weight:700}
+.bj-chipbar{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.bj-chipbar button{background:none;border:0;padding:4px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;border-radius:50%;font:inherit}
+.bj-chipbar button small{font-weight:800;font-size:.75rem}
+.bj-chipbar button:active .xchip{transform:translateY(2px) scale(.96)}
+.bj-chipbar button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:no-preference){.bj-chipbar button:hover .xchip{transform:translateY(-3px);transition:transform .15s}}
+
+.ct-seats ul{list-style:none;padding:0;margin:.4rem 0 0;display:grid;gap:6px}
+.ct-seats li{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:12px;background:var(--tint-paper,#F4EEDF)}
+.ct-seats li.me{outline:2px solid var(--gold)}
+.ct-seats li b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ct-av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--pine);color:#fff;font-weight:800;font-size:.85rem;flex:none}
+.ct-tag{font-size:.7rem;font-weight:800;background:var(--holly);color:#fff;border-radius:999px;padding:1px 7px}
+.ct-dealer{border:2px dashed #C9A24A}
+.ct-dealer h3{margin-top:0}
+.ct-deal{min-height:52px;font-size:1.05rem}
+.ct-wait-on{margin:.4rem 0}
+.ct-give{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.ct-give select,.ct-give input{padding:.45rem .6rem;border:2px solid var(--line);border-radius:10px;font:inherit}
+.ct-give input{width:6rem}
+.ct-history ul{list-style:none;padding:0;margin:.4rem 0 0;display:grid;gap:4px;font-size:.88rem}
+.ct-history b{color:var(--muted);margin-right:4px}
+.ct-over small.up{color:var(--pine)}.ct-over small.down{color:var(--holly)}
+
+/* ---- Playing cards ---- */
+.pc{position:relative;display:inline-block;flex:none;border-radius:8px;background:#FFFBF3;box-shadow:0 1px 0 rgba(0,0,0,.08),0 3px 8px rgba(0,0,0,.25);border:1px solid #E7DCC4;font-family:Georgia,"Times New Roman",serif;color:#14402E;overflow:hidden}
+.pc-sm{width:30px;height:43px;border-radius:5px}
+.pc-md{width:46px;height:66px}
+.pc-lg{width:66px;height:94px;border-radius:10px}
+.pc-red{color:#B3122E}
+.pc-green{color:#14402E}
+.pc-ix{position:absolute;display:flex;flex-direction:column;align-items:center;line-height:.9}
+.pc-ix b{font-weight:800}
+.pc-ix i{font-style:normal}
+.pc-tl{top:3px;left:4px}
+.pc-br{bottom:3px;right:4px;transform:rotate(180deg)}
+.pc-sm .pc-ix b{font-size:.72rem}.pc-sm .pc-ix i{font-size:.62rem}
+.pc-md .pc-ix b{font-size:.85rem}.pc-md .pc-ix i{font-size:.72rem}
+.pc-lg .pc-ix b{font-size:1.15rem}.pc-lg .pc-ix i{font-size:.95rem}
+.pc-sm .pc-br{display:none}
+.pc-mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0}
+.pc-mid i{font-style:normal;line-height:1}
+.pc-mid svg{width:46%;height:auto}
+.pc-sm .pc-mid{padding-left:10px;padding-top:6px}.pc-sm .pc-mid svg{width:55%}.pc-sm .pc-mid i{font-size:.6rem}
+.pc-md .pc-mid i{font-size:.8rem}.pc-lg .pc-mid i{font-size:1.1rem}
+.pc-big{font-size:1.6rem!important}
+.pc-sm .pc-big{font-size:1rem!important}
+.pc-lg .pc-big{font-size:2.4rem!important}
+.pc-red::after,.pc-green::after{content:"";position:absolute;inset:2px;border:1px solid rgba(201,162,74,.35);border-radius:inherit;pointer-events:none}
+.pc-glow{box-shadow:0 0 0 2px #F4D35E,0 0 14px rgba(244,211,94,.7)}
+.pc-slot{background:rgba(255,255,255,.06);border:2px dashed rgba(233,201,120,.35);box-shadow:none}
+.pc-back{background:#9E0F25;border:2px solid #FFFBF3}
+.pc-back-in{position:absolute;inset:3px;border-radius:5px;border:1px solid rgba(233,201,120,.7);
+  background-color:#B3122E;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' stroke='%23E9C978' stroke-width='1' fill='none' stroke-linecap='round'%3E%3Cpath d='M8 3v10M3.7 5.5l8.6 5M3.7 10.5l8.6-5'/%3E%3C/svg%3E");background-size:12px 12px}
+@media (prefers-reduced-motion:no-preference){.pc{animation:pc-in .35s ease-out both}@keyframes pc-in{from{transform:translateY(-14px) rotate(-6deg);opacity:0}to{transform:none;opacity:1}}}
+
+/* ---- Chips ---- */
+.xchip{display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+.chipstack{display:inline-flex;align-items:center;gap:6px}
+.chipstack-pile{position:relative;display:inline-block;height:1px}
+.chipstack-pile>span{position:absolute;top:50%;transform:translateY(-50%)}
+.chipstack b{font-weight:800}
+.chipstack{min-height:28px}
+
+/* Banner on Home and Games */
+.ct-banner{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;text-decoration:none;color:#F6F1E4;margin-bottom:10px;
+  background:radial-gradient(140% 120% at 20% 0%,#2C7A50,#0F3B27);box-shadow:inset 0 0 0 3px #C9A24A}
+.ct-banner>span:nth-child(2){flex:1;display:flex;flex-direction:column}
+.ct-banner small{opacity:.85}
+.ct-banner-ico{font-size:1.6rem}
+@media (max-width:420px){.pc-lg{width:58px;height:83px}.ct-act-row.four .btn{font-size:.9rem;padding-left:4px;padding-right:4px}.ct-ring{grid-template-columns:repeat(auto-fill,minmax(94px,1fr))}}
+
+/* ---- One-screen table (9 Dec 2026): your seat, the bet controls and the dealer's Deal button stay pinned at the bottom ---- */
+.ct-live{padding-top:.4rem}
+.ct-tools{display:flex;justify-content:flex-end;margin:.6rem 0 0}
+.ct-awake{font:inherit;font-size:.8rem;font-weight:800;border-radius:999px;padding:.35rem .8rem;border:2px solid rgba(255,251,243,.3);background:transparent;color:var(--frost,#CFE6DA);cursor:pointer}
+.ct-awake.on{border-color:var(--gold);color:var(--gold)}
+.ct-dock{position:sticky;bottom:10px;z-index:20;display:grid;gap:8px;margin-top:10px}
+@media (max-width:899px){.ct-dock{bottom:calc(72px + env(safe-area-inset-bottom))}}
+.ct-dock>.card{margin:0;box-shadow:0 -12px 30px -14px rgba(0,0,0,.55)}
+.ct-dock .msg:empty{display:none}
+.ct-dock .ct-wait-on,.ct-dock .msg{margin:0;background:var(--card);color:var(--ink);border-radius:12px;padding:.5rem .8rem;box-shadow:0 6px 18px -10px rgba(0,0,0,.5)}
+.ct-dealbar{display:grid;gap:4px;text-align:center}
+.ct-dealbar small{color:var(--frost,#CFE6DA);font-weight:700}
+.ct-yourturn{margin:0 0 10px;text-align:center;font-weight:800;color:#fff;background:var(--holly);border-radius:999px;padding:.35rem .8rem}
+@media (prefers-reduced-motion:no-preference){.ct-yourturn{animation:ctTurn 1.2s ease-in-out infinite}}
+@keyframes ctTurn{50%{box-shadow:0 0 0 6px rgba(192,40,60,.25)}}
+.ct-act-row.three{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
+.ct-act-row .ct-confirm{grid-column:span 2}
+.ct-raise{display:grid;gap:10px;margin-top:12px;padding:10px;border-radius:16px;background:var(--tint-paper,#F4EEDF)}
+.ct-quick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.ct-q{display:flex;flex-direction:column;align-items:center;gap:1px;font:inherit;font-weight:800;font-size:.82rem;padding:.45rem .2rem;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--pine);cursor:pointer;min-width:0;line-height:1.15}
+.ct-q small{font-size:.7rem;color:var(--muted);font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.ct-q.on{background:var(--pine);color:#fff;border-color:var(--pine)}
+.ct-q.on small{color:#D8EBDF}
+.ct-amt{display:flex;align-items:center;gap:10px}
+.ct-step{flex:none;width:64px;height:58px;border-radius:14px;border:0;background:var(--pine);color:#fff;font-size:1.9rem;font-weight:800;line-height:1;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.ct-step:active{transform:translateY(2px)}
+.ct-step:disabled{opacity:.35;cursor:default}
+.ct-amt-v{flex:1;text-align:center;background:#fff;border:2px solid var(--line);border-radius:14px;padding:.2rem .4rem;min-width:0}
+.ct-amt-v small{display:block;color:var(--muted);font-weight:700;font-size:.75rem}
+.ct-amt-v b{font-size:1.7rem;color:var(--holly);line-height:1.2}
+.ct-history summary,.ct-dealer summary{cursor:pointer;list-style-position:inside}
+.ct-dealer[open] summary{margin-bottom:.6rem}
+@media (max-width:600px){
+  .ct-live .ct-felt{padding:12px 10px 12px}
+  .ct-live .ct-felt-top{margin-bottom:6px}
+  .ct-live .ct-ring{grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:6px}
+  .ct-live .ct-pl{padding:5px 4px 4px}
+  .ct-live .ct-pl-cards{min-height:0}
+  .ct-dock .ct-mine{padding:.8rem .8rem .9rem}
+  .ct-dock .ct-mine-top{flex-wrap:nowrap}
+}
+@media (max-width:600px){
+  .ct-live .ct-ring{grid-template-columns:repeat(auto-fill,minmax(74px,1fr))}
+  .ct-live .ct-pl-cards .pc-sm{width:24px;height:34px}
+  .ct-live .ct-pl b{font-size:.8rem}
+}
