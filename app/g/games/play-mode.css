@@ -57,7 +57,7 @@ html.play .tb-live{flex:none;padding:.5rem .6rem}
 html.play .tb-stage{flex-wrap:nowrap;gap:.6rem;padding:0;justify-content:center}
 html.play .tb-callno{display:none}
 html.play .tb-cage{width:86px;height:98px}
-html.play .tb-globe{width:min(46vw,30vh)}
+html.play .tb-globe{width:100%}
 html.play .tb-ball{width:4.4rem;height:4.4rem;font-size:1.9rem}
 html.play .tb-ballbox{min-width:0;flex:1;max-width:14rem;gap:.15rem}
 html.play .tb-ballbox small{font-size:.8rem}

@@ -139,7 +139,8 @@ function Play({ g, slug, setS, onNew, pm }) {
   const act = async (action, extra = {}) => {
     setMsg(null);
     try { const r = await api(`/api/groups/${slug}/tombola`, { body: { action, ...extra } }); setS({ game: r.game, open: r.open }); return r; } catch (e) { setMsg({ text: e.message, err: true }); return null; }
-  };
+  };  const roller = useRoll(g, act);
+
   const winsOf = id => g.prizes.filter(p => p.winners.some(w => w.isMe && w.ticket === id)).map(p => p.name);
   const callNo = g.turning ? g.turning.seq : (g.rolled ?? g.calls.length);
   return (
@@ -147,8 +148,8 @@ function Play({ g, slug, setS, onNew, pm }) {
       <PlayBar title={g.name} sub={g.status === "over" ? "Game over" : callNo ? `Call ${callNo} of 90` : g.isCaller ? "You’re calling" : `${g.caller} is calling`} onExit={pm.exit} />
       {g.status === "over" && <Results g={g} onNew={onNew} />}
       <section className="card tb-live">
-        <Cage g={g} />
-        {g.isCaller && g.status !== "over" && <Caller g={g} act={act} slug={slug} setS={setS} />}
+        <Cage g={g} side={g.isCaller && g.status !== "over" ? <RollBox g={g} act={act} r={roller} /> : null} />
+        {g.isCaller && g.status !== "over" && <Caller g={g} act={act} slug={slug} setS={setS} r={roller} />}
         {!g.isCaller && !g.calls.length && g.status !== "over" && <p className="muted center">{g.closed ? `Entries are closed. Waiting for ${g.caller} to roll the first ball…` : `Waiting for ${g.caller} to roll the first ball…`}</p>}
         <Recent g={g} chart={!(g.isCaller && g.status !== "over")} />
         {g.mode === "room" && !g.isCaller && g.status !== "over" && <p className="tb-roomnote">🏠 Listen to {g.caller}: each number shows here when the next ball is rolled. Got a prize? <b>Stand up and call it out!</b> Nobody is told automatically.</p>}
@@ -172,10 +173,10 @@ function Play({ g, slug, setS, onNew, pm }) {
 // The caller's controls, kept short so they fit on one phone screen with the cage (18 Dec 2026):
 // the ball to read out on one line, the big Roll button, then one row: View chart · Someone called out? · End game.
 // "Someone called out?" opens the check right under that row and closes itself once the caller decides.
-function Caller({ g, act, slug, setS }) {
+// The caller's roll (with Auto roll), shared by the roll button beside the globe and the Auto picker below it.
+function useRoll(g, act) {
   const [autoRoll, setAutoRoll] = useState(0);
   const [busy, setBusy] = useState(false);
-  const [panel, setPanel] = useState("");   // "", "claim" or "chart"
   const ref = useRef(null);
   const roll = async () => { if (busy || g.turning) return; setBusy(true); await act("roll"); setBusy(false); };
   useEffect(() => {
@@ -183,13 +184,27 @@ function Caller({ g, act, slug, setS }) {
     ref.current = setInterval(() => { if (!document.hidden) roll(); }, autoRoll * 1000);
     return () => clearInterval(ref.current);
   }, [autoRoll, g.status]); // eslint-disable-line react-hooks/exhaustive-deps
+  return { roll, busy, autoRoll, setAutoRoll };
+}
+// Beside the globe: the number to read out (in the room) and the big roll button.
+function RollBox({ g, act, r }) {
+  const room = g.mode === "room", started = g.calls.length > 0;
+  return (
+    <div className="tb-rollbox">
+      {room && g.held && !g.turning && <div className="tb-held" role="status"><b>Say it out loud: {g.held.num}</b>
+        <button type="button" className="btn sm" onClick={() => act("show")}>Show now</button></div>}
+      <button className="btn red big tb-roll" disabled={r.busy || !!g.turning} onClick={r.roll}>{g.turning ? "Rolling…" : started ? "Roll the next ball" : "Roll the first ball"}</button>
+    </div>
+  );
+}
+
+function Caller({ g, act, slug, setS, r }) {
+  const { autoRoll, setAutoRoll } = r;
+  const [panel, setPanel] = useState("");   // "", "claim" or "chart"
   const room = g.mode === "room";
   const started = g.calls.length > 0;
   return (
     <div className="tb-caller">
-      {room && g.held && !g.turning && <div className="tb-held" role="status"><b>Say it out loud: {g.held.num}</b>
-        <button type="button" className="btn sm" onClick={() => act("show")}>Show now</button></div>}
-      <button className="btn red big tb-roll" disabled={busy || !!g.turning} onClick={roll}>{g.turning ? "Rolling…" : started ? "Roll the next ball" : "Roll the first ball"}</button>
       <div className={"ctrl-row tb-ctrl" + (room ? "" : " online")}>
         {started && <button type="button" className={"btn sm" + (panel === "chart" ? " on" : "")} aria-expanded={panel === "chart"} onClick={() => setPanel(panel === "chart" ? "" : "chart")}>View chart</button>}
         {room && started && <button type="button" className={"btn sm gold" + (panel === "claim" ? " on" : "")} aria-expanded={panel === "claim"} onClick={() => setPanel(panel === "claim" ? "" : "claim")}>Called out?</button>}

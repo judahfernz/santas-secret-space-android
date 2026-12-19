@@ -272,13 +272,20 @@
 .tb-live::before{content:none!important}
 html.play .tb-live>.tb-stage{margin:-.6rem -.8rem .6rem;padding:.5rem .6rem .6rem}
 
-/* Big globe (19 Dec 2026, Judah: "the entire point was to get it big and exciting"): on the game card the globe fills
-   the width of the night scene, with the number ball and its call underneath. */
-.tb-live>.tb-stage{flex-direction:column;gap:.3rem}
-.tb-live>.tb-stage .tb-globe{width:min(100%,460px)}
-.tb-live>.tb-stage .tb-ballbox{flex-direction:row;gap:.9rem;min-width:0;margin-top:-.4rem}
-.tb-live>.tb-stage .tb-ballbox small{text-align:left;font-size:1.05rem}
-@media (min-width:700px){.tb-live>.tb-stage{flex-direction:row;flex-wrap:wrap}.tb-live>.tb-stage .tb-globe{width:min(58%,460px)}.tb-live>.tb-stage .tb-ballbox{flex-direction:column}.tb-live>.tb-stage .tb-ballbox small{text-align:center}}
 .gt-watch{text-decoration:none;white-space:nowrap;font-weight:800}
 @media (max-width:560px){.gt-wl{display:none}.gt-watch{padding-left:.7rem;padding-right:.7rem}}
 @media (max-width:560px){.tb-page .gt-row .gt-full:not(.gt-watch) span{display:none}.tb-page .gt-row .gt-full{padding-left:.65rem;padding-right:.65rem}.tb-page .gt-tabs button{padding-left:.75rem;padding-right:.75rem}}
+
+/* Globe left, number and roll right, about half the screen at most (19 Dec 2026, 20:30). */
+.tb-side{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;min-width:0}
+.tb-side .tb-callno{flex-basis:auto}
+.tb-live>.tb-stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:.4rem .8rem}
+.tb-live>.tb-stage .tb-globe{width:100%;max-width:min(380px,44vh);justify-self:center}
+.tb-live>.tb-stage .tb-ballbox{min-width:0;gap:.3rem}
+.tb-live>.tb-stage .tb-ball{width:clamp(4rem,19vw,6.2rem);height:clamp(4rem,19vw,6.2rem);font-size:clamp(1.7rem,8vw,2.6rem)}
+.tb-live>.tb-stage .tb-ballbox small{font-size:.9rem;max-width:100%}
+.tb-rollbox{display:grid;gap:.4rem;width:100%}
+.tb-rollbox .tb-roll{width:100%;padding:.75rem .6rem;font-size:1rem;margin:0}
+.tb-rollbox .tb-held{margin:0;flex-direction:column;gap:.3rem;font-size:.9rem;background:rgba(255,255,255,.1);color:#F6F1E4}
+html.play .tb-live>.tb-stage .tb-globe{max-width:min(300px,36vh)}
+html.play .tb-live>.tb-stage .tb-ball{width:3.8rem;height:3.8rem;font-size:1.6rem}

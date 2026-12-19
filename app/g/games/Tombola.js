@@ -167,7 +167,9 @@ function useAfterClimb(last) {
   return shown;
 }
 
-export function Cage({ g, compact = false }) {
+// 19 Dec 2026 (Judah): the globe on the left; on the right the call number, the ball and (for the caller) the roll
+// button, so the whole stage stays about half the screen and two or three tickets still show underneath.
+export function Cage({ g, compact = false, side = null }) {
   const turning = !!g.turning, rawLast = g.last, last = useAfterClimb(rawLast), climbing = rawLast !== last;
   const [pop, setPop] = useState(false);
   const prev = useRef(last);
@@ -179,15 +181,18 @@ export function Cage({ g, compact = false }) {
   const callNo = turning ? g.turning.seq : (g.rolled ?? g.calls.length);
   return (
     <div className={"tb-stage" + (compact ? " compact" : "")}>
-      {callNo > 0 && g.status !== "over" && <div className={"tb-callno" + (turning ? " rolling" : "")} aria-live="polite">
-        {turning ? <><span className="tb-spinner" aria-hidden="true"><i /><i /><i /></span>Rolling call {callNo}</> : <>Call {callNo}<small> of 90</small></>}
-      </div>}
       <Globe turning={turning} last={rawLast} />
-      <div className="tb-ballbox" aria-live="polite">
-        {turning || climbing ? <><span className="tb-ball ghost">?</span><small>{turning ? "Rolling…" : "Here it comes…"}</small></>
-          : g.readingOut ? <><span className="tb-ball ghost">🔊</span><small>Listen to {g.caller}: call {callNo}</small></>
-          : last ? <><span className={"tb-ball b" + (last % 5) + (pop ? " pop" : "")}>{last}</span><small>{callOf(last)}</small></>
-          : <><span className="tb-ball ghost">?</span><small>{g.status === "over" ? "Game over" : "Waiting for the first ball"}</small></>}
+      <div className="tb-side">
+        {callNo > 0 && g.status !== "over" && <div className={"tb-callno" + (turning ? " rolling" : "")} aria-live="polite">
+          {turning ? <><span className="tb-spinner" aria-hidden="true"><i /><i /><i /></span>Rolling call {callNo}</> : <>Call {callNo}<small> of 90</small></>}
+        </div>}
+        <div className="tb-ballbox" aria-live="polite">
+          {turning || climbing ? <><span className="tb-ball ghost">?</span><small>{turning ? "Rolling…" : "Here it comes…"}</small></>
+            : g.readingOut ? <><span className="tb-ball ghost">🔊</span><small>Listen to {g.caller}: call {callNo}</small></>
+            : last ? <><span className={"tb-ball b" + (last % 5) + (pop ? " pop" : "")}>{last}</span><small>{callOf(last)}</small></>
+            : <><span className="tb-ball ghost">?</span><small>{g.status === "over" ? "Game over" : "Waiting for the first ball"}</small></>}
+        </div>
+        {side}
       </div>
     </div>
   );
