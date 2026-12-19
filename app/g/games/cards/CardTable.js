@@ -107,15 +107,20 @@ function Table({ t, game, act }) {
   const waitName = waitingOn && waitingOn !== meId && (h.players.find(p => p.id === waitingOn) || {}).name;
   const bets = game === "blackjack" ? t.players.filter(p => p.bet > 0 && p.chips >= p.bet).length : 0;
   const fs = useFullTable();
+  const [ranks, setRanks] = useState(false);
+  const myBest = game === "holdem" && h && (h.players.find(p => p.id === meId) || {}).best;
+  const info = game === "holdem" && <button type="button" className="ct-awake ct-info" aria-label="Poker hands, best first" onClick={() => setRanks(true)}>ⓘ{fs.on ? "" : " Hands"}</button>;
   const body = (
     <>
       {fs.on && <div className="ct-fs-bar">
         <b>{t.name}{t.handN ? ` · ${ROUND[game]} ${t.handN}` : ""}</b>
+        {info}
         {awake.supported && <button type="button" className={"ct-awake" + (awake.on ? " on" : "")} aria-pressed={awake.on} onClick={awake.toggle} aria-label={awake.on ? "Screen stays on" : "Keep screen on"}>{awake.on ? "🔆" : "🔅"}</button>}
         <button type="button" className="ct-awake" onClick={fs.toggle}>Exit full screen</button>
       </div>}
       <div className="ct-fs-felt">{game === "holdem" ? <HoldemFelt t={t} /> : game === "roulette" ? <RouletteFelt t={t} /> : <BlackjackFelt t={t} />}</div>
       {!fs.on && <div className="ct-tools">
+        {info}
         <button type="button" className="ct-awake" onClick={fs.toggle}>⛶ Full screen</button>
         {awake.supported && <button type="button" className={"ct-awake" + (awake.on ? " on" : "")} aria-pressed={awake.on} onClick={awake.toggle}>{awake.on ? "🔆 Screen stays on" : "🔅 Keep screen on"}</button>}
       </div>}
@@ -138,6 +143,7 @@ function Table({ t, game, act }) {
         {t.isDealer && waitName && <p className="ct-wait-on">Waiting for <b>{waitName}</b>. <button className="linkbtn" onClick={() => run({ action: "skip" }, `${waitName} was skipped.`)}>{game === "holdem" ? "Check or fold for them" : "Stand for them"}</button></p>}
         <Msg m={msg} />
       </div>
+      {ranks && <HandRanks best={myBest} onClose={() => setRanks(false)} />}
     </>
   );
   if (fs.on && typeof document !== "undefined") return createPortal(<div className="ct-fs" role="region" aria-label={`${t.name}, full screen`}>{body}</div>, document.body);
@@ -152,6 +158,38 @@ function Table({ t, game, act }) {
   );
 }
 
+// Poker hands, best first (19 Dec 2026, Judah): the ⓘ button at a Hold'em table. Your own best hand right now is marked.
+const RANKS = [
+  ["Royal flush", "A, K, Q, J and 10, all the same suit.", ["Ah", "Kh", "Qh", "Jh", "Th"], "Straight flush"],
+  ["Straight flush", "Five in a row, all the same suit.", ["9s", "8s", "7s", "6s", "5s"], "Straight flush"],
+  ["Four of a kind", "Four cards of the same rank.", ["Qc", "Qd", "Qh", "Qs", "4d"], "Four of a kind"],
+  ["Full house", "Three of a kind and a pair.", ["Ks", "Kh", "Kd", "7c", "7h"], "Full house"],
+  ["Flush", "Any five of the same suit.", ["Ad", "Jd", "8d", "5d", "2d"], "Flush"],
+  ["Straight", "Five in a row, any suits. Ace can be high (A K Q J 10) or low (5 4 3 2 A).", ["Tc", "9d", "8h", "7s", "6c"], "Straight"],
+  ["Three of a kind", "Three cards of the same rank.", ["8h", "8c", "8s", "Kd", "3c"], "Three of a kind"],
+  ["Two pair", "Two different pairs.", ["Jc", "Jd", "4h", "4s", "Ac"], "Two pair"],
+  ["Pair", "Two cards of the same rank.", ["Th", "Ts", "Kc", "6d", "2h"], "Pair"],
+  ["High card", "None of the above: your highest card plays.", ["Ah", "Jc", "8s", "5d", "3h"], "High card"]
+];
+function HandRanks({ best, onClose }) {
+  useEffect(() => { const k = e => e.key === "Escape" && onClose(); document.addEventListener("keydown", k); return () => document.removeEventListener("keydown", k); }, [onClose]);
+  const royal = best && best.name === "Straight flush" && best.cards && best.cards.some(c => c[0] === "A") && best.cards.some(c => c[0] === "K");
+  const mine = i => best && (i === 0 ? royal : RANKS[i][3] === best.name && !(i === 1 && royal));
+  return createPortal(
+    <div className="ct-hr-back" onClick={onClose}>
+      <div className="ct-hr" role="dialog" aria-modal="true" aria-labelledby="ct-hr-h" onClick={e => e.stopPropagation()}>
+        <div className="ct-hr-head"><h2 id="ct-hr-h">Poker hands, best first</h2><button type="button" className="ct-hr-x" aria-label="Close" onClick={onClose}>✕</button></div>
+        <p className="ct-hr-lede">Your best five cards out of your two and the five in the middle. A higher hand beats every hand below it.</p>
+        <ol>{RANKS.map(([name, how, cards], i) => <li key={name} className={mine(i) ? "mine" : ""}>
+          <span className="ct-hr-n">{i + 1}</span>
+          <div className="ct-hr-t"><b>{name}{mine(i) && <em>You have this</em>}</b><small>{how}</small></div>
+          <div className="ct-hr-c">{cards.map(c => <PlayingCard key={c} c={c} size="sm" />)}</div>
+        </li>)}</ol>
+        <p className="ct-hr-lede">Same hand on both sides? The higher cards win (a pair of kings beats a pair of 8s), then the next highest cards. Suits never rank; a true tie splits the pot.</p>
+      </div>
+    </div>, document.body);
+}
+
 // Full screen (19 Dec 2026, Judah): the table, your cards and your buttons fill the screen with nothing to scroll.
 // The table's extras (seats list, dealer tools, last hands) wait outside it. Remembered on this phone.
 function useFullTable() {
@@ -164,8 +202,9 @@ function useFullTable() {
   const toggle = () => {
     const next = !on; setOn(next);
     try { localStorage.setItem("ct-fs", next ? "1" : "0"); } catch {}
-    try { // the phone's own full screen as well, where it has one (hides the browser bars)
-      if (next && document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen({ navigationUI: "hide" }).catch(() => {});
+    // 19 Dec 2026 (Judah): we don't ask for the phone's own full screen: Chrome's "to exit full screen, drag from the top"
+    // notice covered the bet buttons. The table fills the page by itself. Leaving still closes a full screen left over.
+    try {
       if (!next && document.fullscreenElement) document.exitFullscreen().catch(() => {});
     } catch {}
   };

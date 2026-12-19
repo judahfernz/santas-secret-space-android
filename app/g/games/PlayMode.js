@@ -31,7 +31,8 @@ export function usePlayMode(key) {
   }, []);
   const enter = () => {
     setOn(true);
-    try { const el = document.documentElement; if (el.requestFullscreen) el.requestFullscreen({ navigationUI: "hide" }).catch(() => {}); } catch {}
+    // 19 Dec 2026 (Judah): no longer asks for the phone's own full screen. Chrome then shows "to exit full screen, drag
+    // from the top" over the bottom of the screen for a few seconds, covering the game's buttons. The game fills the page anyway.
     setTimeout(() => window.scrollTo(0, 0), 60);
   };
   const exit = () => { setOn(false); try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); } catch {} };

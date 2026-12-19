@@ -233,3 +233,23 @@ html.ct-fs-on,html.ct-fs-on body{overflow:hidden;overscroll-behavior:none}
   .ct-fs .ct-fs-felt{grid-row:2;min-height:0}
   .ct-fs .ct-dock{grid-row:2;align-self:end;max-height:100%;overflow-y:auto;scrollbar-width:none}
 }
+
+/* Poker hands, best first (19 Dec 2026) */
+.ct-info{font-weight:900}
+.ct-hr-back{position:fixed;inset:0;z-index:2147483600;background:rgba(4,14,9,.72);display:flex;align-items:flex-end;justify-content:center;padding:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+@media (min-width:700px){.ct-hr-back{align-items:center}}
+.ct-hr{background:var(--card,#FFFBF3);color:var(--ink,#1B2A22);border-radius:22px;width:min(560px,100%);max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;padding:14px 14px 10px;box-shadow:0 20px 60px -20px rgba(0,0,0,.7)}
+.ct-hr-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ct-hr-head h2{margin:0;font-size:1.15rem}
+.ct-hr-x{font:inherit;font-size:1rem;width:40px;height:40px;border-radius:50%;border:2px solid currentColor;background:transparent;color:inherit;cursor:pointer;flex:none}
+.ct-hr-lede{font-size:.8rem;opacity:.8;margin:.4rem 0 .6rem}
+.ct-hr ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.ct-hr li{display:grid;grid-template-columns:22px minmax(0,1fr);grid-template-areas:"n t" "n c";column-gap:8px;row-gap:4px;align-items:center;padding:7px 8px;border-radius:12px;background:rgba(20,60,40,.06);border:2px solid transparent}
+.ct-hr li.mine{border-color:var(--gold,#D4A017);background:rgba(212,160,23,.14)}
+.ct-hr-n{grid-area:n;align-self:start;font-weight:900;font-size:.85rem;opacity:.6;text-align:center;padding-top:2px}
+.ct-hr-t{grid-area:t;display:flex;flex-direction:column}
+.ct-hr-t b{font-size:.92rem;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ct-hr-t em{font-style:normal;font-size:.68rem;font-weight:900;background:var(--gold,#D4A017);color:#2B1D00;border-radius:999px;padding:1px 7px}
+.ct-hr-t small{font-size:.76rem;opacity:.8}
+.ct-hr-c{grid-area:c;display:flex;gap:4px}
+@media (min-width:520px){.ct-hr li{grid-template-columns:22px minmax(0,1fr) auto;grid-template-areas:"n t c"}}
