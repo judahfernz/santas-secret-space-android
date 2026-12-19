@@ -1,6 +1,6 @@
 import { sql, ensureUser, firstName } from "@/lib/db";
 import { ensureGroupTables, groupBySlug, memberRow, log } from "@/lib/groups";
-import { showCards, ensureCardTables, currentTable, isOpen, tableView, createTable, join, leave, start, deal, move, skip, spin, setBet, giveChips, finish, clog, GAMES, START_CHIPS } from "@/lib/cards";
+import { showCards, answerSeat, cancelSeatAsk, ensureCardTables, currentTable, isOpen, tableView, createTable, join, leave, start, deal, move, skip, spin, setBet, giveChips, finish, clog, GAMES, START_CHIPS } from "@/lib/cards";
 import { pushTo } from "@/lib/push";
 import { route, json, fail, body, clip, baseUrl } from "@/lib/util";
 import { viewerOf } from "@/lib/watch"; // ?watch=1: the onlooker view (13 Dec 2026)
@@ -68,10 +68,17 @@ export const POST = route(async (request, { email, params }) => {
   if (!t) return fail(`There’s no ${GAMES[game].name} table in this group yet.`);
   if (!isOpen(t)) return fail("This game has finished.");
   const dealer = String(t.dealer_id) === String(me.id);
-  if (["start", "deal", "spin", "skip", "give", "notify", "end"].includes(b.action) && !dealer) return fail("Only the dealer can do that.", 403);
+  if (["start", "deal", "spin", "skip", "give", "notify", "end", "seat"].includes(b.action) && !dealer) return fail("Only the dealer can do that.", 403);
   let r = {};
   switch (b.action) {
-    case "join": r = await join(t, me); break;
+    case "join": {
+      r = await join(t, me);
+      // Tell the dealer someone is waiting for a seat (phone and bell), once per request.
+      if (r.fresh) { const who = firstName(me.name) || String(me.email || "").split("@")[0] || "Someone"; pushTo(t.dealer_id, "game_nudge", { title: `🪑 ${who} wants to sit down`, line: `${who} is asking for a seat at ${t.name}. Open the table to let them in.`, who, game: t.name }, url).catch(() => {}); }
+      break;
+    }
+    case "seat": r = await answerSeat(t, me, String(b.userId || ""), !!b.yes); break;
+    case "unask": r = await cancelSeatAsk(t, me); break;
     case "leave": r = await leave(t, me); break;
     case "show": r = await showCards(t, me); break;
     case "start": r = await start(t, me); break;

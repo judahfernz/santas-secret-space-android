@@ -285,3 +285,15 @@ html.ct-fs-on,html.ct-fs-on body{overflow:hidden;overscroll-behavior:none}
 .ct-showme .pc{outline:2px dashed rgba(179,18,46,.45);outline-offset:2px}
 .ct-shown-note{flex-basis:100%;font-size:.72rem;font-weight:800;opacity:.7}
 .ct-mine-cards{flex-wrap:wrap}
+
+/* Empty seats and seat requests (19 Dec 2026) */
+.ct-empty{background:transparent;border:2px dashed rgba(233,201,120,.35);color:rgba(246,241,228,.6);justify-content:center;min-height:96px;font:inherit}
+.ct-empty .ct-chair{font-size:1.3rem;opacity:.55;line-height:1.4}
+.ct-empty.can{cursor:pointer;border-color:rgba(233,201,120,.8);color:#F6F1E4}
+.ct-empty.can .ct-chair{opacity:1;width:30px;height:30px;border-radius:50%;background:var(--gold,#D4A017);color:#2B1D00;display:grid;place-items:center;font-weight:900;font-size:1.1rem}
+.ct-next{opacity:.75}
+.ct-pl .ct-av,.ct-wait .ct-av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14);font-weight:900}
+.ct-wait .ct-ring{margin:10px 0}
+.ct-ask{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--card,#FFFBF3);color:var(--ink,#1B2A22);border:2px solid var(--gold,#D4A017);border-radius:14px;padding:.5rem .7rem}
+.ct-ask>span{flex:1 1 160px;min-width:0}
+.ct-no{font-weight:800;color:var(--holly,#B3122E)}

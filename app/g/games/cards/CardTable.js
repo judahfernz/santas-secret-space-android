@@ -121,7 +121,7 @@ function Table({ t, game, act }) {
         {awake.supported && <button type="button" className={"ct-awake" + (awake.on ? " on" : "")} aria-pressed={awake.on} onClick={awake.toggle} aria-label={awake.on ? "Screen stays on" : "Keep screen on"}>{awake.on ? "🔆" : "🔅"}</button>}
         <button type="button" className="ct-awake" onClick={fs.toggle}>Exit full screen</button>
       </div>}
-      <div className="ct-fs-felt">{game === "holdem" ? <HoldemFelt t={t} /> : game === "roulette" ? <RouletteFelt t={t} /> : <BlackjackFelt t={t} />}</div>
+      <div className="ct-fs-felt">{game === "holdem" ? <HoldemFelt t={t} onSit={() => run({ action: "join" })} /> : game === "roulette" ? <RouletteFelt t={t} /> : <BlackjackFelt t={t} />}</div>
       {!fs.on && <div className="ct-tools">
         {pastBtn}
         {info}
@@ -130,8 +130,12 @@ function Table({ t, game, act }) {
       </div>}
       <div className={"ct-dock" + (game === "roulette" ? " rl-dock" : "")}>
         {t.seated ? (game === "holdem" ? <HoldemMine t={t} run={run} /> : game === "roulette" ? <RouletteMine t={t} run={run} /> : <BlackjackMine t={t} run={run} />)
-          : <section className="card ct-join"><p>{t.status === "open" ? "Grab a seat before the first hand." : "Sit down and you’re dealt in from the next hand."} You’ll get {t.startChips.toLocaleString()} chips.</p>
-            <button className="btn red wide" onClick={() => run({ action: "join" })}>Sit down</button></section>}
+          : <JoinCard t={t} run={run} />}
+        {t.isDealer && t.requests && t.requests.map(r => <div key={r.id} className="ct-ask" role="status">
+          <span>🪑 <b>{r.name}</b> wants to sit down</span>
+          <button className="btn sm" onClick={() => run({ action: "seat", userId: r.id, yes: false })}>Not now</button>
+          <button className="btn green sm" onClick={() => run({ action: "seat", userId: r.id, yes: true }, `${r.name} is in from the next ${game === "roulette" ? "spin" : "hand"}.`)}>Let in</button>
+        </div>)}
         {game === "roulette" && t.isDealer && handOn && h.phase === "betting" && <div className="ct-dealbar">
           <button className="btn red wide ct-deal" onClick={() => run({ action: "spin" })}>Spin the wheel</button>
           <small>{betCount(h)} {betCount(h) === 1 ? "player has" : "players have"} chips down. Spinning closes the betting.</small>
@@ -221,6 +225,27 @@ function PastHands({ t, onClose }) {
     </div>, document.body);
 }
 
+// Sitting down (19 Dec 2026, Judah): before the first hand you sit straight down; after it, the dealer lets you in.
+function JoinCard({ t, run }) {
+  const ask = t.handN > 0 && !t.isDealer;
+  if (t.myRequest === "waiting") return <section className="card ct-join"><p>⏳ Waiting for <b>{t.dealerName}</b> to let you sit down. You’ll get {t.startChips.toLocaleString()} chips and be dealt in from the next {t.game === "roulette" ? "spin" : "hand"}.</p>
+    <button className="linkbtn" onClick={() => run({ action: "unask" })}>Stop asking</button></section>;
+  return <section className="card ct-join">
+    {t.myRequest === "declined" && <p className="ct-no">{t.dealerName} said not this time.</p>}
+    <p>{t.status === "open" ? "Grab a seat before the first hand." : ask ? `The game has started, so ${t.dealerName} lets new players in.` : "Sit down and you’re dealt in from the next hand."} You’ll get {t.startChips.toLocaleString()} chips.</p>
+    <button className="btn red wide" onClick={() => run({ action: "join" })}>{ask ? "Ask to sit down" : "Sit down"}</button></section>;
+}
+
+// Empty chairs round the Hold'em table: 6 places until more than 6 sit down, then 9 (the most).
+function EmptySeats({ t, used, onSit }) {
+  const total = Math.min(t.seatCap || 9, used > 6 ? 9 : 6);
+  const free = Math.max(0, total - used);
+  const canSit = !t.seated && !(typeof window !== "undefined" && new URLSearchParams(window.location.search).get("watch") === "1") && t.myRequest !== "waiting";
+  return Array.from({ length: free }, (_, i) => canSit && i === 0
+    ? <button key={"e" + i} type="button" className="ct-pl ct-empty can" onClick={onSit}><span className="ct-chair">＋</span><b>{t.handN > 0 && !t.isDealer ? "Ask to sit" : "Sit here"}</b><small>Empty seat</small></button>
+    : <div key={"e" + i} className="ct-pl ct-empty" aria-label="Empty seat"><span className="ct-chair">🪑</span><small>Empty seat</small></div>);
+}
+
 // Full screen (19 Dec 2026, Judah): the table, your cards and your buttons fill the screen with nothing to scroll.
 // The table's extras (seats list, dealer tools, last hands) wait outside it. Remembered on this phone.
 function useFullTable() {
@@ -288,9 +313,11 @@ function Seats({ t }) {
 }
 
 // ---------- Hold'em ----------
-function HoldemFelt({ t }) {
+function HoldemFelt({ t, onSit }) {
   const h = t.hand;
-  if (!h) return <section className="ct-felt ct-wait"><span className="ct-felt-ring" /><p>{t.isDealer ? "When everyone’s sitting down, tap Deal." : `Waiting for ${t.dealerName} to deal the first hand.`}</p><Blinds t={t} /></section>;
+  if (!h) return <section className="ct-felt ct-wait"><span className="ct-felt-ring" /><p>{t.isDealer ? "When everyone’s sitting down, tap Deal." : `Waiting for ${t.dealerName} to deal the first hand.`}</p>
+    <div className="ct-ring">{t.players.map(p => <div key={p.id} className="ct-pl"><span className="ct-av">{p.name.slice(0, 1)}</span><b>{p.name}{p.me ? " (you)" : ""}</b><small>{p.chips.toLocaleString()} chips</small></div>)}<EmptySeats t={t} used={t.players.length} onSit={onSit} /></div>
+    <Blinds t={t} /></section>;
   const winIds = new Set((h.winners || []).map(w => w.id));
   return (
     <section className="ct-felt">
@@ -308,7 +335,7 @@ function HoldemFelt({ t }) {
           {p.bet > 0 && <span className="ct-bet"><ChipStack amount={p.bet} max={3} size={16} /></span>}
           {p.best && <em>{p.best.name}</em>}
         </div>;
-      })}</div>
+      })}{(() => { const next = t.players.filter(p => !h.players.some(x => x.id === p.id)); return <>{next.map(p => <div key={p.id} className="ct-pl ct-next"><span className="ct-av">{p.name.slice(0, 1)}</span><b>{p.name}</b><small>Next hand</small></div>)}<EmptySeats t={t} used={h.players.length + next.length} onSit={onSit} /></>; })()}</div>
       {h.done && h.winners && h.winners.length > 0 && <div className="ct-result">{h.winners.map(w => { const pp = h.players.find(p => p.id === w.id); return <p key={w.id}>🏆 <b>{pp ? pp.name : "Someone"}</b> wins {w.amount.toLocaleString()}{w.hand ? ` with ${w.hand.toLowerCase()}` : ""}</p>; })}</div>}
       {!h.done && h.log.length > 0 && <p className="ct-last">{(() => { const x = h.log[h.log.length - 1]; return `${x.name}: ${x.a}${x.to ? ` to ${x.to}` : x.amt ? ` ${x.amt}` : ""}`; })()}</p>}
     </section>
