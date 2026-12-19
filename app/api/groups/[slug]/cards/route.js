@@ -1,6 +1,6 @@
 import { sql, ensureUser, firstName } from "@/lib/db";
 import { ensureGroupTables, groupBySlug, memberRow, log } from "@/lib/groups";
-import { ensureCardTables, currentTable, isOpen, tableView, createTable, join, leave, start, deal, move, skip, spin, setBet, giveChips, finish, clog, GAMES, START_CHIPS } from "@/lib/cards";
+import { showCards, ensureCardTables, currentTable, isOpen, tableView, createTable, join, leave, start, deal, move, skip, spin, setBet, giveChips, finish, clog, GAMES, START_CHIPS } from "@/lib/cards";
 import { pushTo } from "@/lib/push";
 import { route, json, fail, body, clip, baseUrl } from "@/lib/util";
 import { viewerOf } from "@/lib/watch"; // ?watch=1: the onlooker view (13 Dec 2026)
@@ -73,6 +73,7 @@ export const POST = route(async (request, { email, params }) => {
   switch (b.action) {
     case "join": r = await join(t, me); break;
     case "leave": r = await leave(t, me); break;
+    case "show": r = await showCards(t, me); break;
     case "start": r = await start(t, me); break;
     case "deal": r = await deal(t, me); break;
     case "move": r = await move(t, me, { move: String(b.move || ""), to: b.to, spot: b.spot, amount: b.amount }); break;

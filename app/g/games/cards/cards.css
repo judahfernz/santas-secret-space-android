@@ -164,8 +164,10 @@
 .ct-dock .ct-wait-on,.ct-dock .msg{margin:0;background:var(--card);color:var(--ink);border-radius:12px;padding:.5rem .8rem;box-shadow:0 6px 18px -10px rgba(0,0,0,.5)}
 .ct-dealbar{display:grid;gap:4px;text-align:center}
 .ct-dealbar small{color:var(--frost,#CFE6DA);font-weight:700}
-.ct-yourturn{margin:0 0 10px;text-align:center;font-weight:800;color:#fff;background:var(--holly);border-radius:999px;padding:.35rem .8rem}
-@media (prefers-reduced-motion:no-preference){.ct-yourturn{animation:ctTurn 1.2s ease-in-out infinite}}
+/* 19 Dec 2026 (Judah): an alert, not a button: text with a pulsing dot, no pill or shadow. */
+.ct-yourturn{margin:0 0 10px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:900;font-size:1.05rem;color:var(--holly,#B3122E);background:none;border:0;padding:0;box-shadow:none;pointer-events:none;user-select:none}
+.ct-yourturn::before{content:"";width:10px;height:10px;border-radius:50%;background:currentColor;box-shadow:0 0 0 4px rgba(179,18,46,.18);flex:none}
+@media (prefers-reduced-motion:no-preference){.ct-yourturn::before{animation:ctDot 1.1s ease-in-out infinite}@keyframes ctDot{50%{transform:scale(.6);opacity:.5}}}
 @keyframes ctTurn{50%{box-shadow:0 0 0 6px rgba(192,40,60,.25)}}
 .ct-act-row.three{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
 .ct-act-row .ct-confirm{grid-column:span 2}
@@ -256,3 +258,30 @@ html.ct-fs-on,html.ct-fs-on body{overflow:hidden;overscroll-behavior:none}
 
 /* No settling snow on the card table (19 Dec 2026): the white bumps on top of your cards looked like a fault. */
 .ct-dock>.card::before,.ct-fs .card::before{content:none}
+
+/* Last hands drawer (19 Dec 2026) */
+.ct-ph-back{position:fixed;inset:0;z-index:2147483600;background:rgba(4,14,9,.6);animation:ctFade .2s ease-out}
+.ct-ph{position:absolute;top:0;bottom:0;left:0;width:min(400px,88vw);background:var(--card,#FFFBF3);color:var(--ink,#1B2A22);overflow-y:auto;overscroll-behavior:contain;
+  padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));box-shadow:12px 0 40px -12px rgba(0,0,0,.6);animation:ctSlide .24s cubic-bezier(.2,.8,.2,1)}
+.ct-ph-back.shut{opacity:0;transition:opacity .2s}.ct-ph-back.shut .ct-ph{transform:translateX(-100%);transition:transform .2s}
+@keyframes ctSlide{from{transform:translateX(-100%)}}@keyframes ctFade{from{opacity:0}}
+.ct-ph>ol{list-style:none;margin:.6rem 0 0;padding:0;display:grid;gap:10px}
+.ct-ph>ol>li{border-radius:14px;background:rgba(20,60,40,.06);padding:10px}
+.ct-ph-top{display:flex;justify-content:space-between;align-items:baseline}
+.ct-ph-top small{opacity:.7;font-size:.78rem}
+.ct-ph-win{margin:.3rem 0;font-size:.86rem;display:grid;gap:2px}
+.ct-ph-board{display:flex;gap:4px;margin:.3rem 0 .4rem}
+.ct-ph-shown{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.ct-ph-shown li{display:flex;gap:8px;align-items:center;padding:5px 6px;border-radius:10px;border:2px solid transparent}
+.ct-ph-shown li.won{border-color:var(--gold,#D4A017);background:rgba(212,160,23,.12)}
+.ct-ph-cards{display:flex;gap:3px;flex:none}
+.ct-ph-shown span:last-child{display:flex;flex-direction:column;min-width:0}
+.ct-ph-shown small{font-size:.74rem;opacity:.8}
+.ct-ph-none{margin:.2rem 0 0;font-size:.78rem;opacity:.7}
+@media (prefers-reduced-motion:reduce){.ct-ph,.ct-ph-back{animation:none}}
+/* Tap your cards to show them (19 Dec 2026) */
+.ct-showme{font:inherit;background:none;border:0;padding:0;cursor:pointer;position:relative;display:flex;gap:6px;flex-wrap:wrap;align-items:flex-end;color:inherit}
+.ct-showme .ct-showme-l{flex-basis:100%;font-size:.74rem;font-weight:800;color:var(--holly,#B3122E);text-align:left}
+.ct-showme .pc{outline:2px dashed rgba(179,18,46,.45);outline-offset:2px}
+.ct-shown-note{flex-basis:100%;font-size:.72rem;font-weight:800;opacity:.7}
+.ct-mine-cards{flex-wrap:wrap}

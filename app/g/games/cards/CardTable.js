@@ -108,18 +108,22 @@ function Table({ t, game, act }) {
   const bets = game === "blackjack" ? t.players.filter(p => p.bet > 0 && p.chips >= p.bet).length : 0;
   const fs = useFullTable();
   const [ranks, setRanks] = useState(false);
+  const [past, setPast] = useState(false);
+  const pastBtn = game === "holdem" && <button type="button" className="ct-awake ct-info" aria-label="Last hands" onClick={() => setPast(true)}>🕘{fs.on ? "" : " Last hands"}</button>;
   const myBest = game === "holdem" && h && (h.players.find(p => p.id === meId) || {}).best;
   const info = game === "holdem" && <button type="button" className="ct-awake ct-info" aria-label="Poker hands, best first" onClick={() => setRanks(true)}>ⓘ{fs.on ? "" : " Hands"}</button>;
   const body = (
     <>
       {fs.on && <div className="ct-fs-bar">
         <b>{t.name}{t.handN ? ` · ${ROUND[game]} ${t.handN}` : ""}</b>
+        {pastBtn}
         {info}
         {awake.supported && <button type="button" className={"ct-awake" + (awake.on ? " on" : "")} aria-pressed={awake.on} onClick={awake.toggle} aria-label={awake.on ? "Screen stays on" : "Keep screen on"}>{awake.on ? "🔆" : "🔅"}</button>}
         <button type="button" className="ct-awake" onClick={fs.toggle}>Exit full screen</button>
       </div>}
       <div className="ct-fs-felt">{game === "holdem" ? <HoldemFelt t={t} /> : game === "roulette" ? <RouletteFelt t={t} /> : <BlackjackFelt t={t} />}</div>
       {!fs.on && <div className="ct-tools">
+        {pastBtn}
         {info}
         <button type="button" className="ct-awake" onClick={fs.toggle}>⛶ Full screen</button>
         {awake.supported && <button type="button" className={"ct-awake" + (awake.on ? " on" : "")} aria-pressed={awake.on} onClick={awake.toggle}>{awake.on ? "🔆 Screen stays on" : "🔅 Keep screen on"}</button>}
@@ -144,6 +148,7 @@ function Table({ t, game, act }) {
         <Msg m={msg} />
       </div>
       {ranks && <HandRanks best={myBest} onClose={() => setRanks(false)} />}
+      {past && <PastHands t={t} onClose={() => setPast(false)} />}
     </>
   );
   if (fs.on && typeof document !== "undefined") return createPortal(<div className="ct-fs" role="region" aria-label={`${t.name}, full screen`}>{body}</div>, document.body);
@@ -153,7 +158,7 @@ function Table({ t, game, act }) {
       {!handOn && <Seats t={t} />}
       {t.isDealer && <DealerPanel t={t} run={run} handOn={handOn} />}
       {t.seated && !t.isDealer && <p className="center"><button className="linkbtn" onClick={() => run({ action: "leave" })}>{handOn ? (game === "roulette" ? "Leave the table (your chips come off the layout)" : "Leave the table (folds this hand)") : "Leave the table"}</button></p>}
-      {t.history.length > 0 && <details className="card ct-history"><summary><b>Last hands</b></summary><ul>{t.history.map(x => <li key={x.n}><b>#{x.n}</b> {x.text}</li>)}</ul></details>}
+      {game !== "holdem" && t.history.length > 0 && <details className="card ct-history"><summary><b>Last hands</b></summary><ul>{t.history.map(x => <li key={x.n}><b>#{x.n}</b> {x.text}</li>)}</ul></details>}
     </>
   );
 }
@@ -187,6 +192,32 @@ function HandRanks({ best, onClose }) {
         </li>)}</ol>
         <p className="ct-hr-lede">Same hand on both sides? The higher cards win (a pair of kings beats a pair of 8s), then the next highest cards. Suits never rank; a true tie splits the pot.</p>
       </div>
+    </div>, document.body);
+}
+
+// Last hands (19 Dec 2026, Judah): slides in from the left. Each hand: who won, the five in the middle, and every hand
+// that was shown, at the showdown or because the player chose to show it.
+function PastHands({ t, onClose }) {
+  const [shut, setShut] = useState(false);
+  const close = () => { setShut(true); setTimeout(onClose, 220); };
+  useEffect(() => { const k = e => e.key === "Escape" && close(); document.addEventListener("keydown", k); return () => document.removeEventListener("keydown", k); });
+  const list = t.history || [];
+  return createPortal(
+    <div className={"ct-ph-back" + (shut ? " shut" : "")} onClick={close}>
+      <aside className="ct-ph" role="dialog" aria-modal="true" aria-labelledby="ct-ph-h" onClick={e => e.stopPropagation()}>
+        <div className="ct-hr-head"><h2 id="ct-ph-h">Last hands</h2><button type="button" className="ct-hr-x" aria-label="Close" onClick={close}>✕</button></div>
+        {!list.length && <p className="ct-hr-lede">Finished hands show here.</p>}
+        <ol>{list.map(x => <li key={x.n}>
+          <div className="ct-ph-top"><b>Hand {x.n}</b>{x.pot > 0 && <small>Pot {x.pot.toLocaleString()}</small>}</div>
+          {x.winners ? <p className="ct-ph-win">{x.winners.length ? x.winners.map((w, i) => <span key={i}>🏆 <b>{w.name}</b> won {w.amount.toLocaleString()}{w.hand ? ` with ${w.hand.toLowerCase()}` : ""}</span>) : x.text}</p> : <p className="ct-ph-win">{x.text}</p>}
+          {x.board && x.board.length > 0 && <div className="ct-ph-board">{x.board.map(c => <PlayingCard key={c} c={c} size="sm" />)}</div>}
+          {x.shown && x.shown.length > 0 && <ul className="ct-ph-shown">{x.shown.map(p => <li key={p.id} className={p.won ? "won" : ""}>
+            <span className="ct-ph-cards">{p.cards.map(c => <PlayingCard key={c} c={c} size="sm" />)}</span>
+            <span><b>{p.name}</b><small>{[p.hand, p.won ? `won ${p.won.toLocaleString()}` : p.folded ? "folded" : null, p.chose ? "showed by choice" : null].filter(Boolean).join(" · ")}</small></span>
+          </li>)}</ul>}
+          {x.board && !x.showdown && (!x.shown || !x.shown.length) && <p className="ct-ph-none">Nobody had to show their cards.</p>}
+        </li>)}</ol>
+      </aside>
     </div>, document.body);
 }
 
@@ -299,11 +330,14 @@ function HoldemMine({ t, run }) {
   const step = Math.max(1, t.bb || 1);
   const quick = L ? [["Min", L.minTo], ["½ pot", L.toCall + me.bet + (pot + L.toCall) / 2], ["¾ pot", L.toCall + me.bet + (pot + L.toCall) * .75], ["Pot", L.toCall + me.bet + pot + L.toCall], ["All in", L.maxTo]].map(([k, v]) => [k, clamp(v)]) : [];
   const allin = L && to >= L.maxTo;
+  // After the hand, anyone whose cards stayed hidden (folded, or won without a showdown, or lost) may show them (19 Dec 2026).
+  const canShow = h.done && !h.cancelled && !me.shown;
   return (
     <section className={"card ct-mine" + (L ? " myturn" : "")}>
       {L && <p className="ct-yourturn" role="status">Your turn{L.toCall ? `: ${L.toCall.toLocaleString()} to call` : ""}</p>}
       <div className="ct-mine-top">
-        <div className="ct-mine-cards">{me.cards.map((c, i) => <PlayingCard key={i} c={c} size="lg" delay={i * 120} />)}</div>
+        {canShow ? <button type="button" className="ct-mine-cards ct-showme" onClick={() => run({ action: "show" })} aria-label="Show my cards to everyone">{me.cards.map((c, i) => <PlayingCard key={i} c={c} size="lg" />)}<span className="ct-showme-l">Tap to show everyone</span></button>
+          : <div className="ct-mine-cards">{me.cards.map((c, i) => <PlayingCard key={i} c={c} size="lg" delay={i * 120} />)}{h.done && me.shown && !h.cancelled && <span className="ct-shown-note">Everyone can see these</span>}</div>}
         <div className="ct-mine-info"><ChipStack amount={me.stack} max={6} size={24} /><small>{me.folded ? "You folded" : me.allin ? "You’re all in" : L ? `${me.stack.toLocaleString()} chips` : h.done ? "Hand over" : `Waiting for ${(h.players.find(p => p.id === h.toAct) || {}).name || "the others"}`}</small>
           {me.best && <em>{me.best.name}</em>}</div>
       </div>
