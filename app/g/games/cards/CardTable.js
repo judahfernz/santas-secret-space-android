@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Scene from "../../../components/Scene";
 import { api, Msg, Confirm, Confetti } from "../../../components/ui";
 import { Wayfinder, GroupTabLinks, groupHref } from "../../GroupNav";
@@ -105,12 +106,19 @@ function Table({ t, game, act }) {
   const meId = (t.players.find(p => p.me) || {}).id;
   const waitName = waitingOn && waitingOn !== meId && (h.players.find(p => p.id === waitingOn) || {}).name;
   const bets = game === "blackjack" ? t.players.filter(p => p.bet > 0 && p.chips >= p.bet).length : 0;
-  return (
+  const fs = useFullTable();
+  const body = (
     <>
-      {game === "holdem" ? <HoldemFelt t={t} /> : game === "roulette" ? <RouletteFelt t={t} /> : <BlackjackFelt t={t} />}
-      <div className="ct-tools">
+      {fs.on && <div className="ct-fs-bar">
+        <b>{t.name}{t.handN ? ` · ${ROUND[game]} ${t.handN}` : ""}</b>
+        {awake.supported && <button type="button" className={"ct-awake" + (awake.on ? " on" : "")} aria-pressed={awake.on} onClick={awake.toggle} aria-label={awake.on ? "Screen stays on" : "Keep screen on"}>{awake.on ? "🔆" : "🔅"}</button>}
+        <button type="button" className="ct-awake" onClick={fs.toggle}>Exit full screen</button>
+      </div>}
+      <div className="ct-fs-felt">{game === "holdem" ? <HoldemFelt t={t} /> : game === "roulette" ? <RouletteFelt t={t} /> : <BlackjackFelt t={t} />}</div>
+      {!fs.on && <div className="ct-tools">
+        <button type="button" className="ct-awake" onClick={fs.toggle}>⛶ Full screen</button>
         {awake.supported && <button type="button" className={"ct-awake" + (awake.on ? " on" : "")} aria-pressed={awake.on} onClick={awake.toggle}>{awake.on ? "🔆 Screen stays on" : "🔅 Keep screen on"}</button>}
-      </div>
+      </div>}
       <div className={"ct-dock" + (game === "roulette" ? " rl-dock" : "")}>
         {t.seated ? (game === "holdem" ? <HoldemMine t={t} run={run} /> : game === "roulette" ? <RouletteMine t={t} run={run} /> : <BlackjackMine t={t} run={run} />)
           : <section className="card ct-join"><p>{t.status === "open" ? "Grab a seat before the first hand." : "Sit down and you’re dealt in from the next hand."} You’ll get {t.startChips.toLocaleString()} chips.</p>
@@ -130,12 +138,38 @@ function Table({ t, game, act }) {
         {t.isDealer && waitName && <p className="ct-wait-on">Waiting for <b>{waitName}</b>. <button className="linkbtn" onClick={() => run({ action: "skip" }, `${waitName} was skipped.`)}>{game === "holdem" ? "Check or fold for them" : "Stand for them"}</button></p>}
         <Msg m={msg} />
       </div>
+    </>
+  );
+  if (fs.on && typeof document !== "undefined") return createPortal(<div className="ct-fs" role="region" aria-label={`${t.name}, full screen`}>{body}</div>, document.body);
+  return (
+    <>
+      {body}
       {!handOn && <Seats t={t} />}
       {t.isDealer && <DealerPanel t={t} run={run} handOn={handOn} />}
       {t.seated && !t.isDealer && <p className="center"><button className="linkbtn" onClick={() => run({ action: "leave" })}>{handOn ? (game === "roulette" ? "Leave the table (your chips come off the layout)" : "Leave the table (folds this hand)") : "Leave the table"}</button></p>}
       {t.history.length > 0 && <details className="card ct-history"><summary><b>Last hands</b></summary><ul>{t.history.map(x => <li key={x.n}><b>#{x.n}</b> {x.text}</li>)}</ul></details>}
     </>
   );
+}
+
+// Full screen (19 Dec 2026, Judah): the table, your cards and your buttons fill the screen with nothing to scroll.
+// The table's extras (seats list, dealer tools, last hands) wait outside it. Remembered on this phone.
+function useFullTable() {
+  const [on, setOn] = useState(false);
+  useEffect(() => { try { if (localStorage.getItem("ct-fs") === "1") setOn(true); } catch {} }, []);
+  useEffect(() => {
+    document.documentElement.classList.toggle("ct-fs-on", on);
+    return () => document.documentElement.classList.remove("ct-fs-on");
+  }, [on]);
+  const toggle = () => {
+    const next = !on; setOn(next);
+    try { localStorage.setItem("ct-fs", next ? "1" : "0"); } catch {}
+    try { // the phone's own full screen as well, where it has one (hides the browser bars)
+      if (next && document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen({ navigationUI: "hide" }).catch(() => {});
+      if (!next && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    } catch {}
+  };
+  return { on, toggle };
 }
 
 // Keep the phone's screen on while you're at the table (9 Dec 2026). Remembered on this phone; on by default.

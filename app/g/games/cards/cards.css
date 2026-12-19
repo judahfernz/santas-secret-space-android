@@ -201,3 +201,35 @@
 /* Nightly UI check 19 Dec 2026: card table setup: even gap from the tick box to the button; on phones the felt's dashed ring sits outside the seats instead of running through the end seats. */
 .ct-setup>.ct-check+.btn.wide{margin-top:0}
 @media (max-width:600px){.ct-live .ct-felt-ring{inset:6px;border-radius:24px}}
+
+/* Full screen table (19 Dec 2026): everything fits the screen, nothing scrolls. */
+html.ct-fs-on,html.ct-fs-on body{overflow:hidden;overscroll-behavior:none}
+.ct-fs-felt{display:contents}
+.ct-fs{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;gap:8px;height:100dvh;
+  padding:calc(8px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));
+  background:radial-gradient(120% 80% at 50% 0%,#17402F 0%,#0C241B 70%,#08170F 100%);overflow:hidden}
+.ct-fs-bar{display:flex;align-items:center;gap:8px;color:#F6F1E4;flex:none}
+.ct-fs-bar b{flex:1;min-width:0;font-size:.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ct-fs-bar .ct-awake{padding:.3rem .7rem;white-space:nowrap}
+.ct-tools{gap:8px}
+.ct-fs .ct-fs-felt{display:flex;flex:1 1 auto;min-height:0}
+.ct-fs .ct-felt{flex:1;min-height:0;margin:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;display:flex;flex-direction:column;justify-content:safe center;padding:12px 10px}
+.ct-fs .ct-felt::-webkit-scrollbar{display:none}
+.ct-fs .ct-felt-top{margin-bottom:6px}
+.ct-fs .ct-ring{grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px}
+.ct-fs .ct-pl{padding:5px 4px 4px}
+.ct-fs .ct-pl-cards{min-height:0}
+.ct-fs .ct-pl-cards .pc-sm{width:24px;height:34px}
+.ct-fs .ct-dock{position:static;flex:none;margin:0;gap:6px}
+.ct-fs .ct-dock>.card{box-shadow:none}
+.ct-fs .ct-mine{padding:.7rem .8rem .8rem}
+.ct-fs .ct-mine-top{flex-wrap:nowrap}
+.ct-fs .ct-yourturn{margin-bottom:.4rem}
+@media (max-height:700px){.ct-fs .ct-ring{grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:5px}.ct-fs .ct-pl b{font-size:.78rem}.ct-fs .ct-pl small{font-size:.66rem}.ct-fs .ct-yourturn{padding-top:.3rem;padding-bottom:.3rem}.ct-fs .pc-lg{width:52px;height:74px}.ct-fs .pc-md{width:38px;height:55px}.ct-fs .ct-board{margin:2px 0 6px}}
+/* Phone on its side: table on the left, your cards and buttons on the right. */
+@media (orientation:landscape) and (max-height:560px){
+  .ct-fs{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,38%);grid-template-rows:auto minmax(0,1fr);column-gap:10px}
+  .ct-fs-bar{grid-column:1/-1}
+  .ct-fs .ct-fs-felt{grid-row:2;min-height:0}
+  .ct-fs .ct-dock{grid-row:2;align-self:end;max-height:100%;overflow-y:auto;scrollbar-width:none}
+}
