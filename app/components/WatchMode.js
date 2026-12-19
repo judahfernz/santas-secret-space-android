@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import "./watch.css";
 
 // Watching a live game (13 Dec 2026): open any live game with ?watch=1 (the Watch button on the Live now strip).
@@ -31,11 +32,24 @@ export default function WatchMode() {
   const [on, setOn] = useState(false);
   const [big, setBig] = useState(false);
   const [awake, setAwake] = useState(true);   // on a TV the pill fades away after a few quiet seconds (17 Dec 2026)
+  // Casting (19 Dec 2026): a pass link the TV can open without signing in, the open cast (Chrome on a computer), and
+  // the help sheet for phones. "tv" is set when this screen itself is the TV (opened from a pass): no cast button there.
+  const [pass, setPass] = useState(null);
+  const [castOpen, setCastOpen] = useState(false);
+  const [casting, setCasting] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [isTv, setIsTv] = useState(false);
+  const conn = useRef(null);
   useEffect(() => {
     const w = isWatch();
     setOn(w);
     document.documentElement.classList.toggle("watching", w);
+    const q = new URLSearchParams(window.location.search);
+    if (w && q.get("tv") === "1") { setIsTv(true); setBig(true); }
     try { if (w && localStorage.getItem("ss-watch-tv") === "1") setBig(true); } catch {}
+    // Ask for the pass straight away, so the Cast button can open Chrome's cast picker in the same tap.
+    if (w && q.get("tv") !== "1") fetch("/api/watch-pass", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ path: window.location.pathname }) })
+      .then(r => r.ok ? r.json() : null).then(j => { if (j && j.url) setPass(j.url); }).catch(() => {});
   }, []);
   useEffect(() => {
     document.documentElement.classList.toggle("tv", on && big);
@@ -62,6 +76,26 @@ export default function WatchMode() {
     if (!big) { setBig(true); if (el.requestFullscreen) el.requestFullscreen().catch(() => {}); setTimeout(() => window.scrollTo(0, 0), 150); }
     else { setBig(false); if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); }
   }
+  // Cast: Chrome on a computer casts the pass link to a Chromecast in one tap; elsewhere, the help sheet.
+  function cast() {
+    if (casting && conn.current) { try { conn.current.terminate(); } catch {} conn.current = null; setCasting(false); return; }
+    const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    if (pass && !mobile && typeof window.PresentationRequest === "function") {
+      try {
+        const req = new window.PresentationRequest([pass]);
+        req.start().then(c => {
+          conn.current = c; setCasting(true);
+          c.onterminate = c.onclose = () => { conn.current = null; setCasting(false); };
+        }).catch(e => { if (!e || (e.name !== "NotAllowedError" && e.name !== "AbortError")) setCastOpen(true); });
+        return;
+      } catch {}
+    }
+    setCastOpen(true);
+  }
+  async function copyPass() {
+    if (!pass) return;
+    try { await navigator.clipboard.writeText(pass); setCopied(true); setTimeout(() => setCopied(false), 2500); } catch {}
+  }
   const stop = () => { const u = new URL(window.location.href); u.searchParams.delete("watch"); window.location.href = u.pathname + u.search + u.hash; };
   // A small pill in the corner (17 Dec 2026; it used to be a wide bar that covered the bottom of the game).
   return (
@@ -69,7 +103,24 @@ export default function WatchMode() {
       <span className="wm-eye" aria-hidden="true">👀</span>
       <span className="wm-text">Watching</span>
       <button type="button" className="wm-ic" onClick={full} aria-label={big ? "Exit full screen" : "Full screen"} title={big ? "Exit full screen" : "Full screen"}>{big ? "🗗" : "⛶"}</button>
+      {!isTv && <button type="button" className={"wm-ic" + (casting ? " on" : "")} onClick={cast} aria-label={casting ? "Stop casting" : "Cast to a TV"} title={casting ? "Stop casting" : "Cast to a TV"}>
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6" /><path d="M2 12a9 9 0 0 1 8 8" /><path d="M2 16a5 5 0 0 1 4 4" /><path d="M2 20h.01" /></svg>
+      </button>}
       <button type="button" className="wm-ic" onClick={stop} aria-label="Stop watching" title="Stop watching">✕</button>
+      {castOpen && createPortal(<div className="wm-sheet-back" onClick={() => setCastOpen(false)}>
+        <div className="wm-sheet" role="dialog" aria-modal="true" aria-labelledby="wm-cast-h" onClick={e => e.stopPropagation()}>
+          <div className="wm-sheet-head"><h2 id="wm-cast-h">Put the game on a TV</h2><button type="button" className="wm-ic" onClick={() => setCastOpen(false)} aria-label="Close">✕</button></div>
+          <ol>
+            <li><b>Android phone to a Chromecast or Google TV:</b> swipe down from the top twice and tap <b>Cast</b> or <b>Screen cast</b> (on Samsung, <b>Smart View</b>), then pick your TV. Or open the Google Home app, tap your TV and tap <b>Cast my screen</b>. Your whole screen shows on the TV, so keep this page open.</li>
+            <li><b>Computer with Chrome:</b> tap the cast button again, or open Chrome’s <b>⋮</b> menu → <b>Cast…</b> and pick your TV.</li>
+            <li><b>iPhone or iPad:</b> to an Apple TV or AirPlay TV, open Control Centre → <b>Screen Mirroring</b>. iPhones can’t cast to a Chromecast; use the TV link below instead.</li>
+            <li><b>A TV or laptop with its own browser:</b> open the TV link there. It shows this game without signing in, for watching only, for 8 hours.</li>
+          </ol>
+          {pass ? <button type="button" className="btn gold wide" onClick={copyPass}>{copied ? "Copied! Open it on the TV" : "Copy the TV link"}</button>
+            : <p className="wm-note">The TV link isn’t ready. Check you’re signed in and in this group.</p>}
+          <p className="wm-note">Only share the TV link with your family: anyone with it can watch this group’s live games for 8 hours.</p>
+        </div>
+      </div>, document.body)}
     </div>
   );
 }

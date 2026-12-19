@@ -37,6 +37,8 @@ export default function InstallPrompt() {
   const plat = useRef(null);
 
   useEffect(() => {
+    // Never on a watch screen (19 Dec 2026): it's often a TV or a cast, and the pop-up covered the cast button.
+    if (new URLSearchParams(window.location.search).get("watch") === "1") return;
     const standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
     if (standalone) { store.set(DONE_KEY, "1"); return; }
     if (store.get(DONE_KEY) || SKIP.test(location.pathname)) return;
