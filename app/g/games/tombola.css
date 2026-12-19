@@ -271,3 +271,14 @@
 .tb-live>.tb-stage .tb-ball.ghost{background:radial-gradient(circle at 50% 50%,#2a3f33 0 46%,transparent 47%),rgba(255,255,255,.16);color:#E9DFC4}
 .tb-live::before{content:none!important}
 html.play .tb-live>.tb-stage{margin:-.6rem -.8rem .6rem;padding:.5rem .6rem .6rem}
+
+/* Big globe (19 Dec 2026, Judah: "the entire point was to get it big and exciting"): on the game card the globe fills
+   the width of the night scene, with the number ball and its call underneath. */
+.tb-live>.tb-stage{flex-direction:column;gap:.3rem}
+.tb-live>.tb-stage .tb-globe{width:min(100%,460px)}
+.tb-live>.tb-stage .tb-ballbox{flex-direction:row;gap:.9rem;min-width:0;margin-top:-.4rem}
+.tb-live>.tb-stage .tb-ballbox small{text-align:left;font-size:1.05rem}
+@media (min-width:700px){.tb-live>.tb-stage{flex-direction:row;flex-wrap:wrap}.tb-live>.tb-stage .tb-globe{width:min(58%,460px)}.tb-live>.tb-stage .tb-ballbox{flex-direction:column}.tb-live>.tb-stage .tb-ballbox small{text-align:center}}
+.gt-watch{text-decoration:none;white-space:nowrap;font-weight:800}
+@media (max-width:560px){.gt-wl{display:none}.gt-watch{padding-left:.7rem;padding-right:.7rem}}
+@media (max-width:560px){.tb-page .gt-row .gt-full:not(.gt-watch) span{display:none}.tb-page .gt-row .gt-full{padding-left:.65rem;padding-right:.65rem}.tb-page .gt-tabs button{padding-left:.75rem;padding-right:.75rem}}

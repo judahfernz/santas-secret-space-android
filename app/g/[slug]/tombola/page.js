@@ -56,7 +56,9 @@ function Game({ slug }) {
       <main className="page tb-page">
         {err && !s && <section className="card"><h2>Can’t open Live Tombola</h2><p>{err}</p><a className="btn red" href={`/g/${slug}`}>Back to the group</a></section>}
         {!s && !err && <section className="card center"><p className="muted"><span className="ld-xmas">Polishing the cage…</span></p></section>}
-        {inGame && !pm.on && <GameTools onFull={tab === "play" && g.status !== "over" ? pm.enter : null}>
+        {/* 19 Dec 2026 (Judah): the watch screen (for a TV or laptop) is one tap away inside the game, not only on Home. */}
+        {inGame && !pm.on && <GameTools onFull={tab === "play" && g.status !== "over" ? pm.enter : null}
+          right={g.status !== "over" && <a className="gt-full gt-watch" href={`/g/${slug}/tombola?watch=1`} target="_blank" rel="noopener" title="Open the big-screen view for a TV or laptop" aria-label="Watch on TV">👀<span className="gt-wl"> Watch on TV</span></a>}>
           <div className="seg gt-tabs" role="tablist">{[["play", "Play"], ["board", "Board"], ["how", "How it works"]].map(([k, l]) =>
             <button key={k} type="button" role="tab" aria-selected={tab === k} aria-pressed={tab === k} onClick={() => setTab(k)}>{l}</button>)}</div>
         </GameTools>}

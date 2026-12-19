@@ -54,10 +54,11 @@ export function PlayBar({ title, sub, onExit }) {
 
 // The tools row of a game in progress (UI kit v1, 18 Dec 2026): optional switches on the left, full screen on the
 // right, all small icon-size buttons in one line, so the game starts high on the screen.
-export function GameTools({ children, onFull, label = "Play full screen" }) {
+export function GameTools({ children, onFull, label = "Play full screen", right = null }) {
   return (
     <div className="gt-row">
       <div className="gt-left">{children}</div>
+      {right}
       {onFull && <button type="button" className="gt-full" onClick={onFull} aria-label={label} title={label}>
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg><span>Full screen</span></button>}
     </div>

@@ -133,3 +133,10 @@ html.tv .ts-row .tb-globe.ts-cage{max-width:520px}
 html.tv .ts-row .ts-center{max-width:30rem}
 .ts-row .ts-center{container-type:inline-size}
 .ts-row .ts-center .ts-ball{font-size:34cqw!important}
+
+/* Bigger globe on the watch screen (19 Dec 2026): the watch view uses most of the screen width, and the globe is the hero. */
+.ts{width:min(1240px,96vw);position:relative;left:50%;translate:-50% 0}
+@media (min-width:900px){.ts{grid-template-columns:minmax(0,2.2fr) minmax(17rem,1fr)}}
+.ts-row .tb-globe.ts-cage{flex:0 1 60%;max-width:620px}
+.ts-row .ts-center{flex:0 1 34%}
+html.tv .ts-row .tb-globe.ts-cage{max-width:none;flex-basis:62%}
