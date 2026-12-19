@@ -253,3 +253,6 @@ html.ct-fs-on,html.ct-fs-on body{overflow:hidden;overscroll-behavior:none}
 .ct-hr-t small{font-size:.76rem;opacity:.8}
 .ct-hr-c{grid-area:c;display:flex;gap:4px}
 @media (min-width:520px){.ct-hr li{grid-template-columns:22px minmax(0,1fr) auto;grid-template-areas:"n t c"}}
+
+/* No settling snow on the card table (19 Dec 2026): the white bumps on top of your cards looked like a fault. */
+.ct-dock>.card::before,.ct-fs .card::before{content:none}
