@@ -142,20 +142,33 @@ export function Globe({ turning, last, className = "" }) {
     if (turning) { try { el.currentTime = 0; } catch {} const p = el.play(); p && p.catch(() => {}); } else el.pause();
   }, [turning, still]);
   useEffect(() => {
-    if (last && last !== prev.current && !still) { setClimb(last); const t = setTimeout(() => setClimb(null), 1700); prev.current = last; return () => clearTimeout(t); }
+    if (last && last !== prev.current && !still) { setClimb(last); const t = setTimeout(() => setClimb(null), 1600); prev.current = last; return () => clearTimeout(t); }
     prev.current = last;
   }, [last, still]);
   return (
     <div className={"tb-globe" + (turning ? " turning" : "") + (className ? " " + className : "")} aria-hidden="true">
       <img src="/art/tb-globe.webp" alt="" draggable="false" />
       {!still && <video ref={v} src="/art/tb-globe.mp4" muted loop playsInline preload="auto" />}
-      {climb && <span className="tb-climb" key={climb}>{climb}</span>}
+      {climb && <span className="tb-climb" key={climb} />}
     </div>
   );
 }
 
+// The number shows beside the globe once the ball has climbed the tube (1.5 s), not while it's still on its way.
+function useAfterClimb(last) {
+  const [shown, setShown] = useState(last);
+  const first = useRef(true);
+  useEffect(() => {
+    const still = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (first.current || still || !last) { first.current = false; setShown(last); return; }
+    const t = setTimeout(() => setShown(last), 1500);
+    return () => clearTimeout(t);
+  }, [last]);
+  return shown;
+}
+
 export function Cage({ g, compact = false }) {
-  const turning = !!g.turning, last = g.last;
+  const turning = !!g.turning, rawLast = g.last, last = useAfterClimb(rawLast), climbing = rawLast !== last;
   const [pop, setPop] = useState(false);
   const prev = useRef(last);
   useEffect(() => {
@@ -169,9 +182,9 @@ export function Cage({ g, compact = false }) {
       {callNo > 0 && g.status !== "over" && <div className={"tb-callno" + (turning ? " rolling" : "")} aria-live="polite">
         {turning ? <><span className="tb-spinner" aria-hidden="true"><i /><i /><i /></span>Rolling call {callNo}</> : <>Call {callNo}<small> of 90</small></>}
       </div>}
-      <Globe turning={turning} last={last} />
+      <Globe turning={turning} last={rawLast} />
       <div className="tb-ballbox" aria-live="polite">
-        {turning ? <><span className="tb-ball ghost">?</span><small>Rolling…</small></>
+        {turning || climbing ? <><span className="tb-ball ghost">?</span><small>{turning ? "Rolling…" : "Here it comes…"}</small></>
           : g.readingOut ? <><span className="tb-ball ghost">🔊</span><small>Listen to {g.caller}: call {callNo}</small></>
           : last ? <><span className={"tb-ball b" + (last % 5) + (pop ? " pop" : "")}>{last}</span><small>{callOf(last)}</small></>
           : <><span className="tb-ball ghost">?</span><small>{g.status === "over" ? "Game over" : "Waiting for the first ball"}</small></>}

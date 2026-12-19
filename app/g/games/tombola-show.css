@@ -2,7 +2,7 @@
    and a ball that shoots out, bursts with light and flips to its number. Still for people who turn motion off. */
 .ts{display:grid;gap:1rem}
 .ts-stage{position:relative;overflow:hidden;isolation:isolate;border-radius:26px;color:#fff;text-align:center;padding:1rem 1rem 1.2rem;
-  background:radial-gradient(120% 80% at 50% 40%,#1B4A39 0%,#0C2A20 55%,#06170F 100%);border:3px solid var(--gold);
+  background:radial-gradient(60% 50% at 50% 55%,rgba(255,220,140,.10),transparent 70%),linear-gradient(180deg,#10190f 0%,#0d1d13 50%,#20392c 78%,#34523f 100%);border:3px solid var(--gold);
   box-shadow:0 20px 40px -20px rgba(0,0,0,.7),inset 0 0 60px rgba(0,0,0,.45)}
 .ts-rays{position:absolute;left:50%;top:52%;width:180%;aspect-ratio:1;translate:-50% -50%;z-index:-1;opacity:.22;pointer-events:none;
   background:repeating-conic-gradient(from 0deg,rgba(255,216,107,.55) 0 6deg,transparent 6deg 18deg);
@@ -111,8 +111,8 @@ html.tv .ts-side{max-height:calc(100vh - 1.4rem);overflow:auto}
   .ts-wave,.ts-burst,.ts-sparks{display:none}}
 
 /* The globe on the watch screen (19 Dec 2026) */
-.tb-globe.ts-cage{width:clamp(130px,30vw,280px);aspect-ratio:1;animation:none!important}
-html.tv .tb-globe.ts-cage{width:clamp(200px,22vw,420px)}
+.tb-globe.ts-cage{width:clamp(120px,22vw,250px);aspect-ratio:1;animation:none!important}
+html.tv .tb-globe.ts-cage{width:clamp(180px,20vw,400px)}
 .ts-stage{position:relative}
 .ts-spotwrap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,94%);z-index:5;animation:ts-spotin .35s cubic-bezier(.2,1.2,.4,1)}
 .ts-spotwrap .tb-spot{box-shadow:0 30px 80px -20px rgba(0,0,0,.8);margin:0}
@@ -120,3 +120,16 @@ html.tv .tb-globe.ts-cage{width:clamp(200px,22vw,420px)}
 .ts-spotwrap .tb-cell{font-size:clamp(.9rem,2vw,1.5rem)}
 @keyframes ts-spotin{from{opacity:0;transform:translate(-50%,-46%) scale(.94)}}
 @media (prefers-reduced-motion:reduce){.ts-spotwrap{animation:none}}
+/* The big ball comes out once the little one has climbed the globe's tube (19 Dec 2026). */
+@media (prefers-reduced-motion:no-preference){
+  .ts-land .ts-ball.launch{animation-delay:1.4s}.ts-land .ts-ball.launch .ts-num{animation-delay:2s}
+  .ts-land .ts-wave,.ts-land .ts-burst,.ts-land .ts-sparks i{animation-delay:1.9s!important}
+}
+/* Globe and ball share the stage's width, so neither runs off the edge however narrow the panel is. */
+.ts-row{flex-wrap:nowrap}
+.ts-row .tb-globe.ts-cage{width:auto;flex:0 1 48%;max-width:300px;min-width:0}
+.ts-row .ts-center{width:auto;flex:0 1 42%;max-width:17rem;min-width:0}
+html.tv .ts-row .tb-globe.ts-cage{max-width:520px}
+html.tv .ts-row .ts-center{max-width:30rem}
+.ts-row .ts-center{container-type:inline-size}
+.ts-row .ts-center .ts-ball{font-size:34cqw!important}
