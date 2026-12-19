@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Balls, callOf } from "./Tombola";
+import { Globe, ClaimSpot, callOf } from "./Tombola";
 import "./tombola-show.css";
 
 // Watching Live Tombola (17 Dec 2026): the show for the TV or a laptop (?watch=1). While the cage turns, a drum roll:
@@ -32,10 +32,7 @@ export default function TombolaShow({ g }) {
             : callNo ? <>Call <b>{callNo}</b> of 90</> : <>{g.caller} is calling</>}
         </p>
         <div className="ts-row">
-          <div className={"ts-cage" + (turning ? " turning" : "")} aria-hidden="true">
-            <div className="tb-drum"><Balls turning={turning} /><span className="tb-wires" /></div>
-            <span className="ts-chute" />
-          </div>
+          <Globe turning={turning} last={phase === "shown" || phase === "over" ? last : null} className="ts-cage" />
           <div className="ts-center">
             {phase === "rolling" && <div className="ts-roll">
               <svg className="ts-timer" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" style={{ animationDuration: ms + "ms" }} key={seq.current} /></svg>
@@ -53,6 +50,7 @@ export default function TombolaShow({ g }) {
         <p className="ts-call" key={"c" + shot}>
           {phase === "rolling" ? "Here it comes…" : phase === "listening" ? "The number shows when the next ball is rolled" : phase === "waiting" ? `Waiting for ${g.caller} to roll the first ball` : last ? callOf(last) : ""}
         </p>
+        {g.spotlight && <div className="ts-spotwrap" key={g.spotlight.id + g.spotlight.state}><ClaimSpot s={g.spotlight} called={called} big /></div>}
       </div>
 
       <div className="ts-side">

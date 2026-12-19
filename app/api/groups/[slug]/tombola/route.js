@@ -105,7 +105,7 @@ export const POST = route(async (request, { email, params }) => {
       if (r.error) return fail(r.error);
       return json({ check: r, game: await tombolaView(g, me, game), open: true });
     }
-    const r = await decideClaim(game, me, { id: b.id, give: !!b.give });
+    const r = await decideClaim(game, me, { id: b.id, give: !!b.give, cancel: !!b.cancel });
     if (r.error) return fail(r.error);
     game = await currentGame(g.id);
     return view();

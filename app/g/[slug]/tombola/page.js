@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import Scene from "../../../components/Scene";
 import { api, Msg, TopBar, useSession, SignInForm, Footer, Confirm } from "../../../components/ui";
-import { useTombola, Cage, useMarks, Ticket, Pattern, useWinFlash, WinFlash, callOf, Chart } from "../../games/Tombola";
+import { ClaimSpot, useTombola, Cage, useMarks, Ticket, Pattern, useWinFlash, WinFlash, callOf, Chart } from "../../games/Tombola";
 import { Wayfinder, GroupTabLinks, groupHref } from "../../GroupNav";
 import "../../groups.css";
 import { LiveShare } from "../../games/LiveShare";
@@ -158,6 +158,7 @@ function Play({ g, slug, setS, onNew, pm }) {
         <div className="tb-mine-head"><h2>Your tickets</h2>
           {g.isCaller && <label className="check"><input type="checkbox" checked={auto} onChange={e => setAuto(e.target.checked)} /> Mark for me</label>}</div>
         {!auto && <p className="hint on-page">{g.mode === "room" ? "Tap a number to cross it off as soon as you hear it." : "Tap a number to cross it off. Called numbers you haven’t crossed off glow softly."}</p>}
+        {g.spotlight && !g.isCaller && <ClaimSpot s={g.spotlight} called={called} />}
         <div className="tb-tickets">{g.tickets.map(t => <Ticket key={t.id} t={t} called={called} marks={marks} toggle={toggle} auto={auto} wins={winsOf(t.id)} room={g.mode === "room"} />)}</div>
       </section>}
       <Prizes g={g} />
@@ -279,13 +280,15 @@ function Claims({ g, slug, setS, onDone }) {
         </> : <>
           <b>✗ Not yet: {pname} doesn’t have {nameOfPrize(prize)}.</b>
           <span>Closest is ticket {check.ticket}, which still needs {check.missing.join(", ")}. Nothing has been given.</span>
-          <div className="row"><button className="btn" disabled={busy} onClick={async () => { if (await run({ action: "decide", id: check.id, give: false })) { setCheck(null); onDone && onDone(); } }}>OK</button></div>
+          <div className="row"><button className="btn" disabled={busy} onClick={async () => { if (await run({ action: "decide", id: check.id, give: false })) { setCheck(null); onDone && onDone(); } }}>Let it go</button>
+            <button className="btn red" disabled={busy} onClick={async () => { if (await run({ action: "decide", id: check.id, give: false, cancel: true })) { setCheck(null); setWho(""); setPrize(""); onDone && onDone(); } }}>Cancel ticket {check.ticket}</button></div>
+          <small>A false call? Cancelling ticket {check.ticket} means it can’t win anything for the rest of the game. {pname} still sees it, marked Cancelled.</small>
         </>}
       </div>}
       <Msg m={msg} />
       {g.claims && g.claims.length > 0 && <details className="tb-claimsofar"><summary>Claims so far ({g.claims.length})</summary><ul className="tb-claimlog">{g.claims.map(c => <li key={c.id}>
         <span>{c.valid ? "✓" : "✗"} <b>{c.name}</b> · {(g.prizes.find(p => p.key === c.prize && p.place === c.place) || {}).name || c.prize} · ball {c.atSeq}{c.ticket ? ` · ticket ${c.ticket}` : ""}</span>
-        <small>{c.decision === "given" ? "Given" : c.decision === "refused" ? (c.valid ? "Not given" : "Didn’t have it") : "Waiting"}</small></li>)}</ul></details>}
+        <small>{c.decision === "given" ? "Given" : c.decision === "cancelled" ? "Ticket cancelled" : c.decision === "refused" ? (c.valid ? "Not given" : "Didn’t have it") : "Waiting"}</small></li>)}</ul></details>}
     </div>
   );
 }

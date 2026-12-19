@@ -3,6 +3,9 @@
 const H = "https://d2ol7oe51mr4n9.cloudfront.net/user_3N9ccEaW4nLx2yrEi95ux8i05RI/";
 const ART = {
   // The first test picture (13 Dec), kept for /preview/sleigh.
+  // Live Tombola's glass globe (19 Dec 2026): the still, and a 4-second seamless loop of the balls mixing (9 credits in all).
+  "tb-globe.webp": [H + "e44ed5c7-6a18-4349-924d-ba858735408d.webp", "image/webp"],
+  "tb-globe.mp4": [H + "57ea0ba5-aecd-49ec-a833-a32e64ed0ea8.mp4", "video/mp4"],
   "sleigh.png": ["https://d8j0ntlcm91z4.cloudfront.net/user_3N9ccEaW4nLx2yrEi95ux8i05RI/hf_20261213_084013_9c927c64-586f-4dff-b0e0-626a3ef30306.png", "image/png"],
   // The reindeer team galloping in place, background keyed out (VP9 with transparency). Safari and iPhones get sleigh.webp instead.
   "sleigh-gallop.webm": [H + "9939b732-921b-45ba-a599-ab97ea7ca2f5.mp4", "video/webm"],

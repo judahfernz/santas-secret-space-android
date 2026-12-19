@@ -109,3 +109,14 @@ html.tv .ts-side{max-height:calc(100vh - 1.4rem);overflow:auto}
   .ts-rays,.ts-cage.turning,.ts-roll .ts-ball,.ts-scr,.ts-wait,.ts-bars i,.ts-rolling .ts-top b,.ts-board span.last{animation:none}
   .ts-ball.launch,.ts-ball.launch .ts-num,.ts-wave,.ts-burst,.ts-sparks i,.ts-call,.ts-rail .fresh{animation:none}
   .ts-wave,.ts-burst,.ts-sparks{display:none}}
+
+/* The globe on the watch screen (19 Dec 2026) */
+.tb-globe.ts-cage{width:clamp(130px,30vw,280px);aspect-ratio:1;animation:none!important}
+html.tv .tb-globe.ts-cage{width:clamp(200px,22vw,420px)}
+.ts-stage{position:relative}
+.ts-spotwrap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,94%);z-index:5;animation:ts-spotin .35s cubic-bezier(.2,1.2,.4,1)}
+.ts-spotwrap .tb-spot{box-shadow:0 30px 80px -20px rgba(0,0,0,.8);margin:0}
+.ts-spotwrap .tb-spot-h{font-size:clamp(1rem,2.2vw,1.6rem)}
+.ts-spotwrap .tb-cell{font-size:clamp(.9rem,2vw,1.5rem)}
+@keyframes ts-spotin{from{opacity:0;transform:translate(-50%,-46%) scale(.94)}}
+@media (prefers-reduced-motion:reduce){.ts-spotwrap{animation:none}}

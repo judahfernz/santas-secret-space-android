@@ -130,6 +130,30 @@ export function Balls({ turning }) {
   return <canvas ref={cv} className="tb-balls" />;
 }
 
+// The glass globe (19 Dec 2026, Judah's pick): a Higgsfield render of a lottery globe. While the cage turns, a loop of
+// the balls blowing about plays over the still; when a ball comes out, a cream ball climbs the glass tube to the cup.
+// The number itself is drawn here, so one clip serves all 90. With reduce motion on, the still stays and nothing climbs.
+export function Globe({ turning, last, className = "" }) {
+  const v = useRef(null), prev = useRef(last);
+  const [climb, setClimb] = useState(null);
+  const still = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  useEffect(() => {
+    const el = v.current; if (!el || still) return;
+    if (turning) { try { el.currentTime = 0; } catch {} const p = el.play(); p && p.catch(() => {}); } else el.pause();
+  }, [turning, still]);
+  useEffect(() => {
+    if (last && last !== prev.current && !still) { setClimb(last); const t = setTimeout(() => setClimb(null), 1700); prev.current = last; return () => clearTimeout(t); }
+    prev.current = last;
+  }, [last, still]);
+  return (
+    <div className={"tb-globe" + (turning ? " turning" : "") + (className ? " " + className : "")} aria-hidden="true">
+      <img src="/art/tb-globe.webp" alt="" draggable="false" />
+      {!still && <video ref={v} src="/art/tb-globe.mp4" muted loop playsInline preload="auto" />}
+      {climb && <span className="tb-climb" key={climb}>{climb}</span>}
+    </div>
+  );
+}
+
 export function Cage({ g, compact = false }) {
   const turning = !!g.turning, last = g.last;
   const [pop, setPop] = useState(false);
@@ -145,11 +169,7 @@ export function Cage({ g, compact = false }) {
       {callNo > 0 && g.status !== "over" && <div className={"tb-callno" + (turning ? " rolling" : "")} aria-live="polite">
         {turning ? <><span className="tb-spinner" aria-hidden="true"><i /><i /><i /></span>Rolling call {callNo}</> : <>Call {callNo}<small> of 90</small></>}
       </div>}
-      <div className={"tb-cage" + (turning ? " turning" : "")} aria-hidden="true">
-        <div className="tb-drum"><Balls turning={turning} /><span className="tb-wires" /></div>
-        <span className="tb-handle" />
-        <span className="tb-stand" />
-      </div>
+      <Globe turning={turning} last={last} />
       <div className="tb-ballbox" aria-live="polite">
         {turning ? <><span className="tb-ball ghost">?</span><small>Rolling…</small></>
           : g.readingOut ? <><span className="tb-ball ghost">🔊</span><small>Listen to {g.caller}: call {callNo}</small></>
@@ -173,16 +193,37 @@ export function useMarks(gameId) {
 // room: played in one room, so called numbers don't glow (players listen to the caller) and marking a number before it
 // shows on the phone isn't flagged.
 export function Ticket({ t, called, marks, toggle, auto, wins = [], room = false }) {
+  const off = !!t.cancelled;
   return (
-    <div className={"tb-ticket" + (wins.length ? " won" : "")}>
-      <div className="tb-thead"><span>Ticket {t.n}</span>{wins.length > 0 && <b>🏆 {wins.join(", ")}</b>}</div>
+    <div className={"tb-ticket" + (wins.length ? " won" : "") + (off ? " cancelled" : "")}>
+      <div className="tb-thead"><span>Ticket {t.n}</span>{off ? <b className="tb-void">Cancelled</b> : wins.length > 0 && <b>🏆 {wins.join(", ")}</b>}</div>
+      {off && <p className="tb-void-note">The caller cancelled this ticket after a false call. It can’t win now.</p>}
       <div className="tb-grid" role="grid" aria-label={`Ticket ${t.n}`}>
         {t.cells.map((row, r) => row.map((n, c) => {
           if (!n) return <span key={`${r}-${c}`} className="tb-cell empty" />;
           const isCalled = called.has(n), marked = auto ? isCalled : marks.has(n);
           return <button key={`${r}-${c}`} type="button" className={"tb-cell" + (marked ? " marked" : "") + (isCalled && !marked && !room ? " hint" : "") + (marked && !isCalled && !room ? " wrong" : "")}
-            aria-pressed={marked} onClick={() => !auto && toggle(n)}>{n}</button>;
+            aria-pressed={marked} disabled={off} onClick={() => !auto && !off && toggle(n)}>{n}</button>;
         }))}
+      </div>
+    </div>
+  );
+}
+
+// The claim on the big screen (19 Dec 2026): the ticket being checked, then its prize line lit (or a false call).
+export function ClaimSpot({ s, called, big = false }) {
+  if (!s) return null;
+  const line = new Set(s.line || []);
+  return (
+    <div className={"tb-spot " + s.state + (big ? " big" : "")} role="status">
+      <p className="tb-spot-h">{s.state === "checking" ? <>🔎 Checking <b>{s.name}</b>’s ticket for <b>{s.prize}</b>…</>
+        : s.state === "given" ? <>🏆 <b>{s.name}</b> wins <b>{s.prize}</b>!</>
+        : s.state === "cancelled" ? <>✗ False call: <b>{s.name}</b>’s ticket is cancelled</>
+        : <>✗ Not this time: <b>{s.name}</b> doesn’t have <b>{s.prize}</b></>}</p>
+      <div className="tb-ticket tb-spot-t">
+        <div className="tb-thead"><span>{s.name} · ticket {s.ticket.n}</span>{s.state === "cancelled" && <b className="tb-void">Cancelled</b>}</div>
+        <div className="tb-grid">{s.ticket.cells.map((row, r) => row.map((n, c) => !n ? <span key={`${r}-${c}`} className="tb-cell empty" />
+          : <span key={`${r}-${c}`} className={"tb-cell" + (called.has(n) ? " marked" : "") + (line.has(n) ? " line" : "")}>{n}</span>))}</div>
       </div>
     </div>
   );
