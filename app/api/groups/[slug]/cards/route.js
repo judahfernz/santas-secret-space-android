@@ -1,6 +1,6 @@
 import { sql, ensureUser, firstName } from "@/lib/db";
 import { ensureGroupTables, groupBySlug, memberRow, log } from "@/lib/groups";
-import { handOver, showCards, answerSeat, cancelSeatAsk, askBuyin, answerBuyin, cancelBuyin, ensureCardTables, currentTable, isOpen, tableView, createTable, join, leave, start, deal, move, skip, spin, setBet, giveChips, finish, clog, GAMES, START_CHIPS } from "@/lib/cards";
+import { hostIds, setHost, sitOut, handOver, showCards, answerSeat, cancelSeatAsk, askBuyin, answerBuyin, cancelBuyin, ensureCardTables, currentTable, isOpen, tableView, createTable, join, leave, start, deal, move, skip, spin, setBet, giveChips, finish, clog, GAMES, START_CHIPS } from "@/lib/cards";
 import { pushTo } from "@/lib/push";
 import { route, json, fail, body, clip, baseUrl } from "@/lib/util";
 import { viewerOf } from "@/lib/watch"; // ?watch=1: the onlooker view (13 Dec 2026)
@@ -67,8 +67,14 @@ export const POST = route(async (request, { email, params }) => {
   }
   if (!t) return fail(`There’s no ${GAMES[game].name} table in this group yet.`);
   if (!isOpen(t)) return fail("This game has finished.");
-  const dealer = String(t.dealer_id) === String(me.id);
-  if (["start", "deal", "spin", "skip", "give", "notify", "end", "seat", "buyin-answer", "handover"].includes(b.action) && !dealer) return fail("Only the dealer can do that.", 403);
+  // 20 Dec 2026: the organizer and their co-organizers share the tools; only the organizer hands over or names
+  // co-organizers. Whoever holds the dealer button next may deal the next Hold'em hand too.
+  const hosts = await hostIds(t);
+  const dealer = hosts.has(String(me.id)), organizer = String(t.dealer_id) === String(me.id);
+  let buttonDeal = false;
+  if (b.action === "deal" && !dealer && t.game === "holdem") { const v = await tableView(g, me, t); buttonDeal = !!v.canDeal; }
+  if (["start", "deal", "spin", "skip", "give", "notify", "end", "seat", "buyin-answer"].includes(b.action) && !dealer && !buttonDeal) return fail("Only the organizer can do that.", 403);
+  if (["handover", "host"].includes(b.action) && !organizer) return fail("Only the organizer can do that.", 403);
   let r = {};
   switch (b.action) {
     case "join": {
@@ -86,6 +92,8 @@ export const POST = route(async (request, { email, params }) => {
     }
     case "buyin-answer": r = await answerBuyin(t, me, String(b.userId || ""), !!b.yes); break;
     case "buyin-cancel": r = await cancelBuyin(t, me); break;
+    case "host": r = await setHost(t, me, String(b.userId || ""), !!b.on); break;
+    case "sitout": r = await sitOut(t, me, b.mode); break;
     case "handover": {
       r = await handOver(t, me, String(b.userId || ""));
       if (r.ok) { const who = firstName(me.name) || "The dealer"; pushTo(String(b.userId), "game_nudge", { title: `🎩 You’re the dealer now`, line: `${who} handed you the dealer role at ${t.name}. You deal the next hand.`, who, game: t.name }, url).catch(() => {}); }

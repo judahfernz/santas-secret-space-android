@@ -111,6 +111,7 @@ function Table({ t, game, act }) {
   const fs = useFullTable();
   const [ranks, setRanks] = useState(false);
   const [past, setPast] = useState(false);
+  const [zz, setZz] = useState(false);
   const pastBtn = game === "holdem" && <button type="button" className="ct-awake ct-info" aria-label="Last hands" onClick={() => setPast(true)}>🕘{fs.on ? "" : " Last hands"}</button>;
   const myBest = game === "holdem" && h && (h.players.find(p => p.id === meId) || {}).best;
   const info = game === "holdem" && <button type="button" className="ct-awake ct-info" aria-label="Poker hands, best first" onClick={() => setRanks(true)}>ⓘ{fs.on ? "" : " Hands"}</button>;
@@ -118,6 +119,9 @@ function Table({ t, game, act }) {
     <>
       {fs.on && <div className="ct-fs-bar">
         <b>{t.name}{t.handN ? ` · ${ROUND[game]} ${t.handN}` : ""}</b>
+        {t.seated && !t.myOut && <span className="ct-zz"><button type="button" className="ct-awake ct-info" aria-label="Sit out" aria-expanded={zz} onClick={() => setZz(!zz)}>💤</button>
+          {zz && <span className="ct-zz-menu"><button onClick={() => { setZz(false); run({ action: "sitout", mode: "next" }, "You’ll sit out the next hand."); }}>Sit out next hand</button>
+            <button onClick={() => { setZz(false); run({ action: "sitout", mode: "away" }, "You’re sitting out until you tap I’m back."); }}>Sit out until I’m back</button></span>}</span>}
         {pastBtn}
         {info}
         {awake.supported && <button type="button" className={"ct-awake" + (awake.on ? " on" : "")} aria-pressed={awake.on} onClick={awake.toggle} aria-label={awake.on ? "Screen stays on" : "Keep screen on"}>{awake.on ? "🔆" : "🔅"}</button>}
@@ -155,11 +159,13 @@ function Table({ t, game, act }) {
         {t.isDealer && !handOn && game === "roulette" && <div className="ct-dealbar">
           <button className="btn red wide ct-deal" onClick={() => run({ action: "deal" })}>{t.handN ? "Open bets for the next spin" : "Open bets for the first spin"}</button>
         </div>}
-        {t.isDealer && !handOn && game !== "roulette" && <div className="ct-dealbar">
+        {(t.isDealer || t.canDeal) && !handOn && game !== "roulette" && <div className="ct-dealbar">
           <button className="btn red wide ct-deal" onClick={() => run({ action: "deal" })}>{t.handN ? "Deal the next hand" : "Deal the first hand"}</button>
+          {!t.isDealer && <small>You have the dealer button, so you can deal.</small>}
           {game === "blackjack" && <small>{bets} {bets === 1 ? "player has" : "players have"} a bet down</small>}
         </div>}
         {t.isDealer && waitName && <p className="ct-wait-on">Waiting for <b>{waitName}</b>. <button className="linkbtn" onClick={() => run({ action: "skip" }, `${waitName} was skipped.`)}>{game === "holdem" ? "Check or fold for them" : "Stand for them"}</button></p>}
+        {t.seated && <SitOut t={t} run={run} handOn={handOn} />}
         <Msg m={msg} />
       </div>
       {ranks && <HandRanks best={myBest} onClose={() => setRanks(false)} />}
@@ -324,6 +330,20 @@ function Seats({ t }) {
 }
 
 // ---------- Hold'em ----------
+const outOf = (t, id) => (t.players.find(p => p.id === id) || {}).out || null;
+
+// Sitting out (20 Dec 2026): skip the next hand, or every hand until you're back. Away 10 minutes on your turn sits
+// you out by itself.
+function SitOut({ t, run, handOn }) {
+  if (t.myOut) return <div className="ct-sitout on" role="status">
+    <span>{t.myOut === "next" ? "You’re sitting out the next hand." : "You’re sitting out. You won’t be dealt in until you’re back."}</span>
+    <button className="btn green sm" onClick={() => run({ action: "sitout", mode: null }, "Welcome back! You’re in from the next hand.")}>I’m back</button></div>;
+  return <div className="ct-sitout">
+    <button className="linkbtn" onClick={() => run({ action: "sitout", mode: "next" }, handOn ? "You’ll sit out the next hand." : "You’ll sit out the next hand.")}>Sit out next hand</button>
+    <button className="linkbtn" onClick={() => run({ action: "sitout", mode: "away" }, "You’re sitting out until you tap I’m back.")}>Sit out until I’m back</button>
+  </div>;
+}
+
 // What each player did this round (20 Dec 2026), in words: "Checked", "Raised to 120", "Folded".
 const moveKind = a => a === "fold" ? "fold" : /raise|bet|all in/.test(a) ? "up" : a === "check" ? "check" : "call";
 function moveText(m) {
@@ -358,7 +378,7 @@ function TableSeats({ items, children }) {
 
 function HoldemFelt({ t, onSit }) {
   const h = t.hand;
-  const sitting = p => <div key={p.id} className="ct-pl"><span className="ct-av">{p.name.slice(0, 1)}</span><b>{p.name}{p.me ? " (you)" : ""}</b><small>{p.chips.toLocaleString()} chips</small></div>;
+  const sitting = p => <div key={p.id} className={"ct-pl" + (p.out ? " folded" : "")}><span className="ct-av">{p.name.slice(0, 1)}</span><b>{p.name}{p.me ? " (you)" : ""}</b><small>{p.out ? "Sitting out" : `${p.chips.toLocaleString()} chips`}</small></div>;
   if (!h) return <section className="ct-felt ct-wait"><span className="ct-felt-ring" />
     <TableSeats items={[...t.players.map(sitting), ...EmptySeats({ t, used: t.players.length, onSit })]}>
       <p>{t.isDealer ? "When everyone’s sitting down, tap Deal." : `Waiting for ${t.dealerName} to deal the first hand.`}</p>
@@ -372,13 +392,14 @@ function HoldemFelt({ t, onSit }) {
       <b>{p.name}</b>
       <small>{p.allin && !p.folded ? "All in" : `${p.stack.toLocaleString()} chips`}</small>
       {p.lastMove && <span className={"ct-move " + moveKind(p.lastMove.a)}>{moveText(p.lastMove)}</span>}
+      {!p.lastMove && outOf(t, p.id) && <span className="ct-move fold">{outOf(t, p.id) === "next" ? "Sitting out next hand" : "Sitting out"}</span>}
       {tags.length > 0 && <span className="ct-btns">{tags.map(x => <i key={x} className={x === "D" ? "d" : ""}>{x}</i>)}</span>}
       {p.bet > 0 && <span className="ct-bet"><ChipStack amount={p.bet} max={3} size={16} /></span>}
       {p.best && <em>{p.best.name}</em>}
     </div>;
   };
   const next = t.players.filter(p => !h.players.some(x => x.id === p.id));
-  const items = [...h.players.map(seat), ...next.map(p => <div key={p.id} className="ct-pl ct-next"><span className="ct-av">{p.name.slice(0, 1)}</span><b>{p.name}</b><small>Next hand</small></div>),
+  const items = [...h.players.map(seat), ...next.map(p => <div key={p.id} className="ct-pl ct-next"><span className="ct-av">{p.name.slice(0, 1)}</span><b>{p.name}</b><small>{p.out ? "Sitting out" : "Next hand"}</small></div>),
     ...EmptySeats({ t, used: h.players.length + next.length, onSit })];
   return (
     <section className="ct-felt">
@@ -521,17 +542,25 @@ function DealerPanel({ t, run, handOn }) {
   const [give, setGive] = useState(false);
   const [who, setWho] = useState(""), [amt, setAmt] = useState(t.startChips);
   const [hand, setHand] = useState(false), [next, setNext] = useState("");
+  const [hosts, setHosts] = useState(false);
   const others = t.players.filter(p => !p.me);
   return (
     <details className="card ct-dealer" open={!t.handN}>
-      <summary><b>🎩 Dealer tools</b><small className="muted"> Share, give chips, notify, hand over, end</small></summary>
+      <summary><b>🎩 Organizer tools</b><small className="muted"> Share, give chips, notify, co-organizers, end</small></summary>
       <div className="ct-row">
         <LiveShare game={TITLE[t.game]} label="Share table" />
         <button className="btn sm" onClick={() => setGive(!give)}>Give chips</button>
         <button className="btn sm" onClick={() => run({ action: "notify" }, r => `Told ${r.notified ? r.notified.people : 0} people.`)}>📣 Notify everyone</button>
-        {others.length > 0 && <button className="btn sm" aria-expanded={hand} onClick={() => setHand(!hand)}>🎩 Hand over</button>}
+        {t.isOrganizer && others.length > 0 && <button className="btn sm" aria-expanded={hosts} onClick={() => setHosts(!hosts)}>👥 Co-organizers</button>}
+        {t.isOrganizer && others.length > 0 && <button className="btn sm" aria-expanded={hand} onClick={() => setHand(!hand)}>🎩 Hand over</button>}
         <Confirm className="btn sm" ask={handOn ? "End now? This hand is called off and everyone gets back what they put in." : "End the game for everyone?"} yes="End the game" onConfirm={() => run({ action: "end" })}>End the game</Confirm>
       </div>
+      {hosts && <div className="ct-give ct-handover">
+        <p className="small">Co-organizers get these tools too: they can deal, give chips, let people in, allow buy-ins and end the game. You stay the organizer.</p>
+        <ul className="ct-hostlist">{others.map(p => <li key={p.id}><b>{p.name}</b>{t.coHosts.includes(p.id)
+          ? <button className="btn sm" onClick={() => run({ action: "host", userId: p.id, on: false }, `${p.name} isn’t a co-organizer now.`)}>Remove</button>
+          : <button className="btn green sm" onClick={() => run({ action: "host", userId: p.id, on: true }, `${p.name} is a co-organizer.`)}>Make co-organizer</button>}</li>)}</ul>
+      </div>}
       {hand && <div className="ct-give ct-handover">
         <p className="small">Pick someone at the table to be the dealer from now on. They deal, give chips, let people in and can end the game. You stay at the table as a player.</p>
         <select value={next} onChange={e => setNext(e.target.value)}><option value="">Who?</option>{others.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select>

@@ -335,3 +335,17 @@ html.ct-fs-on,html.ct-fs-on body{overflow:hidden;overscroll-behavior:none}
 .ct-move.up{background:var(--gold,#D4A017);color:#2B1D00}
 .ct-move.fold{background:rgba(0,0,0,.35);color:rgba(246,241,228,.75)}
 @media (max-height:720px){.ct-fs .ct-side .ct-bet{display:none}.ct-fs .ct-move{font-size:.6rem;padding:0 6px}}
+
+/* Sitting out and co-organizers (20 Dec 2026) */
+.ct-sitout{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 16px;font-size:.85rem}
+.ct-sitout.on{align-items:center;gap:8px;background:var(--card,#FFFBF3);color:var(--ink,#1B2A22);border:2px dashed var(--gold,#D4A017);border-radius:14px;padding:.5rem .7rem;font-weight:700;justify-content:space-between}
+.ct-sitout.on span{flex:1 1 180px}
+.ct-hostlist{list-style:none;margin:.4rem 0 0;padding:0;display:grid;gap:6px}
+.ct-hostlist li{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ct-fs .ct-sitout:not(.on){display:none}
+.ct-zz{position:relative}
+.ct-zz-menu{position:absolute;top:calc(100% + 6px);right:0;z-index:5;display:grid;gap:2px;min-width:210px;background:var(--card,#FFFBF3);border-radius:14px;padding:6px;box-shadow:0 14px 30px -12px rgba(0,0,0,.6)}
+.ct-zz-menu button{font:inherit;font-weight:700;text-align:left;border:0;background:none;color:var(--ink,#1B2A22);padding:.55rem .7rem;border-radius:10px;cursor:pointer}
+.ct-zz-menu button:hover{background:rgba(31,90,68,.08)}
+@media (min-width:900px){.ct-fs .ct-mine .pc-lg{width:60px;height:86px}.ct-fs .ct-table{gap:8px}}
+@media (min-width:900px){.ct-fs .ct-side .ct-pl{padding:4px 4px 3px}.ct-fs .ct-board{margin:0 0 4px}.ct-fs .ct-pot small{display:none}.ct-fs .ct-mine{padding-top:.5rem;padding-bottom:.6rem}}
