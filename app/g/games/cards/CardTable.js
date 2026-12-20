@@ -313,31 +313,53 @@ function Seats({ t }) {
 }
 
 // ---------- Hold'em ----------
+// Round the table (20 Dec 2026, Judah): seats go clockwise, half along the top (left to right) and half along the
+// bottom (right to left), with the board and pot in the middle, so you can see the dealer button travel round.
+function TableSeats({ items, children }) {
+  const half = Math.ceil(items.length / 2);
+  const top = items.slice(0, half), bottom = items.slice(half).reverse();
+  return (
+    <div className="ct-table">
+      <div className="ct-side top" style={{ "--n": top.length }}>{top}</div>
+      <div className="ct-mid">{children}</div>
+      <div className="ct-side bottom" style={{ "--n": Math.max(bottom.length, 1) }}>{bottom}</div>
+    </div>
+  );
+}
+
 function HoldemFelt({ t, onSit }) {
   const h = t.hand;
-  if (!h) return <section className="ct-felt ct-wait"><span className="ct-felt-ring" /><p>{t.isDealer ? "When everyone’s sitting down, tap Deal." : `Waiting for ${t.dealerName} to deal the first hand.`}</p>
-    <div className="ct-ring">{t.players.map(p => <div key={p.id} className="ct-pl"><span className="ct-av">{p.name.slice(0, 1)}</span><b>{p.name}{p.me ? " (you)" : ""}</b><small>{p.chips.toLocaleString()} chips</small></div>)}<EmptySeats t={t} used={t.players.length} onSit={onSit} /></div>
-    <Blinds t={t} /></section>;
+  const sitting = p => <div key={p.id} className="ct-pl"><span className="ct-av">{p.name.slice(0, 1)}</span><b>{p.name}{p.me ? " (you)" : ""}</b><small>{p.chips.toLocaleString()} chips</small></div>;
+  if (!h) return <section className="ct-felt ct-wait"><span className="ct-felt-ring" />
+    <TableSeats items={[...t.players.map(sitting), ...EmptySeats({ t, used: t.players.length, onSit })]}>
+      <p>{t.isDealer ? "When everyone’s sitting down, tap Deal." : `Waiting for ${t.dealerName} to deal the first hand.`}</p>
+      <Blinds t={t} />
+    </TableSeats></section>;
   const winIds = new Set((h.winners || []).map(w => w.id));
+  const seat = p => {
+    const tags = [p.id === h.button && "D", p.id === h.sb && "SB", p.id === h.bb && "BB"].filter(Boolean);
+    return <div key={p.id} className={"ct-pl" + (p.id === h.toAct ? " turn" : "") + (p.folded ? " folded" : "") + (winIds.has(p.id) ? " won" : "")}>
+      <div className="ct-pl-cards">{p.cards.map((c, i) => <PlayingCard key={i} c={c} size="sm" />)}</div>
+      <b>{p.name}</b>
+      <small>{p.folded ? "Folded" : p.allin ? "All in" : `${p.stack.toLocaleString()} chips`}</small>
+      {tags.length > 0 && <span className="ct-btns">{tags.map(x => <i key={x} className={x === "D" ? "d" : ""}>{x}</i>)}</span>}
+      {p.bet > 0 && <span className="ct-bet"><ChipStack amount={p.bet} max={3} size={16} /></span>}
+      {p.best && <em>{p.best.name}</em>}
+    </div>;
+  };
+  const next = t.players.filter(p => !h.players.some(x => x.id === p.id));
+  const items = [...h.players.map(seat), ...next.map(p => <div key={p.id} className="ct-pl ct-next"><span className="ct-av">{p.name.slice(0, 1)}</span><b>{p.name}</b><small>Next hand</small></div>),
+    ...EmptySeats({ t, used: h.players.length + next.length, onSit })];
   return (
     <section className="ct-felt">
       <span className="ct-felt-ring" />
-      <div className="ct-felt-top"><span className="ct-street">{h.cancelled ? "Stopped" : STREET[h.street]}</span><span className="ct-hand">Hand {h.n}</span></div>
-      <div className="ct-board">{[0, 1, 2, 3, 4].map(i => h.board[i] ? <PlayingCard key={i + h.board[i]} c={h.board[i]} delay={i * 90} glow={h.done && (h.winners || []).some(w => { const pp = h.players.find(p => p.id === w.id); return pp && pp.best && pp.best.cards.includes(h.board[i]); })} /> : <span key={i} className="pc pc-md pc-slot" />)}</div>
-      <div className="ct-pot"><ChipStack amount={h.pot} max={6} size={26} /><small>{h.livePots && h.livePots.length > 1 ? `Main pot and ${h.livePots.length - 1} side pot${h.livePots.length > 2 ? "s" : ""}` : "Pot"}</small></div>
-      <div className="ct-ring">{h.players.map(p => {
-        const tags = [p.id === h.button && "D", p.id === h.sb && "SB", p.id === h.bb && "BB"].filter(Boolean);
-        return <div key={p.id} className={"ct-pl" + (p.id === h.toAct ? " turn" : "") + (p.folded ? " folded" : "") + (winIds.has(p.id) ? " won" : "")}>
-          <div className="ct-pl-cards">{p.cards.map((c, i) => <PlayingCard key={i} c={c} size="sm" />)}</div>
-          <b>{p.name}</b>
-          <small>{p.folded ? "Folded" : p.allin ? "All in" : `${p.stack.toLocaleString()} chips`}</small>
-          {tags.length > 0 && <span className="ct-btns">{tags.map(x => <i key={x} className={x === "D" ? "d" : ""}>{x}</i>)}</span>}
-          {p.bet > 0 && <span className="ct-bet"><ChipStack amount={p.bet} max={3} size={16} /></span>}
-          {p.best && <em>{p.best.name}</em>}
-        </div>;
-      })}{(() => { const next = t.players.filter(p => !h.players.some(x => x.id === p.id)); return <>{next.map(p => <div key={p.id} className="ct-pl ct-next"><span className="ct-av">{p.name.slice(0, 1)}</span><b>{p.name}</b><small>Next hand</small></div>)}<EmptySeats t={t} used={h.players.length + next.length} onSit={onSit} /></>; })()}</div>
-      {h.done && h.winners && h.winners.length > 0 && <div className="ct-result">{h.winners.map(w => { const pp = h.players.find(p => p.id === w.id); return <p key={w.id}>🏆 <b>{pp ? pp.name : "Someone"}</b> wins {w.amount.toLocaleString()}{w.hand ? ` with ${w.hand.toLowerCase()}` : ""}</p>; })}</div>}
-      {!h.done && h.log.length > 0 && <p className="ct-last">{(() => { const x = h.log[h.log.length - 1]; return `${x.name}: ${x.a}${x.to ? ` to ${x.to}` : x.amt ? ` ${x.amt}` : ""}`; })()}</p>}
+      <TableSeats items={items}>
+        <div className="ct-felt-top"><span className="ct-street">{h.cancelled ? "Stopped" : STREET[h.street]}</span><span className="ct-hand">Hand {h.n}</span></div>
+        <div className="ct-board">{[0, 1, 2, 3, 4].map(i => h.board[i] ? <PlayingCard key={i + h.board[i]} c={h.board[i]} delay={i * 90} glow={h.done && (h.winners || []).some(w => { const pp = h.players.find(p => p.id === w.id); return pp && pp.best && pp.best.cards.includes(h.board[i]); })} /> : <span key={i} className="pc pc-md pc-slot" />)}</div>
+        <div className="ct-pot"><ChipStack amount={h.pot} max={6} size={26} /><small>{h.livePots && h.livePots.length > 1 ? `Main pot and ${h.livePots.length - 1} side pot${h.livePots.length > 2 ? "s" : ""}` : "Pot"}</small></div>
+        {h.done && h.winners && h.winners.length > 0 && <div className="ct-result">{h.winners.map(w => { const pp = h.players.find(p => p.id === w.id); return <p key={w.id}>🏆 <b>{pp ? pp.name : "Someone"}</b> wins {w.amount.toLocaleString()}{w.hand ? ` with ${w.hand.toLowerCase()}` : ""}</p>; })}</div>}
+        {!h.done && h.log.length > 0 && <p className="ct-last">{(() => { const x = h.log[h.log.length - 1]; return `${x.name}: ${x.a}${x.to ? ` to ${x.to}` : x.amt ? ` ${x.amt}` : ""}`; })()}</p>}
+      </TableSeats>
     </section>
   );
 }

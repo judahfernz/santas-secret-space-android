@@ -297,3 +297,29 @@ html.ct-fs-on,html.ct-fs-on body{overflow:hidden;overscroll-behavior:none}
 .ct-ask{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--card,#FFFBF3);color:var(--ink,#1B2A22);border:2px solid var(--gold,#D4A017);border-radius:14px;padding:.5rem .7rem}
 .ct-ask>span{flex:1 1 160px;min-width:0}
 .ct-no{font-weight:800;color:var(--holly,#B3122E)}
+
+/* Round the table (20 Dec 2026): players on the top and bottom edges, board in the middle; seats run clockwise. */
+.ct-table{position:relative;display:grid;gap:12px}
+.ct-side{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:8px;max-width:520px;width:100%;margin:0 auto}
+.ct-side .ct-pl{min-width:0}
+.ct-side .ct-pl b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ct-mid{display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 0}
+.ct-mid .ct-felt-top{width:100%}
+.ct-felt .ct-ring{display:none}
+.ct-fs .ct-side,.ct-live .ct-side{gap:6px}
+@media (max-width:420px){.ct-side{gap:5px}.ct-side .ct-pl{padding:5px 3px 4px}}
+@media (max-height:720px){
+  .ct-fs .ct-table{gap:6px}.ct-fs .ct-mid{gap:3px;padding:0}
+  .ct-fs .ct-board{margin:0}.ct-fs .ct-board .pc{width:40px;height:57px;font-size:.8rem}
+  .ct-fs .ct-pl-cards .pc-sm{width:20px;height:28px}
+  .ct-fs .ct-side .ct-pl{padding:4px 3px 3px;gap:0}
+  .ct-fs .ct-side .ct-pl small{font-size:.64rem}.ct-fs .ct-side .ct-pl b{font-size:.78rem}
+  .ct-fs .ct-pot small,.ct-fs .ct-last{display:none}
+  .ct-fs .ct-empty{min-height:52px}.ct-fs .ct-empty .ct-chair{font-size:.9rem}
+  .ct-fs .ct-felt-top{margin:0}
+}
+@media (max-height:500px){
+  .ct-fs .ct-pl-cards{display:none}
+  .ct-fs .ct-board .pc{width:32px;height:46px}
+  .ct-fs .ct-empty{min-height:36px}.ct-fs .ct-empty small{display:none}
+}
