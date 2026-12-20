@@ -16,5 +16,7 @@ export const POST = route(async (request, { email }) => {
   if (!(await memberRow(g.id, me.id))) return fail("This group is invite-only.", 403);
   const token = await makePass({ email, slug: m[1], path });
   await log(g.id, me.id, "cast-pass", { path }).catch(() => {});
-  return json({ url: `${baseUrl(request)}/w/${token}`, hours: PASS_HOURS });
+  // castApp: the Google Cast receiver app (CAST_APP_ID in Vercel). With it, the cast button opens the phone's own
+  // list of Chromecasts; without it, the help sheet.
+  return json({ url: `${baseUrl(request)}/w/${token}`, hours: PASS_HOURS, castApp: process.env.CAST_APP_ID || null });
 }, { auth: true });

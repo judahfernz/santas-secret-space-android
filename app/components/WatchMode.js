@@ -40,6 +40,8 @@ export default function WatchMode() {
   const [copied, setCopied] = useState(false);
   const [isTv, setIsTv] = useState(false);
   const conn = useRef(null);
+  const [castReady, setCastReady] = useState(false);
+  const castSession = useRef(null);
   useEffect(() => {
     const w = isWatch();
     setOn(w);
@@ -49,7 +51,7 @@ export default function WatchMode() {
     try { if (w && localStorage.getItem("ss-watch-tv") === "1") setBig(true); } catch {}
     // Ask for the pass straight away, so the Cast button can open Chrome's cast picker in the same tap.
     if (w && q.get("tv") !== "1") fetch("/api/watch-pass", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ path: window.location.pathname }) })
-      .then(r => r.ok ? r.json() : null).then(j => { if (j && j.url) setPass(j.url); }).catch(() => {});
+      .then(r => r.ok ? r.json() : null).then(j => { if (j && j.url) { setPass(j.url); if (j.castApp) loadCast(j.castApp); } }).catch(() => {});
   }, []);
   useEffect(() => {
     document.documentElement.classList.toggle("tv", on && big);
@@ -76,8 +78,36 @@ export default function WatchMode() {
     if (!big) { setBig(true); if (el.requestFullscreen) el.requestFullscreen().catch(() => {}); setTimeout(() => window.scrollTo(0, 0), 150); }
     else { setBig(false); if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); }
   }
+  // Native cast (20 Dec 2026): with a Google Cast receiver app set up (CAST_APP_ID), Chrome on Android and on a
+  // computer opens its own list of Chromecasts on the network. The TV then loads /cast-receiver and shows the pass link.
+  function loadCast(appId) {
+    if (typeof window === "undefined" || window.__ssCastLoading) return;
+    window.__ssCastLoading = true;
+    window.__onGCastApiAvailable = ok => {
+      if (!ok || !window.cast || !window.cast.framework) return;
+      try {
+        window.cast.framework.CastContext.getInstance().setOptions({ receiverApplicationId: appId, autoJoinPolicy: window.chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED });
+        setCastReady(true);
+      } catch {}
+    };
+    const sc = document.createElement("script");
+    sc.src = "https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1"; sc.async = true;
+    document.head.appendChild(sc);
+  }
+  function nativeCast() {
+    const ctx = window.cast.framework.CastContext.getInstance();
+    if (castSession.current) { try { ctx.endCurrentSession(true); } catch {} castSession.current = null; setCasting(false); return; }
+    ctx.requestSession().then(() => {
+      const ses = ctx.getCurrentSession(); castSession.current = ses; setCasting(true);
+      ses.sendMessage("urn:x-cast:space.santassecret.watch", { url: pass }).catch(() => {});
+      ses.addEventListener && ctx.addEventListener(window.cast.framework.CastContextEventType.SESSION_STATE_CHANGED, e => {
+        if (e.sessionState === "SESSION_ENDED") { castSession.current = null; setCasting(false); }
+      });
+    }).catch(e => { if (e !== "cancel" && !(e && e.code === "cancel")) setCastOpen(true); });
+  }
   // Cast: Chrome on a computer casts the pass link to a Chromecast in one tap; elsewhere, the help sheet.
   function cast() {
+    if (castReady && pass) return nativeCast();
     if (casting && conn.current) { try { conn.current.terminate(); } catch {} conn.current = null; setCasting(false); return; }
     const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
     if (pass && !mobile && typeof window.PresentationRequest === "function") {
