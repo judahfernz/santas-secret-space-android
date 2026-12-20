@@ -518,15 +518,23 @@ function BlackjackMine({ t, run }) {
 function DealerPanel({ t, run, handOn }) {
   const [give, setGive] = useState(false);
   const [who, setWho] = useState(""), [amt, setAmt] = useState(t.startChips);
+  const [hand, setHand] = useState(false), [next, setNext] = useState("");
+  const others = t.players.filter(p => !p.me);
   return (
     <details className="card ct-dealer" open={!t.handN}>
-      <summary><b>🎩 Dealer tools</b><small className="muted"> Share, give chips, notify, end</small></summary>
+      <summary><b>🎩 Dealer tools</b><small className="muted"> Share, give chips, notify, hand over, end</small></summary>
       <div className="ct-row">
         <LiveShare game={TITLE[t.game]} label="Share table" />
         <button className="btn sm" onClick={() => setGive(!give)}>Give chips</button>
         <button className="btn sm" onClick={() => run({ action: "notify" }, r => `Told ${r.notified ? r.notified.people : 0} people.`)}>📣 Notify everyone</button>
+        {others.length > 0 && <button className="btn sm" aria-expanded={hand} onClick={() => setHand(!hand)}>🎩 Hand over</button>}
         <Confirm className="btn sm" ask={handOn ? "End now? This hand is called off and everyone gets back what they put in." : "End the game for everyone?"} yes="End the game" onConfirm={() => run({ action: "end" })}>End the game</Confirm>
       </div>
+      {hand && <div className="ct-give ct-handover">
+        <p className="small">Pick someone at the table to be the dealer from now on. They deal, give chips, let people in and can end the game. You stay at the table as a player.</p>
+        <select value={next} onChange={e => setNext(e.target.value)}><option value="">Who?</option>{others.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
+        <Confirm className="btn red sm" disabled={!next || handOn} ask={`Make ${(others.find(p => p.id === next) || {}).name || "them"} the dealer?`} yes="Hand it over" onConfirm={() => run({ action: "handover", userId: next }, "Done. They’re the dealer now.").then(() => setHand(false))}>{handOn ? "After this hand" : "Hand it over"}</Confirm>
+      </div>}
       {give && <div className="ct-give">
         <select value={who} onChange={e => setWho(e.target.value)}><option value="">Who?</option>{t.players.map(p => <option key={p.id} value={p.id}>{p.name} ({p.chips.toLocaleString()})</option>)}</select>
         <input inputMode="numeric" value={amt} onChange={e => setAmt(e.target.value.replace(/\D/g, "").slice(0, 6))} aria-label="How many chips" />

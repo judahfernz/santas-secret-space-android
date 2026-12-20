@@ -1,6 +1,6 @@
 import { sql, ensureUser, firstName } from "@/lib/db";
 import { ensureGroupTables, groupBySlug, memberRow, log } from "@/lib/groups";
-import { showCards, answerSeat, cancelSeatAsk, askBuyin, answerBuyin, cancelBuyin, ensureCardTables, currentTable, isOpen, tableView, createTable, join, leave, start, deal, move, skip, spin, setBet, giveChips, finish, clog, GAMES, START_CHIPS } from "@/lib/cards";
+import { handOver, showCards, answerSeat, cancelSeatAsk, askBuyin, answerBuyin, cancelBuyin, ensureCardTables, currentTable, isOpen, tableView, createTable, join, leave, start, deal, move, skip, spin, setBet, giveChips, finish, clog, GAMES, START_CHIPS } from "@/lib/cards";
 import { pushTo } from "@/lib/push";
 import { route, json, fail, body, clip, baseUrl } from "@/lib/util";
 import { viewerOf } from "@/lib/watch"; // ?watch=1: the onlooker view (13 Dec 2026)
@@ -68,7 +68,7 @@ export const POST = route(async (request, { email, params }) => {
   if (!t) return fail(`There’s no ${GAMES[game].name} table in this group yet.`);
   if (!isOpen(t)) return fail("This game has finished.");
   const dealer = String(t.dealer_id) === String(me.id);
-  if (["start", "deal", "spin", "skip", "give", "notify", "end", "seat", "buyin-answer"].includes(b.action) && !dealer) return fail("Only the dealer can do that.", 403);
+  if (["start", "deal", "spin", "skip", "give", "notify", "end", "seat", "buyin-answer", "handover"].includes(b.action) && !dealer) return fail("Only the dealer can do that.", 403);
   let r = {};
   switch (b.action) {
     case "join": {
@@ -86,6 +86,11 @@ export const POST = route(async (request, { email, params }) => {
     }
     case "buyin-answer": r = await answerBuyin(t, me, String(b.userId || ""), !!b.yes); break;
     case "buyin-cancel": r = await cancelBuyin(t, me); break;
+    case "handover": {
+      r = await handOver(t, me, String(b.userId || ""));
+      if (r.ok) { const who = firstName(me.name) || "The dealer"; pushTo(String(b.userId), "game_nudge", { title: `🎩 You’re the dealer now`, line: `${who} handed you the dealer role at ${t.name}. You deal the next hand.`, who, game: t.name }, url).catch(() => {}); }
+      break;
+    }
     case "leave": r = await leave(t, me); break;
     case "show": r = await showCards(t, me); break;
     case "start": r = await start(t, me); break;
