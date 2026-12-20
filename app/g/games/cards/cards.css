@@ -327,3 +327,11 @@ html.ct-fs-on,html.ct-fs-on body{overflow:hidden;overscroll-behavior:none}
 /* Buy-ins (20 Dec 2026) */
 .ct-buyin{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--card,#FFFBF3);color:var(--ink,#1B2A22);border:2px dashed var(--gold,#D4A017);border-radius:14px;padding:.55rem .7rem}
 .ct-buyin>span{flex:1 1 180px;min-width:0;font-weight:700}
+
+/* Last move this round under each name (20 Dec 2026) */
+.ct-move{display:inline-block;margin-top:2px;font-size:.66rem;font-weight:800;line-height:1.2;padding:1px 7px;border-radius:999px;background:rgba(255,255,255,.14);color:#F6F1E4;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ct-move.check{background:rgba(255,255,255,.18)}
+.ct-move.call{background:rgba(31,140,100,.55)}
+.ct-move.up{background:var(--gold,#D4A017);color:#2B1D00}
+.ct-move.fold{background:rgba(0,0,0,.35);color:rgba(246,241,228,.75)}
+@media (max-height:720px){.ct-fs .ct-side .ct-bet{display:none}.ct-fs .ct-move{font-size:.6rem;padding:0 6px}}

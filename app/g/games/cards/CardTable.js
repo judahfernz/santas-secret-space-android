@@ -322,6 +322,24 @@ function Seats({ t }) {
 }
 
 // ---------- Hold'em ----------
+// What each player did this round (20 Dec 2026), in words: "Checked", "Raised to 120", "Folded".
+const moveKind = a => a === "fold" ? "fold" : /raise|bet|all in/.test(a) ? "up" : a === "check" ? "check" : "call";
+function moveText(m) {
+  const n = v => Number(v || 0).toLocaleString();
+  switch (m.a) {
+    case "fold": return "Folded";
+    case "check": return "Checked";
+    case "call": return `Called ${n(m.amt)}`;
+    case "call (all in)": return `All in (${n(m.amt)})`;
+    case "bet": return `Bet ${n(m.to)}`;
+    case "raise": return `Raised to ${n(m.to)}`;
+    case "all in": return `All in (${n(m.to)})`;
+    case "small blind": return `Small blind ${n(m.amt)}`;
+    case "big blind": return `Big blind ${n(m.amt)}`;
+    default: return m.a.charAt(0).toUpperCase() + m.a.slice(1) + (m.amt ? ` ${n(m.amt)}` : "");
+  }
+}
+
 // Round the table (20 Dec 2026, Judah): seats go clockwise, half along the top (left to right) and half along the
 // bottom (right to left), with the board and pot in the middle, so you can see the dealer button travel round.
 function TableSeats({ items, children }) {
@@ -350,7 +368,8 @@ function HoldemFelt({ t, onSit }) {
     return <div key={p.id} className={"ct-pl" + (p.id === h.toAct ? " turn" : "") + (p.folded ? " folded" : "") + (winIds.has(p.id) ? " won" : "")}>
       <div className="ct-pl-cards">{p.cards.map((c, i) => <PlayingCard key={i} c={c} size="sm" />)}</div>
       <b>{p.name}</b>
-      <small>{p.folded ? "Folded" : p.allin ? "All in" : `${p.stack.toLocaleString()} chips`}</small>
+      <small>{p.allin && !p.folded ? "All in" : `${p.stack.toLocaleString()} chips`}</small>
+      {p.lastMove && <span className={"ct-move " + moveKind(p.lastMove.a)}>{moveText(p.lastMove)}</span>}
       {tags.length > 0 && <span className="ct-btns">{tags.map(x => <i key={x} className={x === "D" ? "d" : ""}>{x}</i>)}</span>}
       {p.bet > 0 && <span className="ct-bet"><ChipStack amount={p.bet} max={3} size={16} /></span>}
       {p.best && <em>{p.best.name}</em>}
