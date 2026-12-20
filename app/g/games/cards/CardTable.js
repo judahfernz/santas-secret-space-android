@@ -335,6 +335,7 @@ const outOf = (t, id) => (t.players.find(p => p.id === id) || {}).out || null;
 // Sitting out (20 Dec 2026): skip the next hand, or every hand until you're back. Away 10 minutes on your turn sits
 // you out by itself.
 function SitOut({ t, run, handOn }) {
+  if (t.myOut === "held") return <div className="ct-sitout on" role="status"><span>The organizer has you sitting out for now. They can let you back in.</span></div>;
   if (t.myOut) return <div className="ct-sitout on" role="status">
     <span>{t.myOut === "next" ? "You’re sitting out the next hand." : "You’re sitting out. You won’t be dealt in until you’re back."}</span>
     <button className="btn green sm" onClick={() => run({ action: "sitout", mode: null }, "Welcome back! You’re in from the next hand.")}>I’m back</button></div>;
@@ -392,7 +393,7 @@ function HoldemFelt({ t, onSit }) {
       <b>{p.name}</b>
       <small>{p.allin && !p.folded ? "All in" : `${p.stack.toLocaleString()} chips`}</small>
       {p.lastMove && <span className={"ct-move " + moveKind(p.lastMove.a)}>{moveText(p.lastMove)}</span>}
-      {!p.lastMove && outOf(t, p.id) && <span className="ct-move fold">{outOf(t, p.id) === "next" ? "Sitting out next hand" : "Sitting out"}</span>}
+      {!p.lastMove && outOf(t, p.id) && <span className="ct-move fold">{outOf(t, p.id) === "next" ? "Sitting out next hand" : outOf(t, p.id) === "held" ? "Sat out by organizer" : "Sitting out"}</span>}
       {tags.length > 0 && <span className="ct-btns">{tags.map(x => <i key={x} className={x === "D" ? "d" : ""}>{x}</i>)}</span>}
       {p.bet > 0 && <span className="ct-bet"><ChipStack amount={p.bet} max={3} size={16} /></span>}
       {p.best && <em>{p.best.name}</em>}
@@ -542,8 +543,9 @@ function DealerPanel({ t, run, handOn }) {
   const [give, setGive] = useState(false);
   const [who, setWho] = useState(""), [amt, setAmt] = useState(t.startChips);
   const [hand, setHand] = useState(false), [next, setNext] = useState("");
-  const [hosts, setHosts] = useState(false);
+  const [hosts, setHosts] = useState(false), [ppl, setPpl] = useState(false);
   const others = t.players.filter(p => !p.me);
+  const kickable = others.filter(p => !p.dealer);
   return (
     <details className="card ct-dealer" open={!t.handN}>
       <summary><b>🎩 Organizer tools</b><small className="muted"> Share, give chips, notify, co-organizers, end</small></summary>
@@ -551,10 +553,18 @@ function DealerPanel({ t, run, handOn }) {
         <LiveShare game={TITLE[t.game]} label="Share table" />
         <button className="btn sm" onClick={() => setGive(!give)}>Give chips</button>
         <button className="btn sm" onClick={() => run({ action: "notify" }, r => `Told ${r.notified ? r.notified.people : 0} people.`)}>📣 Notify everyone</button>
+        {kickable.length > 0 && <button className="btn sm" aria-expanded={ppl} onClick={() => setPpl(!ppl)}>🪑 Players</button>}
         {t.isOrganizer && others.length > 0 && <button className="btn sm" aria-expanded={hosts} onClick={() => setHosts(!hosts)}>👥 Co-organizers</button>}
         {t.isOrganizer && others.length > 0 && <button className="btn sm" aria-expanded={hand} onClick={() => setHand(!hand)}>🎩 Hand over</button>}
         <Confirm className="btn sm" ask={handOn ? "End now? This hand is called off and everyone gets back what they put in." : "End the game for everyone?"} yes="End the game" onConfirm={() => run({ action: "end" })}>End the game</Confirm>
       </div>
+      {ppl && <div className="ct-give ct-handover">
+        <p className="small">Sit someone out until the game ends (only an organizer can let them back in), or take them off the table. A hand they’re in carries on without them.</p>
+        <ul className="ct-hostlist">{kickable.map(p => <li key={p.id}><b>{p.name}</b><span className="ct-hostbtns">{p.out === "held"
+          ? <button className="btn green sm" onClick={() => run({ action: "holdout", userId: p.id, on: false }, `${p.name} is back in from the next hand.`)}>Let back in</button>
+          : <button className="btn sm" onClick={() => run({ action: "holdout", userId: p.id, on: true }, `${p.name} is sitting out until the game ends.`)}>Sit out</button>}
+          <Confirm className="btn red sm" ask={`Take ${p.name} off the table? Their chips stay counted in the results.`} yes="Remove" onConfirm={() => run({ action: "remove", userId: p.id }, `${p.name} has left the table.`)}>Remove</Confirm></span></li>)}</ul>
+      </div>}
       {hosts && <div className="ct-give ct-handover">
         <p className="small">Co-organizers get these tools too: they can deal, give chips, let people in, allow buy-ins and end the game. You stay the organizer.</p>
         <ul className="ct-hostlist">{others.map(p => <li key={p.id}><b>{p.name}</b>{t.coHosts.includes(p.id)

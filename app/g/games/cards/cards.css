@@ -349,3 +349,4 @@ html.ct-fs-on,html.ct-fs-on body{overflow:hidden;overscroll-behavior:none}
 .ct-zz-menu button:hover{background:rgba(31,90,68,.08)}
 @media (min-width:900px){.ct-fs .ct-mine .pc-lg{width:60px;height:86px}.ct-fs .ct-table{gap:8px}}
 @media (min-width:900px){.ct-fs .ct-side .ct-pl{padding:4px 4px 3px}.ct-fs .ct-board{margin:0 0 4px}.ct-fs .ct-pot small{display:none}.ct-fs .ct-mine{padding-top:.5rem;padding-bottom:.6rem}}
+.ct-hostbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
