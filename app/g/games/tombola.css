@@ -289,3 +289,7 @@ html.play .tb-live>.tb-stage{margin:-.6rem -.8rem .6rem;padding:.5rem .6rem .6re
 .tb-rollbox .tb-held{margin:0;flex-direction:column;gap:.3rem;font-size:.9rem;background:rgba(255,255,255,.1);color:#F6F1E4}
 html.play .tb-live>.tb-stage .tb-globe{max-width:min(300px,36vh)}
 html.play .tb-live>.tb-stage .tb-ball{width:3.8rem;height:3.8rem;font-size:1.6rem}
+/* 20 Dec 2026: "Show now" vanished on the dark scene. Solid gold, dark text, and a tighter read-out box. */
+.tb-rollbox .tb-held{padding:.55rem .6rem;border:2px solid var(--gold,#E3B95A);border-radius:16px;background:rgba(227,185,90,.12)}
+.tb-rollbox .tb-held b{font-size:1.05rem;line-height:1.25;color:#FFF6DA}
+.tb-rollbox .tb-held .btn{background:var(--gold,#E3B95A);color:#2B1D00;border:0;box-shadow:0 3px 0 var(--gold-dk,#B8892B);font-weight:800;width:100%}

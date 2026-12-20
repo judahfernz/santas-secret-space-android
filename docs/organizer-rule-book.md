@@ -429,6 +429,11 @@ Added 9 Dec 2026. Ten clean, teen-friendly games the whole group plays together 
 
 **Keeping it clean.** Every prompt, question, fact and dare is written for all ages: no drinking, romance, body or bathroom humour, risky stunts, money or anything mean. Anything players type (fibs, statements) is checked: links, emails, long numbers and rude words, including ones spelt with numbers or symbols, are refused. The host can also hide any typed answer. Secrets (votes, the elf, the lie, who wrote which fib) stay hidden until the reveal.
 
+**New look (20 Dec 2026).** Party games now use the same cards, colours and layout as the other games:
+- **Choosing:** one calm list (two columns on a computer). Each game shows its picture, a one-line hook ("Vote who in the room fits the prompt."), how many players and about how long. Tapping a game opens its sheet: what you'll do, **How it plays** in three steps, the settings (how long, time per turn, words, kinds of dares) and **Start**.
+- **Waiting room:** a line says how many more players are needed, then the players, then one big button (Join, or Start for the host). The host's Share, Notify and End game sit in one row inside the same card.
+- **Playing:** a slim line names the game and whose turn it is. The host's next step for the round (Reveal now, Start voting, Time to vote, Next) is one big button inside the game card, with Share, **⋯ More** (Give a point, Skip a turn) and End game in a row underneath. The rainbow of game colours is gone: pine green, holly red and gold, like everywhere else.
+
 **Saved.** Every game, player, move and result is kept (party_sessions, party_players, party_moves, party_log). Nothing is deleted; players who leave are marked as left.
 
 ## 8. Your profile
@@ -861,6 +866,7 @@ Added 9 Dec 2026. Ten clean, teen-friendly games the whole group plays together 
   - **Chrome on a computer:** it opens Chrome's own cast picker and sends the game to the chosen Chromecast or Google TV, which opens it in TV mode. Tap it again to stop casting.
   - **Phones and other browsers:** websites can't start a cast themselves there, so it opens **Put the game on a TV** with the quickest way for each: Android screen cast (or Google Home → Cast my screen), Chrome's ⋮ → Cast…, iPhone Screen Mirroring to an Apple TV, and **Copy the TV link** for a TV or laptop with its own browser.
   - **The TV link (cast pass):** a signed link made for the member who asks. It opens that game's watch screen in TV mode without signing in, for 8 hours, and only lets that browser watch that one group's live games: it can't play, roll, send anything, see profiles or open any other page or group. Asking for it is written in the group log (cast-pass). The "Get the app" pop-up never shows on watch screens.
+  - **Show now (20 Dec 2026):** in the room, the number to read out and **Show now** beside the globe are in a gold-edged box with a solid gold button, so they stand out on the dark scene.
   - **Native cast (20 Dec 2026, waiting for an App ID):** once a Google Cast receiver app is registered (Google Cast SDK Developer Console, one-time US$5, Judah's Google account; receiver URL https://www.santassecret.space/cast-receiver) and its App ID is saved in Vercel as CAST_APP_ID, the cast button opens Chrome's own list of Chromecasts and Google TVs on the network, on Android phones and computers. The TV loads the receiver page and shows the game's TV link; the phone stays free. iPhones have no Chromecast support in the browser, so they still get the help sheet. Until the App ID is set, the button works as described above.
   - **Watching on a phone held upright (20 Dec 2026):** in full screen the watch screen stacks: the globe and the number on top, the earlier balls, the board and the prizes below (it used to squeeze the globe into a sliver beside the board).
   - **Records:** no new tables; the pass lives only in the link and in the TV browser's cookie (santa_watch, 8 hours).
