@@ -48,7 +48,7 @@ export default function Results({ slug }) {
       <main className="page rs-page">
         {err && <section className="card"><h2>Can’t open the results</h2><p>{err}</p></section>}
         {!list && !err && <section className="card center"><p className="muted"><span className="ld-xmas">Polishing the trophies…</span></p></section>}
-        {list && !list.length && <section className="card center"><h2>No results yet</h2><p className="muted">When a live game (Tombola, Sketch &amp; Guess, cards, party games, Genius 10 or the Daily Spin) ends, its results appear here.</p><a className="btn red" href={groupHref(slug, "games")}>Start a game</a></section>}
+        {list && !list.length && <section className="card center"><h2>No results yet</h2><p className="muted">When a live game (Tombola, Sketch &amp; Guess, cards, party games, Genius 10, Word Tiles or the Daily Spin) ends, its results appear here.</p><a className="btn red" href={groupHref(slug, "games")}>Start a game</a></section>}
         {groups.map(gr => <section key={gr.d} className="rs-day"><h2 className="rs-date">{gr.d}</h2>{gr.items.map(r => <ResultCard key={r.kind + r.id} r={r} slug={slug} />)}</section>)}
         {more && <button className="btn wide" disabled={busy} onClick={async () => { setBusy(true); await load(list[list.length - 1].endedAt); setBusy(false); }}>{busy ? "Loading…" : "Show older results"}</button>}
       </main>

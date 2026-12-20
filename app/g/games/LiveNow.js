@@ -4,6 +4,7 @@ import SketchBanner from "./SketchBanner";
 import CardsBanner from "./cards/CardsBanner";
 import PartyBanner from "./party/PartyBanner";
 import TenBanner from "./ten/TenBanner";
+import TilesBanner from "./tiles/TilesBanner";
 import { ResultsStrip } from "./results/Results";
 import "./live-now.css";
 import "./spin.css";
@@ -20,6 +21,7 @@ export default function LiveNow({ slug }) {
       <CardsBanner slug={slug} share />
       <PartyBanner slug={slug} share />
       <TenBanner slug={slug} share />
+      <TilesBanner slug={slug} share />
       <ResultsStrip slug={slug} />
     </div>
   );

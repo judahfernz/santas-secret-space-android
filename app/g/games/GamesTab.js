@@ -158,7 +158,7 @@ function CreateGame({ d, onClose }) {
   );
 }
 
-// Live games: the whole group plays together. Live Tombola (Housie), Sketch & Guess (8 Dec 2026), Texas Hold'em and Blackjack (9 Dec 2026), Roulette (15 Dec 2026) and the Daily Spin. Nothing on the Games tab
+// Live games: the whole group plays together. Live Tombola (Housie), Sketch & Guess (8 Dec 2026), Texas Hold'em and Blackjack (9 Dec 2026), Roulette (15 Dec 2026), Word Tiles (20 Dec 2026) and the Daily Spin. Nothing on the Games tab
 // advertises them; they're started from here, and only show at the top of Home and Games once one is on.
 // Family groups also get Santa's Naughty List (the talking Santa), which also has its own strip on the Games tab.
 function LiveGames({ slug, family }) {
@@ -177,6 +177,11 @@ function LiveGames({ slug, family }) {
       <a className="gm-live-pick" href={`/g/${slug}/ten`}>
         <span className="gm-live-ball spin" aria-hidden="true">🔟</span>
         <span><b>Genius 10</b><small>A pass-the-phone quiz: ten answers on every card. Answer or pass before you slip up. Kids, Family or Expert, with questions about your country.</small></span>
+        <span className="btn red sm">Start</span>
+      </a>
+      <a className="gm-live-pick" href={`/g/${slug}/wordtiles`}>
+        <span className="gm-live-ball spin" aria-hidden="true">🔤</span>
+        <span><b>Word Tiles</b><small>The classic crossword tile game for 2 to 4: seven tiles each, bonus squares, every word checked as you play.</small></span>
         <span className="btn red sm">Start</span>
       </a>
       <a className="gm-live-pick" href={`/g/${slug}/poker`}>
