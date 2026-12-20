@@ -11,6 +11,7 @@ import "../games.css";
 import "../howto.css";
 import "../sketch.css";
 import "./cards.css";
+import GameChat from "../GameChat";
 import { LiveShare } from "../LiveShare";
 
 // Live card tables (9 Dec 2026): Texas Hold'em and Blackjack. The person who opens the table is the dealer.
@@ -52,6 +53,7 @@ export default function CardTable({ slug, game }) {
         {t && !setup && t.status === "over" && <Over t={t} onNew={() => setFresh(true)} />}
         {t && !setup && <Rules game={game} t={t} />}
       </main>
+      {t && !setup && t.status !== "over" && <GameChat slug={slug} kind="cards" id={t.id} />}
       <GroupTabLinks slug={slug} />
     </div>
   );

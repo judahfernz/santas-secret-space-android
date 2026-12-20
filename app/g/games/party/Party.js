@@ -12,6 +12,7 @@ import "../sketch.css";
 import "../cards/cards.css";
 import "./party.css";
 import { LiveShare } from "../LiveShare";
+import GameChat from "../GameChat";
 
 // Party games (9 Dec 2026): ten clean, teen-friendly games for the group on everyone's phones.
 // See lib/partyEngine.js for the rules. Everyone polls the party; faster while a game is on.
@@ -79,6 +80,7 @@ export default function Party({ slug, pick }) {
         {setup && <Picker s={s} act={act} pick={pick} onMade={() => setFresh(false)} />}
         {p && !setup && <Game p={p} act={act} onNew={() => setFresh(true)} />}
       </main>
+      {p && !setup && p.status !== "over" && <GameChat slug={slug} kind="party" id={p.id} />}
       <GroupTabLinks slug={slug} />
     </div>
   );

@@ -1,4 +1,5 @@
 "use client";
+import GameChat from "../../games/GameChat";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import Scene from "../../../components/Scene";
@@ -73,6 +74,7 @@ function Game({ slug }) {
         {g && !showSetup && g.status === "over" && <Over g={g} onNew={() => setFresh(true)} />}
         {g && !showSetup && <Rules g={g} />}
       </main>
+      {g && g.status !== "over" && <GameChat slug={slug} kind="sketch" id={g.id} />}
       <GroupTabLinks slug={slug} />
     </div>
   );

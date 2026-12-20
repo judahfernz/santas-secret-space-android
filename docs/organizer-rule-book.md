@@ -605,6 +605,13 @@ Added 9 Dec 2026. Ten clean, teen-friendly games the whole group plays together 
 - **Phone menus (9 Dec 2026):** on phones the Start menu and the profile menu span the screen with an even gap on both sides, instead of hanging off the left edge. Long menus scroll.
 - **Confirm buttons (9 Dec 2026):** when a yes/no question has to wrap (for example **End game** in the party host bar, or settings rows on phones), it shows as a tidy card: the question on its own line, then the two buttons side by side.
 
+### In-game chat (20 Dec 2026)
+- **Where:** every live game (Texas Hold’em, Blackjack, Roulette, Live Tombola, Sketch & Guess and the party games) has a round chat button on the right edge of the screen, also in full screen. It's separate from the group's Chat tab: each game has its own conversation.
+- **Using it:** tap the button and a panel slides up with the messages, a row of emoji (🎄🎉😂👏😮🔥❤️🎁, one tap sends), quick lines for that game (for example "Nice hand! 👏", "Good luck everyone 🍀", "One number away!") and a box to type in.
+- **While it's closed:** new messages pop up beside the button for 4 seconds, and the button shows how many you haven't read. On a watch screen (and a TV), the pop-ups show too, without the button.
+- **Rules:** members of the group only; up to 200 characters; 10 messages a minute; the same friendly-words check as the party games (no swearing, insults, links, emails or phone numbers). You can remove your own message; group admins can remove any. Removed messages show as "Message removed" and are kept.
+- **Records:** a new table game_chat (the group, the game, who, what, when, and any removal). Nothing existing changed.
+
 ### Live now and sharing live games (9 Dec 2026)
 - **Live now:** every live game that's open or being played (Live Tombola, Sketch & Guess, Texas Hold’em, Blackjack, party games) shows right at the top of the group's Home and Games tab, above everything else, including today's game.
 - **Share:** each live game in Live now has a **Share** button next to it (the phone's share sheet, WhatsApp, email or Copy). The link opens that game directly. Groups stay invite-only: the link only opens for members.

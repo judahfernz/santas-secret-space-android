@@ -1,4 +1,5 @@
 "use client";
+import GameChat from "../../games/GameChat";
 import { useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import Scene from "../../../components/Scene";
@@ -148,6 +149,7 @@ function Play({ g, slug, setS, onNew, pm }) {
       <PlayBar title={g.name} sub={g.status === "over" ? "Game over" : callNo ? `Call ${callNo} of 90` : g.isCaller ? "You’re calling" : `${g.caller} is calling`} onExit={pm.exit} />
       {g.status === "over" && <Results g={g} onNew={onNew} />}
       <section className="card tb-live">
+        {g.status !== "over" && <GameChat slug={slug} kind="tombola" id={g.id} />}
         <Cage g={g} side={g.isCaller && g.status !== "over" ? <RollBox g={g} act={act} r={roller} /> : null} />
         {g.isCaller && g.status !== "over" && <Caller g={g} act={act} slug={slug} setS={setS} r={roller} />}
         {!g.isCaller && !g.calls.length && g.status !== "over" && <p className="muted center">{g.closed ? `Entries are closed. Waiting for ${g.caller} to roll the first ball…` : `Waiting for ${g.caller} to roll the first ball…`}</p>}
