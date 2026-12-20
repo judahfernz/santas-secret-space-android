@@ -131,6 +131,15 @@ function Table({ t, game, act }) {
       <div className={"ct-dock" + (game === "roulette" ? " rl-dock" : "")}>
         {t.seated ? (game === "holdem" ? <HoldemMine t={t} run={run} /> : game === "roulette" ? <RouletteMine t={t} run={run} /> : <BlackjackMine t={t} run={run} />)
           : <JoinCard t={t} run={run} />}
+        {t.myBuyin && <div className="ct-buyin" role="status">{t.myBuyin === "waiting"
+          ? <><span>⏳ Waiting for {t.dealerName} to allow your buy-in of {t.startChips.toLocaleString()} chips.</span><button className="linkbtn" onClick={() => run({ action: "buyin-cancel" })}>Stop asking</button></>
+          : <><span>{t.myBuyin === "declined" ? `${t.dealerName} said not this time. ` : ""}You’re out of chips. Ask {t.dealerName} for a buy-in of {t.startChips.toLocaleString()} chips?</span>
+            <button className="btn gold sm" onClick={() => run({ action: "buyin" }, `Asked ${t.dealerName}.`)}>Ask for a buy-in</button></>}</div>}
+        {t.isDealer && t.buyins && t.buyins.map(r => <div key={"b" + r.id} className="ct-ask" role="status">
+          <span>🪙 <b>{r.name}</b> is out of chips and asks for a buy-in ({r.amount.toLocaleString()})</span>
+          <button className="btn sm" onClick={() => run({ action: "buyin-answer", userId: r.id, yes: false })}>Not now</button>
+          <button className="btn green sm" onClick={() => run({ action: "buyin-answer", userId: r.id, yes: true }, `${r.name} has ${r.amount.toLocaleString()} more chips.`)}>Allow</button>
+        </div>)}
         {t.isDealer && t.requests && t.requests.map(r => <div key={r.id} className="ct-ask" role="status">
           <span>🪑 <b>{r.name}</b> wants to sit down</span>
           <button className="btn sm" onClick={() => run({ action: "seat", userId: r.id, yes: false })}>Not now</button>

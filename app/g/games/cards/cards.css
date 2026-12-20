@@ -323,3 +323,7 @@ html.ct-fs-on,html.ct-fs-on body{overflow:hidden;overscroll-behavior:none}
   .ct-fs .ct-board .pc{width:32px;height:46px}
   .ct-fs .ct-empty{min-height:36px}.ct-fs .ct-empty small{display:none}
 }
+
+/* Buy-ins (20 Dec 2026) */
+.ct-buyin{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--card,#FFFBF3);color:var(--ink,#1B2A22);border:2px dashed var(--gold,#D4A017);border-radius:14px;padding:.55rem .7rem}
+.ct-buyin>span{flex:1 1 180px;min-width:0;font-weight:700}
