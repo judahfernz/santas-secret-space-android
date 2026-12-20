@@ -2,6 +2,17 @@
 // The first request fetches the file; Vercel's edge then keeps it for a year.
 const H = "https://d2ol7oe51mr4n9.cloudfront.net/user_3N9ccEaW4nLx2yrEi95ux8i05RI/";
 const ART = {
+  // Party game explainer clips (20 Dec 2026): 5-second loops, made smaller for phones (about 29 credits in all).
+  "pt-mostlikely.mp4": [H + "b6f32672-9af4-41c2-a621-020eadc58b33.mp4", "video/mp4"],
+  "pt-mostlikely.jpg": [H + "d2d0d89d-534b-413b-963f-8731f2bf5d8a.jpg", "image/jpeg"],
+  "pt-never.mp4": [H + "63abef94-e7ed-4fb7-aa42-5f849e038827.mp4", "video/mp4"],
+  "pt-never.jpg": [H + "bbf32e70-5670-4e38-841d-64edb33f884f.jpg", "image/jpeg"],
+  "pt-charades.mp4": [H + "9a351872-9799-44fe-a5d5-bd735ea9de23.mp4", "video/mp4"],
+  "pt-charades.jpg": [H + "700d3d2c-1b47-479c-96ed-1fced82024a2.jpg", "image/jpeg"],
+  "pt-hotseat.mp4": [H + "30e45616-8a16-4746-8256-ff57b301ad19.mp4", "video/mp4"],
+  "pt-hotseat.jpg": [H + "bec5271e-2bf5-4afb-8b83-454e2444e1d5.jpg", "image/jpeg"],
+  "pt-dares.mp4": [H + "9c5e7425-3ed2-43af-9bfc-f5b6e0f24646.mp4", "video/mp4"],
+  "pt-dares.jpg": [H + "7d4d59f4-25e6-4689-bca2-87362e552e15.jpg", "image/jpeg"],
   // The first test picture (13 Dec), kept for /preview/sleigh.
   // Live Tombola's glass globe (19 Dec 2026): the still, and a 4-second seamless loop of the balls mixing (9 credits in all).
   "tb-globe.webp": [H + "e44ed5c7-6a18-4349-924d-ba858735408d.webp", "image/webp"],

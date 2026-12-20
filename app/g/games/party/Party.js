@@ -106,6 +106,17 @@ function Picker({ s, act, pick, onMade }) {
   );
 }
 
+// Short clips on the explainer of five party games (20 Dec 2026, Higgsfield, about 29 credits). Served from /art.
+const CLIP = { mostlikely: "pt-mostlikely", never: "pt-never", charades: "pt-charades", hotseat: "pt-hotseat", dares: "pt-dares" };
+function Clip({ k }) {
+  const [still, setStill] = useState(false);
+  useEffect(() => { setStill(window.matchMedia("(prefers-reduced-motion: reduce)").matches); }, []);
+  if (!CLIP[k]) return null;
+  const n = CLIP[k];
+  return still ? <img className="pt2-clip" src={`/art/${n}.jpg`} alt="" />
+    : <video className="pt2-clip" src={`/art/${n}.mp4`} poster={`/art/${n}.jpg`} autoPlay muted loop playsInline preload="metadata" aria-hidden="true" />;
+}
+
 function GameSheet({ k, G, s, act, onMade, onClose }) {
   const [rounds, setRounds] = useState(null);
   const [minutes, setMinutes] = useState(5);
@@ -129,6 +140,7 @@ function GameSheet({ k, G, s, act, onMade, onClose }) {
         <div className="pt2-head"><span className="pt2-pic big" aria-hidden="true">{G[k].emoji}</span>
           <div><h2 id="pt2-h">{G[k].name}</h2><p>{SHORT[k].hook}</p></div>
           <button type="button" className="ic-btn on-light" aria-label="Close" title="Close" onClick={onClose}>✕</button></div>
+        <Clip k={k} />
         <div className="pt2-tags big"><i>👥 {G[k].min > 1 ? `${G[k].min} or more players` : "Any number of players"}</i><i>⏱ About {SHORT[k].time}</i>{SHORT[k].does.map(d => <i key={d}>{d}</i>)}</div>
         <h3 className="g-sub">How it plays</h3>
         <ol className="pt2-steps">{HOW[k].map((x, i) => <li key={i}>{x}</li>)}</ol>
