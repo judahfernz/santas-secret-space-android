@@ -1039,3 +1039,10 @@ Nine new games under Games → Live games → Christmas Eve games (and on the pa
 - **Baby Photo Guess:** everyone adds a childhood photo (only their own, only in this group). Photos come up one by one without names. Right guesses score, and the person in the photo scores for everyone fooled.
 - **Reindeer Race:** tap as fast as you can. Taps are capped so nobody can cheat with a script. 3, 2 and 1 points per race.
 - **Hum the Carol:** only the hummer sees the song. Traditional carols and old nursery songs only, all out of copyright. Hummer and guesser both score. 3 skips a turn.
+
+## The Back button (22 Dec 2026)
+
+- The Android app shows the website, so the phone's Back button is the browser's Back.
+- Back goes one step at a time: it closes a pop-up first, then a person's card, then returns to the tab you were on before (People → Chat → Games → Home). Only then does it leave the group.
+- Closing a pop-up with ✕ doesn't leave an extra step behind.
+- The planner's Calendar, Gifts and Ideas work the same way.

@@ -13,6 +13,7 @@ import "../sketch.css";
 import "./cards.css";
 import GameChat from "../GameChat";
 import { LiveShare } from "../LiveShare";
+import { useBackClose } from "../../../components/useBackClose";
 
 // Live card tables (9 Dec 2026): Texas Hold'em and Blackjack. The person who opens the table is the dealer.
 // See lib/cards.js and lib/cardsEngine.js for the rules. Everyone polls the table; faster while a hand is on.
@@ -198,6 +199,7 @@ const RANKS = [
   ["High card", "None of the above: your highest card plays.", ["Ah", "Jc", "8s", "5d", "3h"], "High card"]
 ];
 function HandRanks({ best, onClose }) {
+  useBackClose(true, onClose);
   useEffect(() => { const k = e => e.key === "Escape" && onClose(); document.addEventListener("keydown", k); return () => document.removeEventListener("keydown", k); }, [onClose]);
   const royal = best && best.name === "Straight flush" && best.cards && best.cards.some(c => c[0] === "A") && best.cards.some(c => c[0] === "K");
   const mine = i => best && (i === 0 ? royal : RANKS[i][3] === best.name && !(i === 1 && royal));
@@ -219,6 +221,7 @@ function HandRanks({ best, onClose }) {
 // Last hands (19 Dec 2026, Judah): slides in from the left. Each hand: who won, the five in the middle, and every hand
 // that was shown, at the showdown or because the player chose to show it.
 function PastHands({ t, onClose }) {
+  useBackClose(true, onClose);
   const [shut, setShut] = useState(false);
   const close = () => { setShut(true); setTimeout(onClose, 220); };
   useEffect(() => { const k = e => e.key === "Escape" && close(); document.addEventListener("keydown", k); return () => document.removeEventListener("keydown", k); });

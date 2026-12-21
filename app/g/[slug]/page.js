@@ -1009,7 +1009,10 @@ export default function GroupPage() {
   const setTab = (t, focus) => {
     setTabState(t); if (t !== "people") setOpen(null);
     if (t === "chat") setUnread(0);
-    history.replaceState(null, "", window.location.pathname + window.location.search.replace(/[?&](tab|view)=[^&]*/g, "").replace(/^&/, "?") + (t === "home" ? "" : "#" + t));
+    // 22 Dec 2026 (Judah: Back in the Android app left the group): each tab is a step in the history, so Back returns to
+    // the tab you were on before instead of leaving the app.
+    const url = window.location.pathname + window.location.search.replace(/[?&](tab|view|p|o)=[^&]*/g, "").replace(/^&/, "?") + (t === "home" ? "" : "#" + t);
+    if (url !== window.location.pathname + window.location.search + window.location.hash) history.pushState(null, "", url);
     if (focus) setTimeout(() => window.dispatchEvent(new CustomEvent("ss-edit", { detail: focus })), 300);
     else window.scrollTo({ top: 0 });
   };
@@ -1019,20 +1022,24 @@ export default function GroupPage() {
     const apply = () => {
     const q = new URLSearchParams(window.location.search);
     const h = window.location.hash.slice(1);
-    if (q.get("p")) { setOpen("u:" + q.get("p")); setTabState("people"); }
+    if (q.get("o")) { setOpen(q.get("o")); setTabState("people"); }
+    else if (q.get("p")) { setOpen("u:" + q.get("p")); setTabState("people"); }
+    else if (h === "people") setOpen(null);
     const want = q.get("tab") || h;
     if (q.get("view") === "calendar" || want === "calendar" || want === "birthdays") { setView("calendar"); setOpen(null); setTabState("people"); }
     else if (want === "family" || want === "tree") { setView("tree"); setOpen(null); setTabState("people"); }
     else if (want === "invite") { setView("all"); setTabState("people"); setTimeout(() => document.getElementById("invite")?.scrollIntoView({ block: "start" }), 700); }
     else if (want === "settings" || want === "manage") { setTabState("me"); setTimeout(() => { const el = document.getElementById("manage"); if (el) { el.open = true; el.scrollIntoView({ block: "start" }); } }, 700); }
     else if (["chat", "games", "people", "me"].includes(want)) setTabState(want);
-    else if (want === "home") setTabState("home");
+    else if (want === "home" || (!want && !q.get("p") && !q.get("o"))) setTabState("home");
     };
     apply();
     window.addEventListener("hashchange", apply);
-    return () => window.removeEventListener("hashchange", apply);
+    window.addEventListener("popstate", apply);
+    return () => { window.removeEventListener("hashchange", apply); window.removeEventListener("popstate", apply); };
   }, []);
-  const openPerson = k => { setOpen(k); setTab("people"); window.scrollTo({ top: 0 }); };
+  // Opening someone is a step too: Back closes their card and returns to the list (or the tab you came from).
+  const openPerson = k => { setOpen(k); setTabState("people"); history.pushState(null, "", `${window.location.pathname}?o=${encodeURIComponent(k)}#people`); window.scrollTo({ top: 0 }); };
   const admin = d && d.me.role === "admin";
   const tabs = d ? [["home", "Home", "home"], ["chat", "Chat", "chat"], ["games", "Games", "games"], ["people", "People", "people"], ["me", "Me", "me"]] : [];
 
@@ -1065,7 +1072,7 @@ export default function GroupPage() {
         {d && tab === "home" && <HomeTab d={d} reload={reload} setTab={setTab} onOpen={openPerson} openCalendar={() => showPeople("calendar")} openTree={() => showPeople("tree")} birthday={birthday} />}
         {d && tab === "chat" && <ChatTab d={d} onSeen={() => setUnread(0)} />}
         {d && tab === "games" && <GamesTab d={d} />}
-        {d && tab === "people" && <PeopleTab d={d} reload={reload} view={view} setView={v => { setView(v); setOpen(null); }} open={open} setOpen={k => { setOpen(k); window.scrollTo({ top: 0 }); }} />}
+        {d && tab === "people" && <PeopleTab d={d} reload={reload} view={view} setView={v => { setView(v); setOpen(null); }} open={open} setOpen={k => { if (k) openPerson(k); else if (new URLSearchParams(window.location.search).get("o")) history.back(); else setOpen(null); window.scrollTo({ top: 0 }); }} />}
         {d && tab === "me" && session && session.signedIn && <MeTab d={d} reload={reload} session={session} onOpen={openPerson} />}
       </main>
       <Footer />

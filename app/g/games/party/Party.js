@@ -17,6 +17,7 @@ import "./party.css";
 import GameIcon, { hasIcon } from "../GameIcon";
 import { LiveShare } from "../LiveShare";
 import GameChat from "../GameChat";
+import { useBackClose } from "../../../components/useBackClose";
 
 // Party games (9 Dec 2026): ten clean, teen-friendly games for the group on everyone's phones.
 // See lib/partyEngine.js for the rules. Everyone polls the party; faster while a game is on.
@@ -131,6 +132,7 @@ function Clip({ k }) {
 }
 
 function GameSheet({ k, G, s, act, onMade, onClose }) {
+  useBackClose(true, onClose);
   const [rounds, setRounds] = useState(null);
   const [minutes, setMinutes] = useState(5);
   const [secs, setSecs] = useState(60), [level, setLevel] = useState("beginner");

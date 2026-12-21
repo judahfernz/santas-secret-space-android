@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { createPortal } from "react-dom";
 import "./notif-bell.css";
+import { useBackClose } from "./useBackClose";
 
 // The bell next to your profile button: everything the site has sent you, in one place, with an unread count.
 // Reminders that never go by email (1 hour left on today's game, the draw is soon) only show here.
@@ -18,6 +19,7 @@ export default function NotifBell() {
   const [unread, setUnread] = useState(0);
   const [items, setItems] = useState(null);
   const [open, setOpen] = useState(false);
+  useBackClose(open, () => setOpen(false));
   const [pos, setPos] = useState(null);
   const btn = useRef(null), panel = useRef(null);
 

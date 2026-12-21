@@ -7,6 +7,7 @@ import { createPortal } from "react-dom";
 import { Mic, Square, X as XIcon, Play, Pause, Video } from "lucide-react";
 import { CameraSheet, VideoBubble, canRecordVideo } from "../../components/Media";
 import "./gamechat.css";
+import { useBackClose } from "../../components/useBackClose";
 
 const QUICK = {
   cards: ["Nice hand! 👏", "Good luck everyone 🍀", "All in?! 😮", "Your turn 😄", "Well played", "One more hand?"],
@@ -20,6 +21,7 @@ const EMOJI = ["🎄", "🎉", "😂", "👏", "😮", "🔥", "❤️", "🎁"]
 export default function GameChat({ slug, kind, id, readOnly = false }) {
   const watch = readOnly || (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("watch") === "1");
   const [open, setOpen] = useState(false);
+  useBackClose(open, () => setOpen(false));
   const [msgs, setMsgs] = useState([]), [me, setMe] = useState(null);
   const [seen, setSeen] = useState(0), [pops, setPops] = useState([]);
   const [text, setText] = useState(""), [err, setErr] = useState(""), [busy, setBusy] = useState(false);

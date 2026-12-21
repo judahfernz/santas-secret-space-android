@@ -13,6 +13,7 @@ import "../../../groups.css";
 import "../../../games/games.css";
 import "../../../../components/view-edit.css";
 import "../../../games/game-page.css";
+import { useBackClose } from "../../../../components/useBackClose";
 
 export default function GamePage() {
   const { slug, id } = useParams();
@@ -228,6 +229,7 @@ function Settings({ v, slug, reload }) {
 
 // A past day: your result, and the answers from the next day.
 function DayView({ id, day, onClose, v, slug }) {
+  useBackClose(true, onClose);
   const [r, setR] = useState(null);
   useEffect(() => { api(`/api/games/${id}?tz=${encodeURIComponent(myTz())}&day=${day}`).then(x => setR(x.round)).catch(() => {}); }, [id, day]);
   useEffect(() => { const k = e => e.key === "Escape" && onClose(); window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [onClose]);

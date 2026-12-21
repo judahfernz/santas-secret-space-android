@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import "./share.css";
 import { T } from "./Translator";
+import { useBackClose } from "./useBackClose";
 
 const ShareIcon = <Share2 size={18} aria-hidden="true" />;
 
@@ -74,6 +75,7 @@ export function InvitePanel({ url: url0, text: text0, title: title0, emailInvite
 
 export function ShareButton({ label = "Invite", heading, intro, light = true, iconOnly = false, ...panel }) {
   const [open, setOpen] = useState(false);
+  useBackClose(open, () => setOpen(false));
   const ref = useRef(null), btn = useRef(null);
   useEffect(() => {
     if (!open) return;

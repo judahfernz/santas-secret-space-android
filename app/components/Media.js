@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { X, RefreshCw, Send, ImagePlus, RotateCcw, Play } from "lucide-react";
 import "./media.css";
+import { useBackClose } from "./useBackClose";
 
 export const VIDEO_MAX = 15;
 export const canRecordVideo = () => typeof window !== "undefined" && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && typeof window.MediaRecorder !== "undefined";
@@ -35,6 +36,7 @@ async function shrinkPhoto(file) {
 // The full-screen camera. Tap the big button to record (it stops by itself at 15 seconds), watch it back, then Send
 // or Retake. allowPhoto adds "Choose from your phone" (a video or a photo) for status.
 export function CameraSheet({ slug, purpose, title = "Video message", allowPhoto = false, caption = false, onSent, onClose }) {
+  useBackClose(true, onClose);
   const [el, setEl] = useState(null);
   const [stage, setStage] = useState("starting"); // starting | ready | rec | review | sending | error
   const [err, setErr] = useState(""), [secs, setSecs] = useState(0), [facing, setFacing] = useState("user");

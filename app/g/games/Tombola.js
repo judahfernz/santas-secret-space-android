@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api, Confetti } from "../../components/ui";
 import "./tombola.css";
 import { LiveItem, LiveShare } from "./LiveShare";
+import { useBackClose } from "../../components/useBackClose";
 
 // Live Tombola, shared by its page and the strip at the top of a group's Home and Games tab.
 // Everyone polls the same state every 1.5 s while a game is on. When the caller rolls, the server picks the ball and
@@ -249,6 +250,7 @@ export function ClaimSpot({ s, called, big = false }) {
 
 // View chart: all 90 numbers in order, with the ones called so far lit (the latest one marked).
 export function Chart({ g, onClose }) {
+  useBackClose(true, onClose);
   const called = new Set(g.calls.map(c => c.num));
   const box = useRef(null);
   useEffect(() => { box.current && box.current.focus(); const k = e => { if (e.key === "Escape") onClose(); }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, []); // eslint-disable-line react-hooks/exhaustive-deps

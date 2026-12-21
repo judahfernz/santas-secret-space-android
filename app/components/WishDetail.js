@@ -1,11 +1,13 @@
 "use client";
 import { useEffect, useRef } from "react";
 import "./wish-detail.css";
+import { useBackClose } from "./useBackClose";
 
 // One wish, opened up: the big picture, the full notes (cards cut them to two lines), the price, how much it's wanted,
 // and a button to the shop. Opened by tapping a wish's picture or name on any list.
 // `extra` is whatever the list puts under the wish (claim buttons, Edit/Remove), shown again here so nothing is lost.
 export default function WishDetail({ item, prioWord, onClose, extra }) {
+  useBackClose(true, onClose);
   const box = useRef(null);
   useEffect(() => {
     const key = e => { if (e.key === "Escape") onClose(); };

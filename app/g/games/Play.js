@@ -6,6 +6,7 @@ import { TYPES, myTz } from "./common";
 import Explainer from "./Explainer";
 import "./howto.css";
 import "./word-submit.css";
+import { useBackClose } from "../../components/useBackClose";
 
 // How to play each game. "goal" is the game in one line; "input" says whether you tap or type. The rules sit at the
 // bottom of every game (open before you start, folded while you play), with a 30-second walk-through under them.
@@ -47,6 +48,7 @@ function Rules({ type, folded, video = true }) {
 
 // One day's game, start to finish. The instructions come first; the clock starts on the server only when you tap Start.
 export default function Play({ gameId, day, onClose, onDone, game, kind, shareUrl }) {
+  useBackClose(true, onClose);
   const [g, setG] = useState(null);
   const [err, setErr] = useState(null);
   const [result, setResult] = useState(null);

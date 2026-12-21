@@ -8,6 +8,7 @@ import { Plus, X, Eye, Trash2 } from "lucide-react";
 import { api, Confirm } from "../components/ui";
 import { CameraSheet } from "../components/Media";
 import "./status.css";
+import { useBackClose } from "../components/useBackClose";
 
 // One shared copy per group, so Home, People and profiles stay in step.
 const stores = {};
@@ -67,6 +68,7 @@ export function StatusRing({ slug, userId, children }) {
 }
 
 function StatusViewer({ slug, people, start, only = false, onClose, onAdd }) {
+  useBackClose(true, onClose);
   const list = only ? people.filter(p => p.userId === start) : people;
   const [pi, setPi] = useState(Math.max(0, list.findIndex(p => p.userId === start)));
   const person = list[pi];

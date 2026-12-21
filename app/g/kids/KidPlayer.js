@@ -11,6 +11,7 @@ import { gameById, FACES } from "@/lib/kidgames";
 import { MORE_ENGINES } from "./MoreGames";
 import "./toybox.css";
 import { canUseSantaVoice, loadSantaVoice, voiceReady, unlockAudio, speakSanta, stopSanta, prepSanta } from "../games/santaVoice";
+import { useBackClose } from "../../components/useBackClose";
 
 /* ---------------- sound and voice ---------------- */
 let actx;
@@ -353,6 +354,7 @@ function HoldToExit({ onExit }) {
 
 /* ---------------- the player ---------------- */
 export default function KidPlayer({ kid, gameId, level, isToday, onClose, onPlayed }) {
+  useBackClose(true, onClose);
   const game = gameById(gameId);
   const [phase, setPhase] = useState("intro");
   const [result, setResult] = useState(null);

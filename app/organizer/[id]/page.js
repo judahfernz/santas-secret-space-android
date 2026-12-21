@@ -7,6 +7,7 @@ import GroupLinks from "../GroupLinks";
 import "../panel.css";
 import "../../components/view-edit.css";
 import { api, Msg, useSession, WishItem, Confirm, Ico, fmtDate, toLocalInput } from "../../components/ui";
+import { useBackClose } from "../../components/useBackClose";
 
 // Draw settings: shown read-only first. Edit opens the fields; Cancel puts them back as saved.
 function Settings({ c, act }) {
@@ -177,6 +178,7 @@ function Exclusions({ d, active, busy, act }) {
 }
 
 function QR({ link, name, onClose }) {
+  useBackClose(true, onClose);
   const [svg, setSvg] = useState("");
   useEffect(() => { import("qrcode").then(Q => Q.toString(link, { type: "svg", margin: 1, color: { dark: "#0E2A22", light: "#FFFFFF" } })).then(setSvg).catch(() => setSvg("")); }, [link]);
   function download() {

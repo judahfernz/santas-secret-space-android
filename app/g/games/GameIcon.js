@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import "./game-icon.css";
 import { EVE_GAMES } from "@/lib/partyEveContent";
+import { useBackClose } from "../../components/useBackClose";
 
 // Game icons (21 Dec 2026, Judah): one glossy 3D tile per game, all in one picture (/art/gi-sprite.jpg, 5 across,
 // 256 px each, made with Higgsfield). Code adds a light sweep, a gentle float and sparkles. Three games also have a
@@ -39,6 +40,7 @@ export default function GameIcon({ k, big = false, play = true }) {
 
 // The sheet that opens when you tap a game: the icon large, what it is, players and time, how it plays, and Start.
 export function GameInfo({ k, name, line, tags = [], how = [], onClose, children }) {
+  useBackClose(true, onClose);
   const [el, setEl] = useState(null);
   useEffect(() => {
     setEl(document.body);

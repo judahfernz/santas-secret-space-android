@@ -14,6 +14,7 @@ import "../howto.css";
 import "../sketch.css";
 import "../cards/cards.css";
 import "./tiles.css";
+import { useBackClose } from "../../../components/useBackClose";
 
 // Word Tiles (20 Dec 2026, Judah): the classic crossword tile game, live for a group. Tap a tile on your rack, then a
 // square on the board. Tap a tile you've put down to take it back. The server checks every word (lib/wordtiles.js).
@@ -295,6 +296,7 @@ function HostTools({ g, act }) {
 }
 
 function Sheet({ title, onClose, children }) {
+  useBackClose(true, onClose);
   const [el, setEl] = useState(null);
   useEffect(() => { setEl(document.body); const k = e => { if (e.key === "Escape") onClose(); }; window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [onClose]);
   if (!el) return null;

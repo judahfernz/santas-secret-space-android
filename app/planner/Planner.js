@@ -8,6 +8,7 @@ import { createPortal } from "react-dom";
 import { api } from "../components/ui";
 import { Icon } from "../components/icons";
 import "./planner.css";
+import { useBackClose } from "../components/useBackClose";
 
 const KINDS = {
   gift: { label: "Gift", icon: "gift", tone: "holly" },
@@ -81,6 +82,8 @@ export default function Planner() {
   const [edit, setEdit] = useState(null); // item being added or edited
   const [sync, setSync] = useState(false);
   const [toast, setToast] = useState("");
+  // Calendar, Gifts and Ideas are steps in the history, so the phone's Back button goes to the previous view.
+  useEffect(() => { const apply = () => { const h = window.location.hash.slice(1); setView(["gifts", "ideas"].includes(h) ? h : "calendar"); }; apply(); window.addEventListener("popstate", apply); return () => window.removeEventListener("popstate", apply); }, []);
 
   const range = useMemo(() => {
     const f = new Date(month.y, month.m, 1), l = new Date(month.y, month.m + 1, 0);
@@ -129,7 +132,7 @@ export default function Planner() {
       <div className="pl-bar-wrap">
         <nav className="glass pl-tabs" aria-label="Planner views">
           {[["calendar", "Calendar", "calendar"], ["gifts", "Gifts", "gift"], ["ideas", "Ideas", "sparkles"]].map(([k, l, ic]) =>
-            <button key={k} className={view === k ? "on" : ""} aria-current={view === k ? "page" : undefined} onClick={() => setView(k)}><Icon name={ic} size={18} />{l}</button>)}
+            <button key={k} className={view === k ? "on" : ""} aria-current={view === k ? "page" : undefined} onClick={() => { setView(k); history.pushState(null, "", k === "calendar" ? "/planner" : "/planner#" + k); }}><Icon name={ic} size={18} />{l}</button>)}
           <span className="pl-sp" />
           <button className="bar-ico" onClick={() => setSync(true)} aria-label="Put it in your calendar app" title="Put it in your calendar app"><Icon name="calendar-add" size={22} /></button>
           <button className="bar-ico plus" onClick={() => setEdit({ kind: view === "gifts" ? "gift" : "task", day: view === "calendar" ? sel : "" })} aria-label="Add to your planner" title="Add"><Icon name="plus" size={24} /></button>
@@ -330,6 +333,7 @@ function IdeasView({ d, today, xmas, act }) {
 }
 
 function Sheet({ title, onClose, children }) {
+  useBackClose(true, onClose);
   const [el, setEl] = useState(null);
   useEffect(() => {
     setEl(document.body);
