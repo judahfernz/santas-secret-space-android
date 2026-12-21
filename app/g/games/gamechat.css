@@ -32,3 +32,22 @@ html.watching .gc-pops{right:16px;top:auto;bottom:80px;max-width:min(40vw,420px)
 .gc-form input{flex:1;min-width:0;font:inherit;font-size:16px;padding:.6rem .8rem;border-radius:999px;border:2px solid var(--line,#E6DCCB);background:#fff;color:inherit}
 .gc-err{margin:.4rem 0 0;color:var(--holly,#C0283C);font-size:.85rem;font-weight:700}
 @media (prefers-reduced-motion:reduce){.gc-pop,.gc-panel{animation:none}}
+/* Voice messages (21 Dec 2026) */
+.gc-mic{all:unset;box-sizing:border-box;width:42px;height:42px;flex:none;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:var(--holly,#C0283C);color:#fff}
+.gc-mic:focus-visible,.gc-rec-x:focus-visible,.gc-voice button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.gc-rec{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:color-mix(in srgb,var(--holly,#C0283C) 8%,#fff);border:1.5px solid color-mix(in srgb,var(--holly,#C0283C) 40%,#fff)}
+.gc-rec-x{all:unset;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--ink)}
+.gc-rec-dot{width:10px;height:10px;border-radius:50%;background:var(--holly,#C0283C);animation:gc-blink 1s infinite}
+@keyframes gc-blink{50%{opacity:.25}}
+.gc-rec-t{font-variant-numeric:tabular-nums;font-weight:700;font-size:.9rem;white-space:nowrap}
+.gc-rec-bar{flex:1;height:6px;border-radius:999px;background:rgba(0,0,0,.08);overflow:hidden}
+.gc-rec-bar i{display:block;height:100%;background:var(--holly,#C0283C);transition:width .25s linear}
+.gc-rec .btn{display:inline-flex;gap:6px;align-items:center}
+.gc-voice{display:inline-flex;align-items:center;gap:8px;min-width:170px}
+.gc-voice button{all:unset;width:32px;height:32px;flex:none;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:var(--pine,#1F5A44);color:#fff}
+.gc-msg.mine .gc-voice button{background:#fff;color:var(--holly,#C0283C)}
+.gc-voice-bar{flex:1;height:5px;border-radius:999px;background:rgba(0,0,0,.12);overflow:hidden}
+.gc-msg.mine .gc-voice-bar{background:rgba(255,255,255,.35)}
+.gc-voice-bar i{display:block;height:100%;background:currentColor;opacity:.8}
+.gc-voice small{font-variant-numeric:tabular-nums;font-size:.75rem;opacity:.8}
+@media (prefers-reduced-motion:reduce){.gc-rec-dot{animation:none}}

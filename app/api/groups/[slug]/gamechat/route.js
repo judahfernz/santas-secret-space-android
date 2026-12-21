@@ -2,7 +2,7 @@
 import { ensureUser } from "@/lib/db";
 import { ensureGroupTables, groupBySlug, memberRow } from "@/lib/groups";
 import { route, json, fail, body } from "@/lib/util";
-import { KINDS, listChat, postChat, removeChat } from "@/lib/gamechat";
+import { KINDS, listChat, postChat, removeChat, postVoice, getVoice, VOICE_MAX_BYTES } from "@/lib/gamechat";
 
 async function gate(email, slug) {
   await ensureGroupTables();
@@ -18,12 +18,28 @@ const key = (kind, id) => KINDS.has(kind) && /^[0-9a-z-]{1,64}$/i.test(id || "")
 export const GET = route(async (request, { email, params }) => {
   const x = await gate(email, params.slug); if (x.err) return x.err;
   const u = new URL(request.url), kind = u.searchParams.get("kind"), id = u.searchParams.get("id");
+  // ?voice=ID: play a voice message (members only).
+  if (u.searchParams.get("voice")) {
+    const v = await getVoice(x.g.id, Number(u.searchParams.get("voice")));
+    if (!v) return fail("That voice message is gone.", 404);
+    return new Response(v.bytes, { headers: { "Content-Type": v.mime, "Content-Length": String(v.bytes.length), "Cache-Control": "private, max-age=86400", "Accept-Ranges": "none" } });
+  }
   if (!key(kind, id)) return fail("Which game?", 400);
   return json({ messages: await listChat(x.g.id, kind, id, Number(u.searchParams.get("after")) || 0), me: String(x.me.id) });
 }, { auth: true });
 
 export const POST = route(async (request, { email, params }) => {
   const x = await gate(email, params.slug); if (x.err) return x.err;
+  const ct = request.headers.get("content-type") || "";
+  if (ct.startsWith("audio/")) {
+    // A voice message: the recording is the request body; which game and how long are in the address.
+    const u = new URL(request.url), kind = u.searchParams.get("kind"), id = u.searchParams.get("id");
+    if (!key(kind, id)) return fail("Which game?", 400);
+    if (Number(request.headers.get("content-length") || 0) > VOICE_MAX_BYTES) return fail("That recording is too long. Keep it under 30 seconds.", 413);
+    const bytes = new Uint8Array(await request.arrayBuffer());
+    const r = await postVoice(x.g.id, kind, String(id), x.me.id, bytes, ct, u.searchParams.get("secs"));
+    return r.error ? fail(r.error, 400) : json(r);
+  }
   const b = await body(request);
   if (b.action === "remove") { const r = await removeChat(x.g.id, Number(b.id), x.me.id, x.m.role === "admin"); return r.error ? fail(r.error, 400) : json(r); }
   if (!key(b.kind, b.id)) return fail("Which game?", 400);
