@@ -18,6 +18,7 @@ import "../../components/view-edit.css";
 import Today, { GiftNotes, QotdSetting } from "../daily/Today";
 import ClaimWishBase from "../../components/ClaimWish";
 import { StatusBar, StatusRing } from "../Status";
+import { AskToJoin, JoinRequests } from "../JoinRequests";
 import dynamic from "next/dynamic";
 // 22 Dec 2026 (speed): the parts most people don't open on every visit load only when they're needed, so the group
 // page itself opens faster. Each shows a small "Loading…" for a moment the first time.
@@ -299,7 +300,9 @@ function PeopleTab({ d, reload, open, setOpen, view, setView }) {
   const relWord = (pk, kk) => { const r = d.relations.find(r => r.kind === "parent" && r.a === pk && r.b === kk); return r && ["son", "daughter"].includes(r.label) ? (r.label === "son" ? "Son" : "Daughter") : "Child"; };
   return (
     <>
-      <StatusBar d={d} />
+      {/* 22 Dec 2026 audit: a little space so "Status" doesn't sit on the scene's artwork on People. */}
+      <div style={{ paddingTop: ".6rem" }}><StatusBar d={d} /></div>
+      {d.me.role === "admin" && <JoinRequests slug={d.group.slug} onChange={reload} />}
       <div className="pseg" role="group" aria-label="Show">{views.map(([k, l]) =>
         <button key={k} type="button" aria-pressed={v === k} onClick={() => setView(k)}>{l}</button>)}</div>
       {v === "all" && <>
@@ -744,6 +747,7 @@ function HomeTab({ d, reload, setTab, onOpen, openCalendar, openTree, birthday }
       </section>
 
       <StatusBar d={d} />
+      {d.me.role === "admin" && <JoinRequests slug={d.group.slug} onChange={reload} />}
       <Today d={d} onOpen={onOpen} cel={cel} />
       <HomeCard slug={d.group.slug} />
 
@@ -947,7 +951,7 @@ function MeTab({ d, reload, session, onOpen }) {
       <section className="card g-me-wish ve-compact">
         <div><h2 style={{ margin: 0 }}>Your wishlist</h2>
           <p className="hint" style={{ margin: ".15rem 0 0" }}>{wishes ? `${wishes} ${wishes === 1 ? "wish" : "wishes"}. Everyone here can see it.` : `Empty for now. Everyone here will see it.`}</p></div>
-        <a className="btn red sm" style={{ color: "#fff" }} href="/profile#wishlist">{wishes ? "Edit" : "Start my wishlist"}</a>
+        <a className={"btn sm" + (wishes ? "" : " red")} style={wishes ? undefined : { color: "#fff" }} href="/profile#wishlist">{wishes ? "Edit" : "Start my wishlist"}</a>
       </section>
       {d.group.kind === "family" && <LookAfter d={d} reload={reload} onOpen={onOpen} />}
       <Notifications initial={session.notify} />
@@ -1072,7 +1076,9 @@ export default function GroupPage() {
       <main className={"page" + (d ? " g-app-page" : "") + (d && tab === "home" ? " g-wide" : "")}>
         {!session && <section className="card center"><p className="muted"><span className="ld-xmas">Warming up the sleigh…</span></p></section>}
         {session && !session.signedIn && <section className="card wrapped"><SignInForm next={`/g/${slug}`} title="Sign in to see this group" autoFocus /></section>}
-        {err && <section className="card"><h2>Can’t open this group</h2><p>{err}</p><a className="btn red" href="/groups">My groups</a></section>}
+        {err && <section className="card"><h2>Can’t open this group</h2><p>{err}</p>
+          {/invite-only/i.test(err) && session && session.signedIn ? <AskToJoin slug={slug} /> : null}
+          <a className={"btn" + (/invite-only/i.test(err) && session && session.signedIn ? "" : " red")} href="/groups" style={{ marginTop: ".6rem" }}>My groups</a></section>}
         {d && tab === "home" && <HomeTab d={d} reload={reload} setTab={setTab} onOpen={openPerson} openCalendar={() => showPeople("calendar")} openTree={() => showPeople("tree")} birthday={birthday} />}
         {d && tab === "chat" && <ChatTab d={d} onSeen={() => setUnread(0)} />}
         {d && tab === "games" && <GamesTab d={d} />}

@@ -60,3 +60,5 @@ select.field{appearance:auto}
 .sheet-head h3{margin:0;font-size:1.1rem}
 .toast{display:inline-flex;align-items:center;gap:10px;background:#123829;color:#FFFBF3;border:1.5px solid var(--gold,#E3B95A);border-radius:999px;padding:.6rem 1rem;font-weight:600;font-size:.95rem;box-shadow:0 10px 24px -16px rgba(0,0,0,.6)}
 .toast svg{color:var(--gold,#E3B95A)}
+/* 22 Dec 2026 audit: text-style buttons (linkbtn) get a bigger invisible tap area without moving the layout. */
+.linkbtn{padding-top:.6rem;padding-bottom:.6rem;margin-top:-.6rem;margin-bottom:-.6rem}

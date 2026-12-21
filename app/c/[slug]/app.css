@@ -125,3 +125,5 @@
 .pv-head{display:flex;align-items:center;gap:.85rem;margin-bottom:.6rem}
 .pv-head .avatar.big{width:56px;height:56px;font-size:1.15rem}
 @media (max-width:380px){.tabbar button{font-size:.68rem}.tabbar .ti{width:38px}}
+/* 22 Dec 2026 audit: on phones the date was squeezed into a narrow column beside the button; now the button drops below. */
+.card.exchange>div{min-width:12rem!important}
