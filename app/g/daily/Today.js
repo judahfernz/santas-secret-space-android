@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { api, Msg, Confirm } from "../../components/ui";
-import { TodayGame } from "../games/GamesTab";
+import { TodayGame } from "../games/TodayGame";
 import SpinBanner from "../games/SpinBanner";
 import LiveNow from "../games/LiveNow";
 import { myTz } from "../games/common";

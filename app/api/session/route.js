@@ -14,18 +14,21 @@ export const GET = route(async (request, { email, isSuper }) => {
     return json(p ? { signedIn: true, watchOnly: true, watchGroup: p.g, profile: null, wishlist: [], contests: [] } : { signedIn: false });
   }
   const u = await userByEmail(email);
-  const contests = u ? await sql`SELECT c.name, c.slug, c.status, c.exchange_date FROM entries e JOIN contests c ON c.id = e.contest_id
-                                 WHERE e.user_id = ${u.id} AND c.deleted_at IS NULL ORDER BY c.created_at DESC` : [];
-  const organizes = u ? (await sql`SELECT (SELECT count(*) FROM contests WHERE owner_id = ${u.id} AND deleted_at IS NULL)
-                                         + (SELECT count(*) FROM contest_organizers WHERE user_id = ${u.id}) AS n`)[0].n : 0;
-  const lr = u ? await langRow(u.id).catch(() => null) : null;
+  // 22 Dec 2026 (speed): this runs on every page, so its queries go out together.
+  const [contests, org, lr, skin, wishlist] = u ? await Promise.all([
+    sql`SELECT c.name, c.slug, c.status, c.exchange_date FROM entries e JOIN contests c ON c.id = e.contest_id
+                                 WHERE e.user_id = ${u.id} AND c.deleted_at IS NULL ORDER BY c.created_at DESC`,
+    sql`SELECT (SELECT count(*) FROM contests WHERE owner_id = ${u.id} AND deleted_at IS NULL)
+                                         + (SELECT count(*) FROM contest_organizers WHERE user_id = ${u.id}) AS n`,
+    langRow(u.id).catch(() => null), skinOf(u.id).catch(() => null), wishlistFor(u.id)
+  ]) : [[], [{ n: 0 }], null, null, []];
+  const organizes = org[0].n;
   return json({
     signedIn: true,
     langChoice: (lr && lr.lang) || "auto", langAuto: (lr && lr.lang_auto) || null, email, isSuper, isOrganizer: Number(organizes) > 0 || isSuper,
     profile: u ? publicProfile(u) : null,
     notify: u ? u.notify : true,
-    skin: u ? await skinOf(u.id).catch(() => null) : null,
-    wishlist: u ? await wishlistFor(u.id) : [],
+    skin, wishlist,
     contests: contests.map(c => c.status === "ended" ? { ...c, status: "locked", ended: true } : c)
   });
 });

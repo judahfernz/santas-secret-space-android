@@ -6,7 +6,6 @@ import { useParams } from "next/navigation";
 import Scene from "../../components/Scene";
 import { api, Msg, TopBar, useSession, SignInForm, Footer, WishItem, WishlistEditor, Confirm, Ico } from "../../components/ui";
 import { ProfileForm, Notifications, Fold, OrganizerLink } from "../../components/Profile";
-import Thread from "../../components/Thread";
 import { ShareButton, InvitePanel } from "../../components/Share";
 import { IconButton } from "../../components/icons";
 import { YourSpaces } from "../../components/StartMenu";
@@ -16,12 +15,17 @@ import "../groups.css";
 import "../dashboard.css";
 import "../app-tabs.css";
 import "../../components/view-edit.css";
-import GamesTab from "../games/GamesTab";
 import Today, { GiftNotes, QotdSetting } from "../daily/Today";
 import ClaimWishBase from "../../components/ClaimWish";
-import WishBuilder from "../../components/WishBuilder";
-import SkinPicker from "../../components/SkinPicker";
 import { StatusBar, StatusRing } from "../Status";
+import dynamic from "next/dynamic";
+// 22 Dec 2026 (speed): the parts most people don't open on every visit load only when they're needed, so the group
+// page itself opens faster. Each shows a small "Loading…" for a moment the first time.
+const Wait = () => <p className="muted center" style={{ padding: "1.5rem 0" }}><span className="ld-xmas">Loading…</span></p>;
+const GamesTab = dynamic(() => import("../games/GamesTab"), { ssr: false, loading: Wait });
+const Thread = dynamic(() => import("../../components/Thread"), { ssr: false, loading: Wait });
+const WishBuilder = dynamic(() => import("../../components/WishBuilder"), { ssr: false, loading: () => null });
+const SkinPicker = dynamic(() => import("../../components/SkinPicker"), { ssr: false, loading: () => null });
 
 const COLORS = ["#C0283C", "#1F5A44", "#B8892B", "#2E8A64", "#7A3B8F"];
 const first = n => String(n || "").trim().split(/\s+/)[0] || "";
