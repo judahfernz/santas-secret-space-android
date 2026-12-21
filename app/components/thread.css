@@ -57,3 +57,5 @@
 .chat-soon{margin:0 0 .6rem;text-align:center}
 @media (max-width:899px){.chat-mode .chat-soon+.card.th{height:calc(100dvh - 57px - 5.9rem - 1.6rem - 3rem - env(safe-area-inset-bottom))}}
 @media (max-width:400px){.chat-switch button{font-size:.82rem;gap:.25rem;padding:.5rem .25rem}}
+.th-cam{all:unset;box-sizing:border-box;width:42px;height:42px;flex:none;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:var(--pine,#1F5A44);color:#fff;margin-right:6px}
+.th-cam:focus-visible{outline:3px solid var(--gold,#E3B95A)}

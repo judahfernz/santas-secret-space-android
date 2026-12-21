@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.0.0",
+    "@vercel/blob": "^3.0.0",
     "jose": "^5.9.6",
     "lucide-react": "^1.94.0",
     "next": "15.5.29",

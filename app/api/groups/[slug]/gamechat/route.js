@@ -2,7 +2,7 @@
 import { ensureUser } from "@/lib/db";
 import { ensureGroupTables, groupBySlug, memberRow } from "@/lib/groups";
 import { route, json, fail, body } from "@/lib/util";
-import { KINDS, listChat, postChat, removeChat, postVoice, getVoice, VOICE_MAX_BYTES } from "@/lib/gamechat";
+import { KINDS, listChat, postChat, removeChat, postVoice, getVoice, VOICE_MAX_BYTES, postVideo } from "@/lib/gamechat";
 
 async function gate(email, slug) {
   await ensureGroupTables();
@@ -43,6 +43,7 @@ export const POST = route(async (request, { email, params }) => {
   const b = await body(request);
   if (b.action === "remove") { const r = await removeChat(x.g.id, Number(b.id), x.me.id, x.m.role === "admin"); return r.error ? fail(r.error, 400) : json(r); }
   if (!key(b.kind, b.id)) return fail("Which game?", 400);
+  if (b.action === "video") { const v = await postVideo(x.g.id, b.kind, String(b.id), x.me.id, String(b.media || "")); return v.error ? fail(v.error, 400) : json(v); }
   const r = await postChat(x.g.id, b.kind, String(b.id), x.me.id, b.text);
   return r.error ? fail(r.error, 400) : json(r);
 }, { auth: true });

@@ -4,6 +4,8 @@
 // messages are split by day, and new messages only scroll you down if you were already at the bottom.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import "./thread.css";
+import { Video } from "lucide-react";
+import { CameraSheet, VideoBubble, canRecordVideo } from "./Media";
 
 const dayKey = iso => { const d = new Date(iso); return isNaN(d) ? "" : d.toDateString(); };
 function dayLabel(iso) {
@@ -15,7 +17,10 @@ function dayLabel(iso) {
 }
 const timeOf = iso => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" }); };
 
-export default function Thread({ load, send, head, empty, chips = [], placeholder = "Write a message…", group = false, onDelete, poll = 8000, onSeen, className = "" }) {
+export default function Thread({ load, send, head, empty, chips = [], placeholder = "Write a message…", group = false, onDelete, poll = 8000, onSeen, className = "", video = null }) {
+  // video (21 Dec 2026): { slug, send(mediaId) } adds a camera button for video messages (group chat).
+  const [cam, setCam] = useState(false), [canCam, setCanCam] = useState(false);
+  useEffect(() => { setCanCam(!!video && canRecordVideo()); }, [video]);
   const [msgs, setMsgs] = useState(null);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
@@ -79,7 +84,7 @@ export default function Thread({ load, send, head, empty, chips = [], placeholde
         {group && !m.mine && <span className="th-av" style={{ background: m.color || "var(--pine)", visibility: sameRun ? "hidden" : "visible" }} aria-hidden="true">{m.initials || "?"}</span>}
         <div className="th-b">
           {!m.mine && !sameRun && m.who && <span className="th-who">{m.who}</span>}
-          {m.deleted ? <i className="th-gone">Message removed</i> : m.body}
+          {m.deleted ? <i className="th-gone">Message removed</i> : m.video ? <VideoBubble id={m.video.id} secs={m.video.secs} /> : m.body}
           <span className="th-meta"><time dateTime={m.at}>{m.pending ? "Sending…" : timeOf(m.at)}</time>
             {onDelete && (m.mine || m.canDelete) && !m.deleted && !m.pending &&
               <button type="button" className="th-del" onClick={async () => { if (window.confirm("Remove this message for everyone?")) { try { await onDelete(m.id); await refresh(); } catch (x) { setErr(x.message); } } }}>Remove</button>}
@@ -104,11 +109,13 @@ export default function Thread({ load, send, head, empty, chips = [], placeholde
       <form className="th-form" onSubmit={submit}>
         <textarea ref={boxRef} rows={1} maxLength={1000} value={text} onChange={e => setText(e.target.value)} aria-label="Message" placeholder={placeholder}
           onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && window.matchMedia("(hover:hover)").matches) { e.preventDefault(); submit(e); } }} />
+        {canCam && !text.trim() && <button type="button" className="th-cam" onClick={() => setCam(true)} aria-label="Record a video message" title="Video message"><Video size={20} aria-hidden="true" /></button>}
         <button className="th-send" disabled={busy || !text.trim()} aria-label="Send">
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12 2-12 2z" fill="currentColor" /></svg>
         </button>
       </form>
       {err && <p className="th-err" role="alert">{err}</p>}
+      {cam && video && <CameraSheet slug={video.slug} purpose="chat" title="Video message" onClose={() => setCam(false)} onSent={async m => { await video.send(m.id); stick.current = true; await refresh(); }} />}
     </section>
   );
 }

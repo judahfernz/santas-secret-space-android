@@ -1,6 +1,6 @@
 "use client";
 import { Gamepad2, Users, Network } from "lucide-react";
-import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import Scene from "../../components/Scene";
 import { api, Msg, TopBar, useSession, SignInForm, Footer, WishItem, WishlistEditor, Confirm, Ico } from "../../components/ui";
@@ -20,6 +20,7 @@ import Today, { GiftNotes, QotdSetting } from "../daily/Today";
 import ClaimWishBase from "../../components/ClaimWish";
 import WishBuilder from "../../components/WishBuilder";
 import SkinPicker from "../../components/SkinPicker";
+import { StatusBar, StatusRing } from "../Status";
 
 const COLORS = ["#C0283C", "#1F5A44", "#B8892B", "#2E8A64", "#7A3B8F"];
 const first = n => String(n || "").trim().split(/\s+/)[0] || "";
@@ -78,7 +79,7 @@ function Profile({ d, nodeKey, onBack, onOpen, reload }) {
     <section className="card wrapped">
       <button className="linkbtn" onClick={onBack}>← Everyone</button>
       <div className="row" style={{ gap: ".9rem", margin: ".6rem 0 1rem", flexWrap: "nowrap" }}>
-        <Avatar n={n} big />
+        {n.member && m ? <StatusRing slug={d.group.slug} userId={m.id}><Avatar n={n} big /></StatusRing> : <Avatar n={n} big />}
         <div><h2 style={{ margin: 0 }}>{n.name}{n.isMe ? " (you)" : ""}</h2>
           <span className="muted">{n.member ? (m.owner ? "Group owner" : m.role === "admin" ? "Group admin" : "Member") : "No account of their own"}{n.birthday ? `, birthday ${bdText(n.birthday)}` : ""}</span>
           {!n.member && n.p.carers.length > 0 && <span className="muted" style={{ display: "block" }}>Looked after by {n.p.carers.join(" and ")}</span>}
@@ -293,6 +294,7 @@ function PeopleTab({ d, reload, open, setOpen, view, setView }) {
   const relWord = (pk, kk) => { const r = d.relations.find(r => r.kind === "parent" && r.a === pk && r.b === kk); return r && ["son", "daughter"].includes(r.label) ? (r.label === "son" ? "Son" : "Daughter") : "Child"; };
   return (
     <>
+      <StatusBar d={d} />
       <div className="pseg" role="group" aria-label="Show">{views.map(([k, l]) =>
         <button key={k} type="button" aria-pressed={v === k} onClick={() => setView(k)}>{l}</button>)}</div>
       {v === "all" && <>
@@ -399,8 +401,9 @@ function ChatTab({ d, onSeen }) {
   }, [slug, d.members.length]); // eslint-disable-line react-hooks/exhaustive-deps
   const send = useCallback(body => api(`/api/groups/${slug}/chat`, { body: { body } }), [slug]);
   const del = useCallback(id => api(`/api/groups/${slug}/chat?id=${id}`, { method: "DELETE" }), [slug]);
+  const video = useMemo(() => ({ slug, send: media => api(`/api/groups/${slug}/chat`, { body: { media } }) }), [slug]);
   return (
-    <Thread group load={load} send={send} onDelete={del} onSeen={onSeen} poll={6000}
+    <Thread group load={load} send={send} onDelete={del} onSeen={onSeen} poll={6000} video={video}
       placeholder={`Message everyone in ${d.group.name}…`}
       empty={`Say hello to everyone in ${d.group.name}! Plan the gift exchange, share photos of the tree, or ask who’s bringing dessert.`}
       chips={["Hi everyone! 👋", "When are we meeting? 🎄", "Who’s bringing dessert? 🍰"]}
@@ -735,6 +738,7 @@ function HomeTab({ d, reload, setTab, onOpen, openCalendar, openTree, birthday }
         <Msg m={msg} />
       </section>
 
+      <StatusBar d={d} />
       <Today d={d} onOpen={onOpen} cel={cel} />
 
       <div className="dash-grid">
