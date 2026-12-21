@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { api } from "../../../components/ui";
 import "./cards.css";
 import { LiveItem } from "../LiveShare";
+import GameIcon from "../GameIcon";
 
 // Texas Hold'em, Blackjack (9 Dec 2026) and Roulette (15 Dec 2026) on Home and Games: a strip while a table is open or being played.
 const NAME = { holdem: "Texas Hold’em", blackjack: "Blackjack", roulette: "Roulette" };
@@ -18,7 +19,7 @@ export default function CardsBanner({ slug, share }) {
   return list.map(t => (
     <LiveItem key={t.game} share={share} slug={slug} path={t.path} game={NAME[t.game]}>
     <a className="ct-banner" href={`/g/${slug}/${t.path}`}>
-      <span className="ct-banner-ico" aria-hidden="true">{ICON[t.game]}</span>
+      <GameIcon k={t.game} />
       <span><b>{t.status === "open" ? `${t.dealer} opened a ${NAME[t.game]} table` : `${NAME[t.game]} is on: ${t.game === "roulette" ? "spin" : "hand"} ${t.hand}`}</b>
         <small>{t.players} {t.players === 1 ? "player" : "players"} at the table. {t.status === "open" ? "Sit down before the first hand!" : "Tap to join in from the next hand."}</small></span>
       <span className="btn red sm">{t.status === "open" ? "Sit down" : "Play"}</span>

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { api } from "../../../components/ui";
 import { LiveItem } from "../LiveShare";
 import "../cards/cards.css";
+import GameIcon from "../GameIcon";
 
 // Word Tiles (20 Dec 2026) on Home and Games: a strip while a table is open or being played.
 export default function TilesBanner({ slug, share }) {
@@ -17,7 +18,7 @@ export default function TilesBanner({ slug, share }) {
   return (
     <LiveItem share={share} slug={slug} path="wordtiles" game="Word Tiles">
       <a className="ct-banner" href={`/g/${slug}/wordtiles`}>
-        <span className="ct-banner-ico" aria-hidden="true">🔤</span>
+        <GameIcon k="wordtiles" />
         <span><b>{g.status === "open" ? `${g.host} opened a Word Tiles table` : `Word Tiles is on: turn ${g.turns + 1}`}</b>
           <small>{g.players} {g.players === 1 ? "player" : "players"} at the table. {g.status === "open" ? "Sit down before the start!" : "Tap to watch, or ask to join."}</small></span>
         <span className="btn red sm">{g.status === "open" ? "Sit down" : "Open"}</span>

@@ -33,3 +33,13 @@
 .g-meta{display:flex;align-items:center;justify-content:center;gap:.5rem;flex-wrap:wrap;margin-top:.3rem;font-size:1.05rem;opacity:.95}
 .g-meta > span{margin-right:.2rem}
 .scene.slim .g-meta{margin-top:.15rem}
+/* 21 Dec 2026 (Judah): members, invite and settings in one glass capsule under the group name, with room to breathe. */
+.g-meta{display:flex;width:fit-content;margin:.7rem auto 0;padding:4px 4px 4px 16px;gap:2px;border-radius:999px;background:rgba(20,58,45,.6);
+  border:1px solid rgba(227,185,90,.65);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-size:.95rem;flex-wrap:nowrap;opacity:1}
+.g-meta>span:first-child{margin-right:6px;padding-right:10px;line-height:36px;white-space:nowrap}
+.g-meta>span:first-child:only-child{margin:0;padding-right:12px}
+.g-meta>span:first-child:not(:only-child){border-right:1px solid rgba(227,185,90,.4)}
+.g-meta .ic-btn{width:36px;height:36px;min-width:36px;background:none!important;border:0!important;color:#F6E7C4;border-radius:50%}
+.g-meta .ic-btn:hover{background:rgba(255,255,255,.1)!important;color:#fff}
+.g-meta .ic-btn svg{width:19px;height:19px}
+.scene.slim .g-meta{margin-top:.55rem}

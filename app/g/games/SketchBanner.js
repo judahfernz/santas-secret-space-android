@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { api } from "../../components/ui";
 import { LiveItem } from "./LiveShare";
 import "./sketch.css";
+import GameIcon from "./GameIcon";
 
 // Sketch & Guess on Home and Games (8 Dec 2026): a strip while a game is open or being played, so nobody misses it.
 export default function SketchBanner({ slug, share }) {
@@ -17,7 +18,7 @@ export default function SketchBanner({ slug, share }) {
   return (
     <LiveItem share={share} slug={slug} path="sketch" game="Sketch & Guess">
     <a className="sk-banner" href={`/g/${slug}/sketch`}>
-      <span className="sk-banner-ico" aria-hidden="true">✏️</span>
+      <GameIcon k="sketch" />
       <span><b>{g.status === "open" ? `${g.host} opened Sketch & Guess` : `Sketch & Guess is on: turn ${g.turn} of ${g.total}`}</b>
         <small>{g.status === "open" ? `${g.players} ${g.players === 1 ? "player" : "players"} in so far. Join before it starts!` : "Tap to watch the drawing and guess."}</small></span>
       <span className="btn red sm">{g.status === "open" ? "Join" : "Play"}</span>
