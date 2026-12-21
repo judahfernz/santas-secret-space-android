@@ -1,4 +1,5 @@
 "use client";
+import { Share2 } from "lucide-react";
 // Invite and share: one button at the top of every Secret Santa and group that opens a small sheet
 // with the link, a share button (WhatsApp where the phone can't share), copy, and for group admins, invites by email.
 import { useEffect, useRef, useState } from "react";
@@ -6,7 +7,7 @@ import { createPortal } from "react-dom";
 import "./share.css";
 import { T } from "./Translator";
 
-const ShareIcon = <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6" /><circle cx="6" cy="12" r="2.6" /><circle cx="18" cy="19" r="2.6" /><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4" /></svg>;
+const ShareIcon = <Share2 size={18} aria-hidden="true" />;
 
 // 18 Dec 2026 (Judah): anything shared from inside a group (a game, a table, Tombola, a page) invites too. A link to
 // /g/<slug>/… becomes the group's join link with ?next=…, so whoever opens it joins the group and lands right there.

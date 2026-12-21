@@ -1,4 +1,5 @@
 "use client";
+import { House, Gift, MessageCircle, User, Calendar, Check, ChevronRight, Ellipsis, Gamepad2, Users, Network } from "lucide-react";
 import { syncLang } from "./Translator";
 import BrandLogo from "./Logo";
 import { StartMenu } from "./StartMenu";
@@ -390,15 +391,10 @@ export function Confirm({ children, ask, yes = "Yes", onConfirm, className = "bt
 }
 
 const SP = { fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" };
+// 21 Dec 2026: drawn from Lucide (see components/icons.js), the site's one line-icon set.
 export const Ico = {
-  home: <svg viewBox="0 0 24 24" {...SP}><path d="M3 11l9-7 9 7" /><path d="M5 10v10h14V10" /></svg>,
-  gift: <svg viewBox="0 0 24 24" {...SP}><rect x="3" y="9" width="18" height="12" rx="1.5" /><path d="M3 13h18M12 9v12M12 9c-2-5-7-4-5 0M12 9c2-5 7-4 5 0" /></svg>,
-  chat: <svg viewBox="0 0 24 24" {...SP}><path d="M4 5h16v11H9l-5 4z" /></svg>,
-  me: <svg viewBox="0 0 24 24" {...SP}><circle cx="12" cy="8" r="4" /><path d="M4 21c1-4 4-6 8-6s7 2 8 6" /></svg>,
-  cal: <svg viewBox="0 0 24 24" {...SP}><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>,
-  check: <svg viewBox="0 0 24 24" {...SP}><path d="M5 12l5 5 9-10" /></svg>,
-  chev: <svg viewBox="0 0 24 24" {...SP}><path d="M9 6l6 6-6 6" /></svg>,
-  more: <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" /></svg>
+  home: <House aria-hidden="true" />, gift: <Gift aria-hidden="true" />, chat: <MessageCircle aria-hidden="true" />, me: <User aria-hidden="true" />,
+  cal: <Calendar aria-hidden="true" />, check: <Check aria-hidden="true" />, chev: <ChevronRight aria-hidden="true" />, more: <Ellipsis aria-hidden="true" />
 };
 
 export function Confetti({ show }) {

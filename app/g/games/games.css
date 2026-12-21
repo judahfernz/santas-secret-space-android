@@ -227,3 +227,13 @@
 .gm-res li small{display:block;color:var(--muted)}
 .gm-ic{position:relative}
 .gm-dot{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:var(--holly);color:#fff;font-size:.7rem;font-weight:800;display:grid;place-items:center;box-shadow:0 0 0 2px var(--card,#fff)}
+/* 21 Dec 2026 (Judah): the Games bar blends in: translucent pine with a gold outline, plain line icons. */
+.gm-bar{background:rgba(22,63,49,.84);-webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2);border:1.5px solid var(--gold,#E3B95A);box-shadow:0 10px 24px -16px rgba(0,0,0,.6);padding:.35rem .4rem .35rem 1rem;gap:2px}
+.gm-bar h2{color:#FFF6E3}
+.gm-ic,.gm-bar .ic-btn{width:44px;height:44px;background:none;border:0;color:#F6E7C4;border-radius:12px;transition:background .15s,color .15s}
+.gm-ic:hover,.gm-bar .ic-btn:hover{background:rgba(255,255,255,.08);color:#fff}
+.gm-ic.on{background:rgba(227,185,90,.18);color:var(--gold,#E3B95A)}
+.gm-plus,.gm-plus.on{background:none;border:0;color:var(--gold,#E3B95A)}
+.gm-plus:hover{color:#FFD97A}
+.gm-bar .ic-btn svg{width:22px;height:22px}
+.gm-dot{top:4px;right:3px;box-shadow:0 0 0 2px rgba(22,63,49,1)}

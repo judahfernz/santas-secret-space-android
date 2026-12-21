@@ -10,6 +10,7 @@ import SpinBanner from "./SpinBanner";
 import LiveNow from "./LiveNow";
 import GameIcon, { GameInfo } from "./GameIcon";
 import { ShareButton } from "../../components/Share";
+import { Icon } from "../../components/icons";
 import { PartyInline } from "./party/Party";
 
 const statusText = g => g.status === "cancelled" ? "Cancelled" : g.status === "over" ? "Finished" : g.status === "upcoming" ? "Starts soon" : "Live";
@@ -30,12 +31,12 @@ export default function GamesTab({ d }) {
       {/* 21 Dec 2026 (Judah): one bar that stays at the top while you scroll: start a game (+), results, share, settings. */}
       <div className="gm-bar">
         <h2>{gamesTitle(d.group.kind)}</h2>
-        <button type="button" className={"gm-ic" + (showRes ? " on" : "")} aria-expanded={showRes} aria-label={fresh ? `Results, ${fresh} new today` : "Results"} title="Results" onClick={() => { setShowRes(!showRes); if (!showRes) { window.scrollTo({ top: 0, behavior: "smooth" }); setFresh(0); } }}>🏆{fresh > 0 && <span className="gm-dot" aria-hidden="true">{fresh}</span>}</button>
+        <button type="button" className={"gm-ic" + (showRes ? " on" : "")} aria-expanded={showRes} aria-label={fresh ? `Results, ${fresh} new today` : "Results"} title="Results" onClick={() => { setShowRes(!showRes); if (!showRes) { window.scrollTo({ top: 0, behavior: "smooth" }); setFresh(0); } }}><Icon name="trophy" size={22} />{fresh > 0 && <span className="gm-dot" aria-hidden="true">{fresh}</span>}</button>
         <ShareButton iconOnly label="Share games" heading="Play games with us" intro="Send this to anyone in the group: it opens the group’s games."
           url={typeof window !== "undefined" ? `${window.location.origin}/g/${slug}#games` : ""} text={`Come and play games with ${d.group.name} on Santa’s Secret Space`} title={gamesTitle(d.group.kind)} />
-        {d.me && d.me.role === "admin" && <a className="gm-ic" href={`/g/${slug}#manage`} aria-label="Group settings" title="Group settings">⚙️</a>}
+        {d.me && d.me.role === "admin" && <a className="gm-ic" href={`/g/${slug}#manage`} aria-label="Group settings" title="Group settings"><Icon name="settings" size={22} /></a>}
         <button type="button" className={"gm-ic gm-plus" + (making ? " on" : "")} aria-expanded={making} aria-label={making ? "Close start a game" : "Start a game"} title="Start a game"
-          onClick={() => { setMaking(!making); if (!making) window.scrollTo({ top: 0, behavior: "smooth" }); }}>{making ? "×" : "+"}</button>
+          onClick={() => { setMaking(!making); if (!making) window.scrollTo({ top: 0, behavior: "smooth" }); }}><Icon name={making ? "close" : "plus"} size={26} /></button>
       </div>
       {showRes && <RecentResults slug={slug} />}
       {making && <CreateGame d={d} onClose={() => setMaking(false)} />}

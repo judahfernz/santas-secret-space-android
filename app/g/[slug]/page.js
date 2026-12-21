@@ -1,4 +1,5 @@
 "use client";
+import { Gamepad2, Users, Network } from "lucide-react";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import Scene from "../../components/Scene";
@@ -960,9 +961,9 @@ const TI = { fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap
 const TAB_ICON = {
   home: Ico.home,
   chat: Ico.chat,
-  games: <svg viewBox="0 0 24 24" {...TI}><rect x="2.5" y="7" width="19" height="11" rx="5.5" /><path d="M7.5 10.5v4M5.5 12.5h4" /><circle cx="15.5" cy="11.5" r=".6" fill="currentColor" /><circle cx="17.5" cy="13.5" r=".6" fill="currentColor" /></svg>,
-  people: <svg viewBox="0 0 24 24" {...TI}><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5" /><circle cx="17.5" cy="9" r="2.5" /><path d="M17 14c2.4.2 4 1.8 4.5 4.5" /></svg>,
-  family: <svg viewBox="0 0 24 24" {...TI}><rect x="9" y="2.5" width="6" height="5" rx="1.2" /><rect x="3" y="16.5" width="6" height="5" rx="1.2" /><rect x="15" y="16.5" width="6" height="5" rx="1.2" /><path d="M12 7.5v4.5M6 16.5V12h12v4.5" /></svg>,
+  games: <Gamepad2 aria-hidden="true" />,
+  people: <Users aria-hidden="true" />,
+  family: <Network aria-hidden="true" />,
   birthdays: Ico.cal,
   me: Ico.me
 };
