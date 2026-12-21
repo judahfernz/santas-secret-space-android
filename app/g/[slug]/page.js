@@ -987,6 +987,8 @@ export default function GroupPage() {
     try {
       const [g, mine, extra] = await Promise.all([api(`/api/groups/${slug}`), api("/api/groups"), api(`/api/groups/${slug}/dashboard`).catch(() => null)]);
       setD({ ...g, extra }); setBirthday(mine.birthday); setErr(null);
+      // 21 Dec 2026: the app opens here next time (app/go).
+      try { if (g.group && g.group.slug) localStorage.setItem("ss-last-group", g.group.slug); } catch {}
       // An old link (before readable links) shows the readable one in the address bar.
       if (g.group && g.group.slug && g.group.slug !== slug) history.replaceState(null, "", `/g/${g.group.slug}${window.location.search}${window.location.hash}`);
     } catch (e) { setErr(e.message); }

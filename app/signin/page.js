@@ -14,7 +14,7 @@ export default function SignIn() {
   return (
     <>
       <TopBar session={session} />
-      <Scene compact><h1>Welcome back</h1><p className="lede">Sign in to see your Secret Santas, your match and your wishlist.</p></Scene>
+      <Scene compact><h1>Welcome back</h1><p className="lede">Sign in with your email to get back to your family: your groups, games, Secret Santas and wishlist.</p></Scene>
       <main className="page">
         <section className="card wrapped"><EmailVerify next={next} title="Sign in" autoFocus /></section>
       </main>

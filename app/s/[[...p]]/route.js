@@ -31,7 +31,7 @@ async function build(parts) {
 // - Sign in comes back to your groups (it used to land on the home page and looked like a refresh).
 // - Signed-in visitors see "My groups" where "Sign in" was, in the bar and the phone menu.
 // - Styles and scripts are asked for under a new version, so browsers pick up the latest ones.
-const ACCOUNT = `<script>fetch('/api/session',{credentials:'same-origin'}).then(function(r){return r.json()}).then(function(d){if(!d||!d.signedIn)return;var nb=document.documentElement.lang==='nb';document.querySelectorAll('a[href^="/signin"]').forEach(function(a){a.href='/groups';a.textContent=nb?'Mine grupper':'My groups';a.setAttribute('data-track','my-groups')})}).catch(function(){})</script>`;
+const ACCOUNT = `<script>fetch('/api/session',{credentials:'same-origin'}).then(function(r){return r.json()}).then(function(d){if(!d||!d.signedIn)return;var nb=document.documentElement.lang==='nb';document.querySelectorAll('[data-me]').forEach(function(a){a.href='/go';a.textContent=nb?'Åpne familien min':'Open my family space';a.removeAttribute('data-me');a.setAttribute('data-track','open-family')});if(matchMedia('(display-mode: standalone)').matches&&location.pathname==='/'){location.replace('/go');return}document.querySelectorAll('a[href^="/signin"]').forEach(function(a){a.href='/groups';a.textContent=nb?'Mine grupper':'My groups';a.setAttribute('data-track','my-groups')})}).catch(function(){})</script>`;
 // 18 Dec 2026: the version can be bumped from the site-art branch (pages.json ASSET_V) without a new deploy.
 const assetV = d => /^[0-9a-z]{4,20}$/.test(d?.ASSET_V || "") ? d.ASSET_V : "20261218a";
 // The link preview picture for pages that have none of their own (pages.json OG_IMAGE): the gift box opening.
