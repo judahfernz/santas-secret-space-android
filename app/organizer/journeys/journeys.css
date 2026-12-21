@@ -1,0 +1,17 @@
+/* Journeys (22 Dec 2026). */
+.jr-funnels{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.jr-funnel h3{margin:0 0 8px;font-size:1rem}
+.jr-funnel ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.jr-funnel li{display:grid;grid-template-columns:130px 1fr 44px 64px;align-items:center;gap:8px;font-size:.88rem}
+.jr-fl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jr-fb{height:12px;border-radius:6px;background:#EEE6D6;overflow:hidden}
+.jr-fb i{display:block;height:100%;background:var(--pine,#1F5A44);border-radius:6px}
+.jr-funnel b{text-align:right;font-variant-numeric:tabular-nums}
+.jr-funnel em{font-style:normal;font-size:.8rem;color:var(--muted)}
+.jr-funnel em.bad,.jr-bad{color:var(--holly,#C0283C);font-weight:700}
+.jr-sub{display:block;color:var(--muted);font-size:.78rem}
+.jr-visit{margin-bottom:16px}
+.jr-steps{list-style:none;margin:0;padding:0;max-height:520px;overflow:auto}
+.jr-steps li{display:grid;grid-template-columns:70px 24px 1fr;gap:6px;padding:6px 0;border-top:1px solid var(--line,#E6DCCB);font-size:.9rem}
+.jr-steps time{color:var(--muted);font-variant-numeric:tabular-nums}
+.jr-steps .k-error,.jr-steps .k-crash,.jr-steps .k-rage{background:#FDECEC}

@@ -5,6 +5,7 @@ import { PARTY_GAMES, DARE_PACKS } from "@/lib/partyContent";
 import { pushTo } from "@/lib/push";
 import { route, json, fail, body, baseUrl } from "@/lib/util";
 import { viewerOf } from "@/lib/watch"; // ?watch=1: the onlooker view (13 Dec 2026)
+import { step } from "@/lib/journeys";
 
 export const dynamic = "force-dynamic";
 
@@ -48,7 +49,7 @@ export const POST = route(async (request, { email, params }) => {
     if (!PARTY_GAMES[b.game]) return fail("Pick a game.");
     if (isOpen(p)) return fail(`A party game (${PARTY_GAMES[p.game].name}) is already on. Join it, or ask the host to end it.`);
     p = await createParty(g, me, b.game, { settings: b.settings, hostPlays: b.hostPlays !== false });
-    await log(g.id, me.id, "party-created", { party: p.id, game: b.game });
+    await log(g.id, me.id, "party-created", { party: p.id, game: b.game }); step(me.id, "game_created", { game: b.game });
     callEveryone(g, me, p, url, "opened").catch(() => {});
     return view();
   }
@@ -60,14 +61,16 @@ export const POST = route(async (request, { email, params }) => {
   switch (b.action) {
     case "join": r = await join(p, me); break;
     case "leave": r = await leave(p, me); break;
-    case "start": r = await start(p, me); break;
-    case "move": r = await move(p, me, String(b.move || ""), b.data || {}, host); break;
+    case "start": r = await start(p, me); if (!r.error) step(me.id, "game_started", { game: p.game }); break;
+    case "move": r = await move(p, me, String(b.move || ""), b.data || {}, host);
+      if (r && !r.error && b.move !== "tap") { const np = await currentParty(g.id); if (np && np.id === p.id && np.status === "over") step(me.id, "game_finished", { game: p.game }); }
+      break;
     case "notify": {
       const recent = await sql`SELECT 1 FROM party_log WHERE session_id = ${p.id} AND action = 'notified' AND at > now() - interval '3 minutes'`;
       if (recent.length) return fail("Everyone was just told. Try again in a few minutes.");
       r = { notified: await callEveryone(g, me, p, url, "host") }; break;
     }
-    case "end": r = await finish(p, me); await log(g.id, me.id, "party-ended", { party: p.id }); break;
+    case "end": r = await finish(p, me); step(me.id, "game_finished", { game: p.game, how: "ended" }); await log(g.id, me.id, "party-ended", { party: p.id }); break;
     default: return fail("Unknown action.");
   }
   if (r && r.error) return fail(r.error);

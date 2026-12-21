@@ -1,6 +1,7 @@
 import { sql, ensureUser, manageableContest } from "@/lib/db";
 import { ensureGroupTables, createGroup, myGroups, addMember, log, parseBirthday, birthdayDate } from "@/lib/groups";
 import { route, json, fail, body, clip } from "@/lib/util";
+import { step } from "@/lib/journeys";
 
 export const dynamic = "force-dynamic";
 
@@ -37,7 +38,7 @@ export const POST = route(async (request, { email, isSuper }) => {
     from = await manageableContest(b.fromContestId, email, isSuper);
     if (!from) return fail("You can only start from a Secret Santa you organize.");
   }
-  const g = await createGroup(name, me, b.kind);
+  const g = await createGroup(name, me, b.kind); step(me.id, "group_created");
   if (from) {
     await sql`INSERT INTO group_events (group_id, contest_id, added_by) VALUES (${g.id}, ${from.id}, ${me.id}) ON CONFLICT DO NOTHING`;
     const people = await sql`SELECT user_id FROM entries WHERE contest_id = ${from.id} AND opt_out = false`;

@@ -2,6 +2,7 @@ import { after } from "next/server";
 import { sql, ensureUser, wishlistFor } from "@/lib/db";
 import { notifyWishlistChanged } from "@/lib/notify";
 import { route, json, fail, body, clip, baseUrl } from "@/lib/util";
+import { step } from "@/lib/journeys";
 
 const prio = p => Math.min(5, Math.max(1, Math.round(Number(p) || 3)));
 const httpUrl = u => { const s = clip(u, 1000); return /^https?:\/\//i.test(s) ? s : ""; };
@@ -24,7 +25,7 @@ export const POST = route(async (request, { email }) => {
   if (surprise && (await sql`SELECT 1 FROM wishlist WHERE user_id = ${u.id} AND surprise = true`).length) return fail("You already have a Surprise me wish. Edit that one instead.");
   await sql`INSERT INTO wishlist (user_id, url, title, description, image, price, priority, surprise)
             VALUES (${u.id}, ${surprise ? "" : httpUrl(b.url)}, ${title}, ${clip(b.description, 300)}, ${surprise ? "" : httpUrl(b.image)}, ${clip(b.price, 40)}, ${prio(b.priority)}, ${surprise})`;
-  tellSanta(request, u.id);
+  tellSanta(request, u.id); step(u.id, "wish_added");
   return json({ items: await wishlistFor(u.id) });
 }, { auth: true });
 

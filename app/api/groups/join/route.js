@@ -3,6 +3,7 @@ import { hashToken } from "@/lib/secure";
 import { ensureGroupTables, addMember, memberRow, prettySlug } from "@/lib/groups";
 import { route, json, fail, body, normEmail } from "@/lib/util";
 import { ensureTempFields, applyInviteUntil } from "@/lib/tempmembers";
+import { step } from "@/lib/journeys";
 
 export const dynamic = "force-dynamic";
 
@@ -47,7 +48,7 @@ export const POST = route(async (request, { email }) => {
   if (!u.name && b.name) await sql`UPDATE users SET name = ${String(b.name).trim().slice(0, 60)} WHERE id = ${u.id} AND name = ''`;
   if (!u.name && !String(b.name || "").trim()) return fail("Add your name so everyone knows who you are.");
   if (f.kind === "invite" && f.inv.until && new Date(f.inv.until) <= new Date()) return fail("This temporary invite has already ended. Ask for a new one.");
-  await addMember(f.g.id, u.id, { via: f.kind, addedBy: f.kind === "invite" ? f.inv.invited_by : null });
+  await addMember(f.g.id, u.id, { via: f.kind, addedBy: f.kind === "invite" ? f.inv.invited_by : null }); step(u.id, "group_joined", { via: f.kind });
   if (f.kind === "invite") await sql`UPDATE group_invites SET accepted_at = now() WHERE id = ${f.inv.id}`;
   // A temporary invite makes the membership temporary; a permanent invite or the group link makes it permanent.
   await applyInviteUntil(f.g.id, u.id, f.kind === "invite" ? f.inv.until : null, f.kind === "invite" ? f.inv.invited_by : null);

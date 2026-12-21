@@ -53,6 +53,7 @@ function Sidebar({ session, info, close }) {
         {isSuper && <>
           <p className="a-label">Website</p>
           {L("/organizer/traffic", "traffic", "chart", "Traffic")}
+          {L("/organizer/journeys", "journeys", "chart", "Journeys (where people get stuck)")}
           {L("/organizer/blog", "blog", "pen", "Blog")}
           {L("/organizer/looks", "looks", "globe", "Looks")}
           <p className="a-label">Instagram</p>

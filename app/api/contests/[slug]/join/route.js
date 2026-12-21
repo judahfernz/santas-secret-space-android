@@ -1,6 +1,7 @@
 import { ensureContestGroup, syncContestMembers } from "@/lib/contestgroups";
 import { sql, contestBySlug, ensureUser, recordLeaving } from "@/lib/db";
 import { route, json, fail } from "@/lib/util";
+import { step } from "@/lib/journeys";
 
 export const POST = route(async (request, { email, params }) => {
   const c = await contestBySlug(params.slug);
@@ -10,6 +11,7 @@ export const POST = route(async (request, { email, params }) => {
   if (!u.name) return fail("Add your name in your profile first.");
   await sql`INSERT INTO entries (contest_id, user_id) VALUES (${c.id}, ${u.id})
             ON CONFLICT (contest_id, user_id) DO UPDATE SET opt_out = false`;
+  step(u.id, "santa_joined");
   // Joining a Secret Santa also puts you in its group.
   try { await ensureContestGroup(c); await syncContestMembers(c.id); } catch (e) { console.error("join group", e); }
   return json({ ok: true });

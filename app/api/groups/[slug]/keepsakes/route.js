@@ -4,6 +4,7 @@ import { ensureUser } from "@/lib/db";
 import { ensureGroupTables, groupBySlug, memberRow } from "@/lib/groups";
 import { route, json, fail, body } from "@/lib/util";
 import { keepsakeView, keepsakeSummary, addEntry, removeEntry, moveOpening } from "@/lib/keepsakes";
+import { step } from "@/lib/journeys";
 
 export const dynamic = "force-dynamic";
 async function gate(email, slug) {
@@ -26,7 +27,7 @@ export const POST = route(async (request, { email, params }) => {
   const x = await gate(email, params.slug); if (x.err) return x.err;
   const b = await body(request);
   let r;
-  if (b.action === "add") r = await addEntry(x.g, x.me, b.kind, b);
+  if (b.action === "add") { r = await addEntry(x.g, x.me, b.kind, b); if (!r.error) step(x.me.id, "keepsake_added", { kind: b.kind }); }
   else if (b.action === "remove") r = await removeEntry(x.g, x.me, b.id);
   else if (b.action === "move") r = await moveOpening(x.g, x.me, x.m.role === "admin", String(b.box || ""), b.to);
   else return fail("Unknown action.", 400);

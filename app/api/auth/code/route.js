@@ -2,6 +2,7 @@ import { sql, ensureUser } from "@/lib/db";
 import { hashToken } from "@/lib/secure";
 import { setSession } from "@/lib/session";
 import { route, json, fail, body, normEmail } from "@/lib/util";
+import { step } from "@/lib/journeys";
 
 // Checks the 6-digit code from the email. Five wrong tries and the code stops working.
 export const POST = route(async (request) => {
@@ -19,7 +20,7 @@ export const POST = route(async (request) => {
     return fail(`That code isn’t right. ${Math.max(0, 4 - t.attempts)} ${4 - t.attempts === 1 ? "try" : "tries"} left.`);
   }
   await sql`UPDATE login_tokens SET used = true WHERE token_hash = ${t.token_hash}`;
-  await ensureUser(email);
+  const u = await ensureUser(email); step(u && u.id, "signed_in", { how: "code" });
   const res = json({ ok: true });
   await setSession(res, email);
   return res;
