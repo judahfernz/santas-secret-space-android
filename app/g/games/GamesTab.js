@@ -18,8 +18,9 @@ const statusText = g => g.status === "cancelled" ? "Cancelled" : g.status === "o
 export default function GamesTab({ d }) {
   const [list, setList] = useState(null);
   const [err, setErr] = useState(null);
-  const [making, setMaking] = useState(false), [showRes, setShowRes] = useState(false);
+  const [making, setMaking] = useState(false), [showRes, setShowRes] = useState(false), [fresh, setFresh] = useState(0);
   const slug = d.group.slug;
+  useEffect(() => { api(`/api/groups/${slug}/results?hours=24`).then(r => setFresh((r.results || []).length)).catch(() => {}); }, [slug]);
   const load = () => api(`/api/groups/${slug}/games?tz=${encodeURIComponent(myTz())}`).then(r => setList(r.games)).catch(e => setErr(e.message));
   useEffect(() => { load(); }, [slug]);
   const live = (list || []).filter(g => g.status === "live" || g.status === "upcoming");
@@ -29,7 +30,7 @@ export default function GamesTab({ d }) {
       {/* 21 Dec 2026 (Judah): one bar that stays at the top while you scroll: start a game (+), results, share, settings. */}
       <div className="gm-bar">
         <h2>{gamesTitle(d.group.kind)}</h2>
-        <button type="button" className={"gm-ic" + (showRes ? " on" : "")} aria-expanded={showRes} aria-label="Results" title="Results" onClick={() => { setShowRes(!showRes); if (!showRes) window.scrollTo({ top: 0, behavior: "smooth" }); }}>🏆</button>
+        <button type="button" className={"gm-ic" + (showRes ? " on" : "")} aria-expanded={showRes} aria-label={fresh ? `Results, ${fresh} new today` : "Results"} title="Results" onClick={() => { setShowRes(!showRes); if (!showRes) { window.scrollTo({ top: 0, behavior: "smooth" }); setFresh(0); } }}>🏆{fresh > 0 && <span className="gm-dot" aria-hidden="true">{fresh}</span>}</button>
         <ShareButton iconOnly label="Share games" heading="Play games with us" intro="Send this to anyone in the group: it opens the group’s games."
           url={typeof window !== "undefined" ? `${window.location.origin}/g/${slug}#games` : ""} text={`Come and play games with ${d.group.name} on Santa’s Secret Space`} title={gamesTitle(d.group.kind)} />
         {d.me && d.me.role === "admin" && <a className="gm-ic" href={`/g/${slug}#manage`} aria-label="Group settings" title="Group settings">⚙️</a>}
@@ -38,7 +39,7 @@ export default function GamesTab({ d }) {
       </div>
       {showRes && <RecentResults slug={slug} />}
       {making && <CreateGame d={d} onClose={() => setMaking(false)} />}
-      <LiveNow slug={slug} />
+      <LiveNow slug={slug} results={false} />
       <SpinBanner slug={slug} />
       {err && <p className="msg err">{err}</p>}
       {live.map(g => <GameCard key={g.id} g={g} slug={slug} />)}

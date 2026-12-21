@@ -7,7 +7,7 @@ import "../../groups.css";
 import "./results.css";
 
 // Results (13 Dec 2026): every finished live game in the group, newest first, so anyone can look back at what happened.
-// For a day after a game ends it's also on the group's Home and Games (ResultsStrip below).
+// Since 21 Dec 2026 results are no longer listed on Home and Games: the 🏆 in the Games bar opens the latest ones (with a count of today's).
 const MEDAL = ["🥇", "🥈", "🥉"];
 const when = iso => new Date(iso).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 const day = iso => new Date(iso).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" });

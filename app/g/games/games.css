@@ -225,3 +225,5 @@
 .gm-res li{display:flex;gap:10px;align-items:flex-start}
 .gm-res li>span:first-child{font-size:1.3rem}
 .gm-res li small{display:block;color:var(--muted)}
+.gm-ic{position:relative}
+.gm-dot{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:var(--holly);color:#fff;font-size:.7rem;font-weight:800;display:grid;place-items:center;box-shadow:0 0 0 2px var(--card,#fff)}
