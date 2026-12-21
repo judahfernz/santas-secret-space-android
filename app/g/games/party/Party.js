@@ -267,3 +267,12 @@ function Rules({ p }) {
     </section>
   );
 }
+
+// 21 Dec 2026 (Judah): the party games list inside Games → Start a game, so it opens right there like Live games.
+// Starting one goes to the party page, where the game runs.
+export function PartyInline({ slug }) {
+  const { s, err, act } = useParty(slug);
+  if (err) return <p className="msg err">{err}</p>;
+  if (!s || !s.games) return <p className="muted small">Loading party games…</p>;
+  return <Picker s={s} act={act} onMade={() => { window.location.href = `/g/${slug}/party`; }} />;
+}

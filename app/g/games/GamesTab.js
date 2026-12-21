@@ -9,6 +9,8 @@ import "./results/results.css";
 import SpinBanner from "./SpinBanner";
 import LiveNow from "./LiveNow";
 import GameIcon, { GameInfo } from "./GameIcon";
+import { ShareButton } from "../../components/Share";
+import { PartyInline } from "./party/Party";
 
 const statusText = g => g.status === "cancelled" ? "Cancelled" : g.status === "over" ? "Finished" : g.status === "upcoming" ? "Starts soon" : "Live";
 
@@ -16,7 +18,7 @@ const statusText = g => g.status === "cancelled" ? "Cancelled" : g.status === "o
 export default function GamesTab({ d }) {
   const [list, setList] = useState(null);
   const [err, setErr] = useState(null);
-  const [making, setMaking] = useState(false);
+  const [making, setMaking] = useState(false), [showRes, setShowRes] = useState(false);
   const slug = d.group.slug;
   const load = () => api(`/api/groups/${slug}/games?tz=${encodeURIComponent(myTz())}`).then(r => setList(r.games)).catch(e => setErr(e.message));
   useEffect(() => { load(); }, [slug]);
@@ -24,13 +26,19 @@ export default function GamesTab({ d }) {
   const past = (list || []).filter(g => g.status === "over" || g.status === "cancelled");
   return (
     <>
-      <LiveNow slug={slug} />
-      <div className="gm-head">
+      {/* 21 Dec 2026 (Judah): one bar that stays at the top while you scroll: start a game (+), results, share, settings. */}
+      <div className="gm-bar">
         <h2>{gamesTitle(d.group.kind)}</h2>
-        <a className="gm-results" href={`/g/${slug}/results`}><span aria-hidden="true">🏆</span> Results</a>
-        {!making && <button type="button" className="gm-add" onClick={() => setMaking(true)}><span aria-hidden="true">+</span> Start a game</button>}
+        <button type="button" className={"gm-ic" + (showRes ? " on" : "")} aria-expanded={showRes} aria-label="Results" title="Results" onClick={() => { setShowRes(!showRes); if (!showRes) window.scrollTo({ top: 0, behavior: "smooth" }); }}>🏆</button>
+        <ShareButton iconOnly label="Share games" heading="Play games with us" intro="Send this to anyone in the group: it opens the group’s games."
+          url={typeof window !== "undefined" ? `${window.location.origin}/g/${slug}#games` : ""} text={`Come and play games with ${d.group.name} on Santa’s Secret Space`} title={gamesTitle(d.group.kind)} />
+        {d.me && d.me.role === "admin" && <a className="gm-ic" href={`/g/${slug}#manage`} aria-label="Group settings" title="Group settings">⚙️</a>}
+        <button type="button" className={"gm-ic gm-plus" + (making ? " on" : "")} aria-expanded={making} aria-label={making ? "Close start a game" : "Start a game"} title="Start a game"
+          onClick={() => { setMaking(!making); if (!making) window.scrollTo({ top: 0, behavior: "smooth" }); }}>{making ? "×" : "+"}</button>
       </div>
+      {showRes && <RecentResults slug={slug} />}
       {making && <CreateGame d={d} onClose={() => setMaking(false)} />}
+      <LiveNow slug={slug} />
       <SpinBanner slug={slug} />
       {err && <p className="msg err">{err}</p>}
       {live.map(g => <GameCard key={g.id} g={g} slug={slug} />)}
@@ -47,6 +55,19 @@ export default function GamesTab({ d }) {
       </a>}
       {past.length > 0 && <><h3 className="gm-sub">Earlier games</h3>{past.map(g => <GameCard key={g.id} g={g} slug={slug} small />)}</>}
     </>
+  );
+}
+
+// The 🏆 in the bar opens the last few results here; the full list is on the Results page.
+function RecentResults({ slug }) {
+  const [r, setR] = useState(null);
+  useEffect(() => { api(`/api/groups/${slug}/results`).then(x => setR((x.results || []).slice(0, 4))).catch(() => setR([])); }, [slug]);
+  return (
+    <section className="card gm-res">
+      {!r ? <p className="muted small">Loading results…</p> : !r.length ? <p className="muted small">No finished games yet. Results show here when a game ends.</p> :
+        <ul>{r.map(x => <li key={x.kind + x.id}><span aria-hidden="true">{x.emoji}</span><span><b>{x.name || x.game}</b><small>{x.headline}</small></span></li>)}</ul>}
+      <a className="btn sm" href={`/g/${slug}/results`}>See all results</a>
+    </section>
   );
 }
 
@@ -115,7 +136,7 @@ function CreateGame({ d, onClose }) {
     catch (e) { setMsg({ text: e.message, err: true }); }
   }
   useEffect(() => { if (!lineup || lineup.length !== n) suggest(); }, [n]);
-  function setKind(kind) { if (kind === "party") { window.location.href = `/g/${slug}/party`; return; } if (kind === "live") { setF({ ...f, kind }); return; } setF({ ...f, kind, rounds: kind === "advent" ? adventDays(defStart) : kind === "weekly" ? 8 : 1, startDate: kind === "advent" ? defStart : today }); setLineup(null); }
+  function setKind(kind) { if (kind === "party" || kind === "live") { setF({ ...f, kind }); return; } setF({ ...f, kind, rounds: kind === "advent" ? adventDays(defStart) : kind === "weekly" ? 8 : 1, startDate: kind === "advent" ? defStart : today }); setLineup(null); }
   async function create() {
     setBusy(true); setMsg(null);
     try {
@@ -132,7 +153,7 @@ function CreateGame({ d, onClose }) {
         {[["advent", "🗓️", "Advent calendar", "A door a day until Christmas Eve"], ["weekly", "📅", "Weekly puzzle", "One game a week, all year"], ["once", "⚡", "One-off challenge", "A single game for an occasion"], ["live", "🎟️", "Live games", "Tombola, drawing, cards and more"], ["party", "🎉", "Party games", "Ten quick, clean games for the room"]].map(([k, i, t, s]) =>
           <button key={k} role="radio" aria-checked={f.kind === k} className={f.kind === k ? "on" : ""} onClick={() => setKind(k)}><span>{i}</span><b>{t}</b><small>{s}</small></button>)}
       </div>
-      {f.kind === "live" ? <LiveGames slug={slug} family={(d.group.kind || "family") === "family"} /> : <>
+      {f.kind === "live" ? <LiveGames slug={slug} family={(d.group.kind || "family") === "family"} /> : f.kind === "party" ? <PartyInline slug={slug} /> : <>
       <label htmlFor="gm-name">Name</label>
       <input id="gm-name" maxLength={60} value={f.name} placeholder={KINDS[f.kind]} onChange={e => setF({ ...f, name: e.target.value })} />
       <div className="grid2">

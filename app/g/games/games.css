@@ -213,3 +213,15 @@
 .gm-add span{display:inline-grid;place-items:center;width:1.35rem;height:1.35rem;border-radius:50%;background:var(--holly);color:#fff;font-size:1.05rem;line-height:1}
 .gm-add:hover{border-style:solid}
 .gm-add:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+/* The Games bar (21 Dec 2026): always at the top while you scroll. */
+.gm-bar{position:sticky;top:var(--topbar-h,58px);z-index:15;display:flex;align-items:center;gap:8px;margin:.8rem 0 .6rem;padding:.45rem .5rem .45rem 1rem;background:var(--card,#fff);border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 18px -14px rgba(0,0,0,.45)}
+.gm-bar h2{flex:1;min-width:0;margin:0;font-family:var(--font-display);font-size:clamp(1.15rem,4.4vw,1.5rem);color:var(--ink,#1F2A24);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gm-ic,.gm-bar .ic-btn{all:unset;box-sizing:border-box;width:42px;height:42px;flex:none;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:var(--paper,#FBF8F1);border:1.5px solid var(--line);font-size:1.1rem;color:var(--ink)}
+.gm-ic.on{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 18%,#fff)}
+.gm-ic:focus-visible,.gm-bar .ic-btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.gm-plus{background:var(--holly);border-color:var(--holly);color:#fff;font-size:1.7rem;font-weight:700;line-height:1}
+.gm-plus.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.gm-res ul{list-style:none;margin:0 0 .6rem;padding:0;display:grid;gap:8px}
+.gm-res li{display:flex;gap:10px;align-items:flex-start}
+.gm-res li>span:first-child{font-size:1.3rem}
+.gm-res li small{display:block;color:var(--muted)}

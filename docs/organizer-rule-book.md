@@ -958,3 +958,7 @@ Added 9 Dec 2026. Ten clean, teen-friendly games the whole group plays together 
 - **Tapping a live game opens a sheet** with the icon large, a one-line hook, players and time, how it plays in three steps, and the Start button (it no longer jumps straight into the game). Party games keep their own sheet (with its clip, or the large icon).
 - Made with Higgsfield, about 35 credits in all (two Hold'em try-outs, 18 icon stills, 3 short clips), inside the 30–40 Judah set. All icons are in one small picture (/art/gi-sprite.jpg, about 270 KB) so the list loads fast; the clips are 75–205 KB each.
 - Nothing in the database changed.
+
+## The Games bar (21 Dec 2026, midday)
+- The Games tab has one bar that **stays at the top while you scroll**: the group's games title, then 🏆 (opens the last four results right there, with "See all results"), share (sends the group's games link), ⚙️ (Group settings; admins only) and a red **+** to start a game (it turns into × to close). The old "Start a game" and "Results" buttons are gone.
+- **Party games open right there** in Start a game, like Live games, instead of going to a new page. Tapping one opens its sheet; starting it takes everyone to the party page where the game runs.
