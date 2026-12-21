@@ -79,7 +79,7 @@ function Profile({ d, nodeKey, onBack, onOpen, reload }) {
       <div className="row" style={{ gap: ".9rem", margin: ".6rem 0 1rem", flexWrap: "nowrap" }}>
         <Avatar n={n} big />
         <div><h2 style={{ margin: 0 }}>{n.name}{n.isMe ? " (you)" : ""}</h2>
-          <span className="muted">{n.member ? (m.role === "admin" ? "Group admin" : "Member") : "No account of their own"}{n.birthday ? `, birthday ${bdText(n.birthday)}` : ""}</span>
+          <span className="muted">{n.member ? (m.owner ? "Group owner" : m.role === "admin" ? "Group admin" : "Member") : "No account of their own"}{n.birthday ? `, birthday ${bdText(n.birthday)}` : ""}</span>
           {!n.member && n.p.carers.length > 0 && <span className="muted" style={{ display: "block" }}>Looked after by {n.p.carers.join(" and ")}</span>}
           {annOf(d, n.key) && <span className="muted" style={{ display: "block" }}>💍 Anniversary {bdText(annOf(d, n.key))}</span>}</div>
       </div>
@@ -301,7 +301,7 @@ function PeopleTab({ d, reload, open, setOpen, view, setView }) {
           <ul className="g-rows">{nodes.filter(n => n.member).map(n => <Fragment key={n.key}><li><button className="g-row" onClick={() => setOpen(n.key)}>
             <Avatar n={n} />
             <span className="g-t"><b>{n.name}{n.isMe ? " (you)" : ""}</b>
-              <small>{[n.m.role === "admin" ? "Admin" : null, `${n.m.wishlist.length} ${n.m.wishlist.length === 1 ? "wish" : "wishes"}`, n.birthday ? `🎂 ${bdText(n.birthday)}` : null].filter(Boolean).join(", ")}</small></span>
+              <small>{[n.m.owner ? "Owner" : n.m.role === "admin" ? "Admin" : null, `${n.m.wishlist.length} ${n.m.wishlist.length === 1 ? "wish" : "wishes"}`, n.birthday ? `🎂 ${bdText(n.birthday)}` : null].filter(Boolean).join(", ")}</small></span>
           </button></li>
             {/* Their children without an account, set in a little under them; each parent's list folds */}
             {kidsOf(n.key).length > 0 && <li className="g-kid g-kidbar"><button type="button" aria-expanded={isOpen(n.key)} onClick={() => setKidOpen({ ...kidOpen, [n.key]: !isOpen(n.key) })}>
@@ -835,6 +835,21 @@ function MemberUntil({ d, m, call, busy }) {
 }
 
 // ---------- Settings (admins) ----------
+// 21 Dec 2026 (Judah): move someone who joined the wrong group straight into another group you're an admin of.
+function MoveMember({ d, m, call, busy }) {
+  const [open, setOpen] = useState(false), [groups, setGroups] = useState(null), [to, setTo] = useState("");
+  useEffect(() => { if (open && !groups) api("/api/groups").then(r => setGroups(r.groups.filter(g => g.role === "admin" && g.slug !== d.group.slug))).catch(() => setGroups([])); }, [open, groups, d.group.slug]);
+  if (!open) return <button className="btn sm" disabled={busy} onClick={() => setOpen(true)}>Move</button>;
+  const pick = groups && groups.find(g => g.slug === to);
+  return <span className="g-move">
+    {!groups ? <small className="muted">Loading your groups…</small> : !groups.length ? <small className="muted">You’re not an admin of any other group.</small> : <>
+      <select aria-label={`Move ${first(m.name)} to`} value={to} onChange={e => setTo(e.target.value)}><option value="">Move {first(m.name)} to…</option>{groups.map(g => <option key={g.slug} value={g.slug}>{g.name}</option>)}</select>
+      <Confirm disabled={busy || !to} ask={`Move ${first(m.name)} to ${pick ? pick.name : "that group"}? They’ll leave ${d.group.name} and get a notification.`} yes="Move"
+        onConfirm={() => call({ action: "move", userId: m.id, to }, `${first(m.name)} is now in ${pick ? pick.name : "the other group"}.`)}>Move</Confirm></>}
+    <button className="btn sm" onClick={() => { setOpen(false); setTo(""); }}>Cancel</button>
+  </span>;
+}
+
 function SettingsTab({ d, reload }) {
   const [name, setName] = useState(d.group.name);
   const [kind, setKind] = useState(d.group.kind);
@@ -888,15 +903,19 @@ function SettingsTab({ d, reload }) {
             <button className="btn sm" disabled={busy} onClick={() => call({ action: "unexclude", a, b })}>Remove</button>
           </div></li>)}</ul>}
           <h3 className="g-sub">Members and admins</h3>
-          <ul className="g-rows">{d.members.map(m => <li key={m.id}><div className="g-row" style={{ cursor: "default" }}>
-            <span className="g-t"><b>{m.name}{m.isMe ? " (you)" : ""}</b><small>{m.role === "admin" ? "Admin" : "Member"}{d.tempUntil && d.tempUntil[m.id] ? `, ⏳ temporary until ${untilText(d.tempUntil[m.id])}` : ""}</small></span>
+          <p className="hint" style={{ marginTop: 0 }}>The <b>owner</b> can do everything and can’t be removed; only they can hand the group over. <b>Admins</b> invite and remove people and change the group. Everyone can invite. Who runs a game is set in each game.</p>
+          <ul className="g-rows g-members">{d.members.map(m => <li key={m.id}><div className="g-row" style={{ cursor: "default" }}>
+            <span className="g-t"><b>{m.name}{m.isMe ? " (you)" : ""}</b><small>{m.owner ? "👑 Owner" : m.role === "admin" ? "Admin" : "Member"}{d.tempUntil && d.tempUntil[m.id] ? `, ⏳ temporary until ${untilText(d.tempUntil[m.id])}` : ""}</small></span>
             <span className="g-act">
-              {!m.isMe && <MemberUntil d={d} m={m} call={call} busy={busy} />}
-              <Confirm disabled={busy} danger={m.role === "admin"}
+              {!m.isMe && !m.owner && <MemberUntil d={d} m={m} call={call} busy={busy} />}
+              {!m.owner && <Confirm disabled={busy} danger={m.role === "admin"}
                 ask={m.role === "admin" ? (m.isMe ? "Stop being an admin? You’ll lose Group settings." : `Remove ${first(m.name)} as an admin?`) : `Make ${first(m.name)} an admin? They can invite, remove people and change the group.`}
                 yes={m.role === "admin" ? "Remove admin" : "Make admin"}
-                onConfirm={() => call({ action: "role", userId: m.id, role: m.role === "admin" ? "member" : "admin" }, m.role === "admin" ? `${first(m.name)} is no longer an admin.` : `${first(m.name)} is now an admin.`)}>{m.role === "admin" ? "Remove admin" : "Make admin"}</Confirm>
-              {!m.isMe && <Confirm ask={`Remove ${first(m.name)} from the group?`} yes="Remove" onConfirm={() => call({ action: "remove", userId: m.id }, "Removed. They stay in any Secret Santa they already joined.")}>Remove</Confirm>}
+                onConfirm={() => call({ action: "role", userId: m.id, role: m.role === "admin" ? "member" : "admin" }, m.role === "admin" ? `${first(m.name)} is no longer an admin.` : `${first(m.name)} is now an admin.`)}>{m.role === "admin" ? "Remove admin" : "Make admin"}</Confirm>}
+              {d.me.owner && !m.isMe && <Confirm disabled={busy} danger ask={`Hand the group over to ${first(m.name)}? They become the owner and you stay an admin. Only they can give it back.`} yes="Hand it over"
+                onConfirm={() => call({ action: "transferOwner", userId: m.id }, `${first(m.name)} now owns the group.`)}>Make owner</Confirm>}
+              {!m.isMe && !m.owner && <MoveMember d={d} m={m} call={call} busy={busy} />}
+              {!m.isMe && !m.owner && <Confirm ask={`Remove ${first(m.name)} from the group?`} yes="Remove" onConfirm={() => call({ action: "remove", userId: m.id }, "Removed. They stay in any Secret Santa they already joined.")}>Remove</Confirm>}
             </span>
           </div></li>)}</ul>
         </section>

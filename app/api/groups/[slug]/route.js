@@ -3,6 +3,8 @@ import { ensureGroupTables, groupBySlug, memberRow, groupView, sendInvite, annou
 import { route, json, fail, body, clip, normEmail, EMAIL_RE, baseUrl } from "@/lib/util";
 import { randomInt } from "@/lib/secure";
 import { setClaim } from "@/lib/wishclaims";
+import { pushTo } from "@/lib/push";
+import { addMember, ownerOf, transferOwner } from "@/lib/groups";
 import { endExpired, tempInfo, parseUntil, sendTempInvite, setMemberUntil } from "@/lib/tempmembers";
 
 export const dynamic = "force-dynamic";
@@ -33,7 +35,7 @@ export const GET = route(async (request, { email, params }) => {
 }, { auth: true });
 
 // 18 Dec 2026 (Judah): any member may invite people by email; the rest stays with admins.
-const ADMIN_ONLY = new Set(["inviteTemp", "memberUntil", "inviteGuest", "revokeInvite", "resetLink", "addEvent", "exclude", "unexclude", "role", "remove", "rename", "kind"]);
+const ADMIN_ONLY = new Set(["inviteTemp", "memberUntil", "inviteGuest", "revokeInvite", "resetLink", "addEvent", "exclude", "unexclude", "role", "remove", "move", "rename", "kind"]);
 
 export const POST = route(async (request, { email, params, isSuper }) => {
   const x = await load(params.slug, email);
@@ -44,6 +46,13 @@ export const POST = route(async (request, { email, params, isSuper }) => {
   if (ADMIN_ONLY.has(b.action) && mine.role !== "admin") return fail("Only group admins can do that.", 403);
   const UUID = /^[0-9a-f-]{36}$/i;
   const isMember = async id => UUID.test(String(id)) && !!(await memberRow(g.id, String(id)));
+  // 21 Dec 2026: the owner can't be removed, moved, made a member, timed out or leave; they hand the group over first.
+  const owner = await ownerOf(g);
+  const amOwner = String(me.id) === owner;
+  const target = b.action === "leave" ? String(me.id) : String(b.userId || "");
+  if (["remove", "move", "memberUntil", "leave"].includes(b.action) && target === owner)
+    return fail(b.action === "leave" ? "You own this group. Hand it over to someone else first (Settings → Members)." : "That’s the group’s owner. Only they can hand the group over.", 403);
+  if (b.action === "role" && target === owner && b.role !== "admin") return fail("The owner is always an admin.", 403);
 
   switch (b.action) {
     case "claim": {
@@ -156,6 +165,37 @@ export const POST = route(async (request, { email, params, isSuper }) => {
       await sql`UPDATE group_members SET left_at = now() WHERE group_id = ${g.id} AND user_id::text = ${String(target)}`;
       await log(g.id, me.id, b.action, { user: target });
       return json({ ok: true });
+    }
+    case "transferOwner": {
+      if (!amOwner && !isSuper) return fail("Only the group’s owner can hand it over.", 403);
+      if (!(await isMember(b.userId))) return fail("That person isn’t in the group.");
+      if (String(b.userId) === owner) return fail("They already own the group.");
+      await transferOwner(g, owner, String(b.userId), amOwner ? "handover" : "super-organizer");
+      await log(g.id, me.id, "owner-handover", { from: owner, to: String(b.userId) });
+      return json({ ok: true });
+    }
+    case "move": {
+      // 21 Dec 2026 (Judah): someone joined the wrong group. An admin of both groups moves them in one step: they're
+      // added to the other group and taken out of this one (kept on record, as with Remove). No new invite needed.
+      const target = String(b.userId || "");
+      const row = UUID.test(target) ? await memberRow(g.id, target) : null;
+      if (!row) return fail("That person isn’t in the group.");
+      if (target === String(me.id)) return fail("You can’t move yourself. Join the other group with its link instead.");
+      const to = await groupBySlug(String(b.to || ""));
+      if (!to || String(to.id) === String(g.id)) return fail("Pick the group to move them to.");
+      const meThere = await memberRow(to.id, me.id);
+      if (!isSuper && (!meThere || meThere.role !== "admin")) return fail("You need to be an admin of the other group too.", 403);
+      if (row.role === "admin") {
+        const admins = (await sql`SELECT count(*)::int AS n FROM group_members WHERE group_id = ${g.id} AND role = 'admin' AND left_at IS NULL`)[0].n;
+        if (admins <= 1) return fail("A group needs at least one admin.");
+      }
+      await addMember(to.id, target, { via: "moved", addedBy: me.id });
+      await sql`UPDATE group_members SET left_at = now() WHERE group_id = ${g.id} AND user_id::text = ${target}`;
+      await log(g.id, me.id, "moved-out", { user: target, to: String(to.id) });
+      await log(to.id, me.id, "moved-in", { user: target, from: String(g.id) });
+      const who = (await sql`SELECT name FROM users WHERE id = ${me.id}`)[0];
+      pushTo(target, "group_moved", { title: `You’re now in ${to.name}`, line: `${(who && who.name) || "An organizer"} moved you from ${g.name} to ${to.name}.` }, `${origin}/g/${to.slug}`).catch(() => {});
+      return json({ ok: true, to: { name: to.name, slug: to.slug } });
     }
     case "rename": {
       const name = clip(b.name, 60);

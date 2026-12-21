@@ -57,3 +57,6 @@
 .g-rows .g-row > .g-t{min-width:0;flex:1 1 auto;overflow-wrap:anywhere;word-break:break-word}
 .g-rows .g-row > .btn.sm{flex:0 0 auto}
 @media (max-width:520px){.g-rows .g-row:has(> .btn.sm + .btn.sm){flex-wrap:wrap;row-gap:.5rem}.g-rows .g-row:has(> .btn.sm + .btn.sm) > .g-t{flex-basis:100%}}
+.g-move{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
+.g-move select{max-width:200px}
+@media (max-width:640px){.g-members .g-row{flex-wrap:wrap}.g-members .g-t{flex:1 1 100%}.g-members .g-act{flex:1 1 100%;justify-content:flex-start;flex-wrap:wrap}}
