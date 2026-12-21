@@ -5,8 +5,10 @@ import { useEffect, useState, useCallback } from "react";
 import { api, Confetti } from "../../components/ui";
 import { Icon } from "../../components/icons";
 import { CameraSheet, VideoBubble, canRecordVideo } from "../../components/Media";
+import { Jar, Chest, FlipClock } from "./Art";
 import "./keepsakes.css";
 
+const shortDate = s => new Date(s + "T12:00:00Z").toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 const fmt = s => new Date(s + "T12:00:00Z").toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
 const daysTo = s => Math.max(0, Math.ceil((Date.parse(s + "T00:00:00") - Date.now()) / 864e5));
 const TEXT = {
@@ -21,7 +23,7 @@ const FOR = [["self", "For me"], ["someone", "For someone"], ["family", "For the
 
 export default function Keepsakes({ slug, kind }) {
   const T = TEXT[kind], other = kind === "capsule" ? "wishes" : "capsule";
-  const [d, setD] = useState(null), [err, setErr] = useState(""), [toast, setToast] = useState(""), [party, setParty] = useState(false);
+  const [d, setD] = useState(null), [err, setErr] = useState(""), [toast, setToast] = useState(""), [party, setParty] = useState(false), [drop, setDrop] = useState(0);
   const load = useCallback(async () => {
     try { const r = await api(`/api/groups/${slug}/keepsakes?kind=${kind}`); setD(r); setErr("");
       if (r.current && r.current.open || r.past.some(b => b.open && Date.now() - Date.parse(b.openOn) < 3 * 864e5)) setParty(true); }
@@ -30,7 +32,13 @@ export default function Keepsakes({ slug, kind }) {
   useEffect(() => { load(); }, [load]);
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(""), 2600); return () => clearTimeout(t); }, [toast]);
   async function post(body, done) {
-    try { await api(`/api/groups/${slug}/keepsakes`, { body: { kind, ...body } }); setToast(done); await load(); return true; }
+    try {
+      await api(`/api/groups/${slug}/keepsakes`, { body: { kind, ...body } }); await load();
+      // A new entry: scroll up to the jar or the capsule and watch it go in, then say so.
+      if (body.action === "add") { window.scrollTo({ top: 0, behavior: "smooth" }); setTimeout(() => setDrop(x => x + 1), 350); setTimeout(() => setToast(done), 1700); }
+      else setToast(done);
+      return true;
+    }
     catch (e) { setToast(e.message); return false; }
   }
 
@@ -46,14 +54,15 @@ export default function Keepsakes({ slug, kind }) {
 
       {opened.map(b => <Opened key={b.id} b={b} kind={kind} T={T} />)}
 
-      {c && !c.open && <section className={"ks-box " + kind}>
-        <div className="ks-art" aria-hidden="true"><span>{T.art}</span>{c.closed && <i className="ks-lock"><Icon name="lock" size={18} /></i>}</div>
-        <div className="ks-state">
-          <h2>{c.closed ? "Sealed" : "Open for you to add to"}</h2>
-          <p>{c.closed ? <>It opens for everyone on <b>{fmt(c.openOn)}</b>, in {daysTo(c.openOn)} {daysTo(c.openOn) === 1 ? "day" : "days"}.</>
-            : <>Add until <b>{fmt(c.closeOn)}</b>. It opens for everyone on <b>{fmt(c.openOn)}</b>.</>}</p>
-          <p className="ks-count"><b>{c.count}</b> {c.count === 1 ? "thing" : "things"} inside from <b>{c.people}</b> {c.people === 1 ? "person" : "people"}</p>
-        </div>
+      {c && !c.open && <section className={"ks-hero " + kind}>
+        <div className="ks-snow" aria-hidden="true" />
+        {kind === "wishes"
+          ? <Jar count={c.count} drop={drop} sealed={c.closed} label={`${c.season + 1}`} />
+          : <Chest count={c.count} drop={drop} sealed={c.closed} title={`Christmas ${c.season}`} sub={`opens ${shortDate(c.openOn)}`} />}
+        <h2>{c.closed ? (kind === "wishes" ? "The jar is sealed" : "Locked until it opens") : `${c.count} ${c.count === 1 ? (kind === "wishes" ? "wish" : "thing") : (kind === "wishes" ? "wishes" : "things")} inside`}</h2>
+        <p>{c.closed ? <>{c.count} from {c.people} {c.people === 1 ? "person" : "people"}. Nobody can look inside until <b>{fmt(c.openOn)}</b>.</>
+          : <>From {c.people} {c.people === 1 ? "person" : "people"}. Add until <b>{fmt(c.closeOn)}</b>; it opens for everyone on <b>{fmt(c.openOn)}</b>.</>}</p>
+        <FlipClock to={c.openOn} label={kind === "wishes" ? "The jar opens in" : "The capsule opens in"} />
       </section>}
 
       {c && !c.open && !c.closed && <AddForm kind={kind} T={T} slug={slug} mine={c.entries.length} limit={d.limits.per} max={d.limits.max} post={post} setToast={setToast} />}
@@ -118,7 +127,7 @@ function Entry({ e, kind, onRemove, open }) {
     <div className="ks-body">
       {kind === "wishes" && <span className="chip quiet">{e.for === "family" ? "For the family" : e.for === "someone" ? `For ${e.about || "someone"}` : open ? `For ${e.by === "You" ? "you" : e.by === "Someone" ? "themselves" : e.by}` : "For me"}</span>}
       {e.text && <p>{e.text}</p>}
-      {open && <small className="ks-by">{e.by === "You" ? "From you" : `From ${e.by}`}</small>}
+      {open && <small className="ks-by">{e.by === "You" ? "From you" : e.by === "Someone" ? "No name on this one" : `From ${e.by}`}</small>}
     </div>
     {onRemove && <button className="ic-btn on-light" onClick={onRemove} aria-label="Take this out" title="Take this out"><Icon name="delete" /></button>}
   </li>;
@@ -126,7 +135,9 @@ function Entry({ e, kind, onRemove, open }) {
 
 function Opened({ b, kind, T }) {
   return <section className={"card ks-open " + kind}>
-    <div className="ks-oh"><span className="ks-oart" aria-hidden="true">{T.art}</span><div>
+    <div className={"ks-hero open " + kind}><div className="ks-snow" aria-hidden="true" />
+      {kind === "wishes" ? <Jar count={b.count} open label={`${b.season + 1}`} /> : <Chest count={b.count} open title={`Christmas ${b.season}`} sub="opened" />}</div>
+    <div className="ks-oh"><div>
       <h2>{kind === "capsule" ? `Christmas ${b.season}, opened` : `Wishes for ${b.season + 1}`}</h2>
       <small>Opened {fmt(b.openOn)} · {b.count} {b.count === 1 ? "thing" : "things"} from {b.people} {b.people === 1 ? "person" : "people"}</small></div></div>
     {b.entries.length ? <ul className="ks-list">{b.entries.map(e => <Entry key={e.id} e={e} kind={kind} open />)}</ul> : <p className="muted">Nobody put anything in this one.</p>}

@@ -54,3 +54,11 @@
 .hk-k.lit{border-color:#FFD25E;box-shadow:0 0 0 3px rgba(227,185,90,.35)}
 .hk a:focus-visible{outline:3px solid var(--gold,#E3B95A);outline-offset:2px}
 @media (max-width:380px){.hk-two{grid-template-columns:1fr}}
+
+.ks-open .ks-hero{margin:-1.5rem -1.35rem 14px;border-radius:14px 14px 0 0;border:0}
+.hk-art{width:52px;height:56px;flex:none;display:grid;place-items:center}
+.hk-art svg{width:100%;height:100%}
+.hk-art .ka-tw,.hk-art .ks-snow{display:none}
+.hk-k .hk-t b{font-size:.95rem;white-space:nowrap}
+.hk-k{gap:8px;padding:8px 10px 8px 6px}
+.hk-k .hk-art{width:46px}

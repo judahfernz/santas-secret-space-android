@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { api } from "../../components/ui";
 import { Icon } from "../../components/icons";
+import { Jar, Chest } from "./Art";
 import "./keepsakes.css";
 
 const days = s => Math.max(0, Math.ceil((Date.parse(s + "T00:00:00") - Date.now()) / 864e5));
@@ -29,7 +30,7 @@ export default function HomeCard({ slug }) {
       <div className="hk-two">
         {[["capsule", "Time capsule", "🎁"], ["wishes", "Wishes jar", "✨"]].map(([kind, name, art]) =>
           <a key={kind} className={"glass hk-k" + (k && k[kind] && k[kind].justOpened ? " lit" : "")} href={`/g/${slug}/${kind}`}>
-            <span className="ks-oart" aria-hidden="true">{art}</span>
+            <span className="hk-art" aria-hidden="true">{kind === "wishes" ? <Jar count={k && k.wishes ? k.wishes.count : 0} /> : <Chest count={k && k.capsule ? k.capsule.count : 0} sealed={!!(k && k.capsule && k.capsule.closed)} />}</span>
             <span className="hk-t"><b>{name}</b><small>{k ? line(k[kind]) : " "}</small></span>
           </a>)}
       </div>
