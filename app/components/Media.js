@@ -45,7 +45,7 @@ export function CameraSheet({ slug, purpose, title = "Video message", allowPhoto
   async function start(face = facing) {
     stopStream(); setErr(""); setStage("starting");
     try {
-      stream.current = await navigator.mediaDevices.getUserMedia({ video: { facingMode: face, width: { ideal: 720 }, height: { ideal: 1280 }, frameRate: { ideal: 24, max: 30 } }, audio: { echoCancellation: true, noiseSuppression: true } });
+      stream.current = await navigator.mediaDevices.getUserMedia({ video: { facingMode: face, frameRate: { ideal: 24, max: 30 } }, audio: { echoCancellation: true, noiseSuppression: true } });
       if (live.current) { live.current.srcObject = stream.current; live.current.play().catch(() => {}); }
       setStage("ready");
     } catch (e) {
