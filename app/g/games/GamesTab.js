@@ -8,6 +8,7 @@ import "./game-card.css";
 import "./results/results.css";
 import SpinBanner from "./SpinBanner";
 import LiveNow from "./LiveNow";
+import GameIcon, { GameInfo } from "./GameIcon";
 
 const statusText = g => g.status === "cancelled" ? "Cancelled" : g.status === "over" ? "Finished" : g.status === "upcoming" ? "Starts soon" : "Live";
 
@@ -161,55 +162,41 @@ function CreateGame({ d, onClose }) {
 // Live games: the whole group plays together. Live Tombola (Housie), Sketch & Guess (8 Dec 2026), Texas Hold'em and Blackjack (9 Dec 2026), Roulette (15 Dec 2026), Word Tiles (20 Dec 2026) and the Daily Spin. Nothing on the Games tab
 // advertises them; they're started from here, and only show at the top of Home and Games once one is on.
 // Family groups also get Santa's Naughty List (the talking Santa), which also has its own strip on the Games tab.
+const LIVE = [
+  { k: "tombola", path: "tombola", name: "Live Tombola (Housie)", line: "Housie for the whole group: you roll, everyone sees each ball pop out live.",
+    who: "Any number", time: "20–40 min", how: ["Everyone gets tickets on their phone and numbers are marked for them.", "The caller rolls the glass globe; each ball pops up live on every phone and the TV.", "Shout first for early five, lines and full house. False calls are spotted."] },
+  { k: "sketch", path: "sketch", name: "Sketch & Guess", line: "Take turns to draw a secret word on your phone while everyone guesses. Solo or teams, Beginner or Advanced.",
+    who: "3+ players", time: "15–30 min", how: ["One person draws a secret word with their finger.", "Everyone else types guesses; the faster you guess, the more you score.", "The drawer scores too when people get it. Everyone takes a turn."] },
+  { k: "ten", path: "ten", name: "Genius 10", line: "A pass-the-phone quiz: ten answers on every card. Answer or pass before you slip up.",
+    who: "2+ players", time: "15–30 min", how: ["Each card has one question with ten right answers.", "On your turn, give an answer or pass. A wrong answer loses what you'd banked on that card.", "Kids, Family or Expert, with questions about your country."] },
+  { k: "wordtiles", path: "wordtiles", name: "Word Tiles", line: "The classic crossword tile game for 2 to 4: seven tiles each, bonus squares, every word checked as you play.",
+    who: "2–4 players", time: "45–90 min", how: ["Everyone gets 7 letter tiles; the first word covers the ★.", "Build words across and down, joined to what's there. Bonus squares double or triple.", "Use all 7 in one go for 50 extra. Highest score when the tiles run out wins."] },
+  { k: "holdem", path: "poker", name: "Texas Hold’em", line: "No-limit poker with Christmas cards and chips. You deal, and you can play too.",
+    who: "2–8 players", time: "30–60 min", how: ["Everyone gets two cards only they can see; five shared cards come out in the middle.", "Bet, call, raise or fold each round. Pretend chips, never money.", "Best five-card hand takes the pot. Bust out? The dealer can top you up."] },
+  { k: "blackjack", path: "blackjack", name: "Blackjack", line: "Everyone against the house: get closer to 21 without going over.",
+    who: "1–7 players", time: "15–30 min", how: ["Place a bet, then you and the house get two cards.", "Hit for another card or stand. Go over 21 and you bust.", "Beat the house’s total to win your bet back and more."] },
+  { k: "roulette", path: "roulette", name: "Roulette", line: "The casino wheel with chips, never money. You spin; everyone bets from their own phone.",
+    who: "Any number", time: "15–30 min", how: ["Everyone places chips on numbers, colours or groups from their phone.", "The host spins and everyone watches the ball land.", "Winning bets pay out; the biggest stack at the end wins."] },
+  { k: "spin", path: "spin", name: "Daily Spin", line: "One pull a day each, a lucky one every day and a big draw at the end.",
+    who: "Everyone", time: "10 seconds a day", how: ["Once a day, spin the prize wheel from your phone.", "Every spin is an entry; one lucky spinner wins each day.", "A big draw at the end of the run."] },
+  { k: "santa", path: "santa", name: "Santa’s Naughty List", line: "Hand your phone to a child and they talk to Santa out loud.", family: true, open: "Open",
+    who: "Kids", time: "5–10 min", how: ["Tap the microphone and hand the phone to a child.", "Santa chats back out loud and keeps their Nice list.", "You keep the Naughty list, just for grown-ups."] }
+];
+
 function LiveGames({ slug, family }) {
+  const [open, setOpen] = useState(null);
+  const g = LIVE.find(x => x.k === open);
   return (
     <div className="gm-live">
-      <a className="gm-live-pick" href={`/g/${slug}/tombola`}>
-        <span className="gm-live-ball" aria-hidden="true">90</span>
-        <span><b>Live Tombola (Housie)</b><small>Housie for the whole group: you roll, everyone sees each ball pop out live.</small></span>
-        <span className="btn red sm">Start</span>
-      </a>
-      <a className="gm-live-pick" href={`/g/${slug}/sketch`}>
-        <span className="gm-live-ball spin" aria-hidden="true">✏️</span>
-        <span><b>Sketch &amp; Guess</b><small>Take turns to draw a secret word on your phone while everyone guesses. Solo or teams, Beginner or Advanced.</small></span>
-        <span className="btn red sm">Start</span>
-      </a>
-      <a className="gm-live-pick" href={`/g/${slug}/ten`}>
-        <span className="gm-live-ball spin" aria-hidden="true">🔟</span>
-        <span><b>Genius 10</b><small>A pass-the-phone quiz: ten answers on every card. Answer or pass before you slip up. Kids, Family or Expert, with questions about your country.</small></span>
-        <span className="btn red sm">Start</span>
-      </a>
-      <a className="gm-live-pick" href={`/g/${slug}/wordtiles`}>
-        <span className="gm-live-ball spin" aria-hidden="true">🔤</span>
-        <span><b>Word Tiles</b><small>The classic crossword tile game for 2 to 4: seven tiles each, bonus squares, every word checked as you play.</small></span>
-        <span className="btn red sm">Start</span>
-      </a>
-      <a className="gm-live-pick" href={`/g/${slug}/poker`}>
-        <span className="gm-live-ball spin" aria-hidden="true">♠️</span>
-        <span><b>Texas Hold’em</b><small>No-limit poker with Christmas cards and chips. You deal, and you can play too.</small></span>
-        <span className="btn red sm">Start</span>
-      </a>
-      <a className="gm-live-pick" href={`/g/${slug}/blackjack`}>
-        <span className="gm-live-ball spin" aria-hidden="true">🃏</span>
-        <span><b>Blackjack</b><small>Everyone against the house: get closer to 21 without going over. You deal, and you can play too.</small></span>
-        <span className="btn red sm">Start</span>
-      </a>
-      <a className="gm-live-pick" href={`/g/${slug}/roulette`}>
-        <span className="gm-live-ball spin" aria-hidden="true">🎡</span>
-        <span><b>Roulette</b><small>The casino wheel with chips, never money. You spin; everyone bets from their own phone and watches the ball land.</small></span>
-        <span className="btn red sm">Start</span>
-      </a>
-      <a className="gm-live-pick" href={`/g/${slug}/spin`}>
-        <span className="gm-live-ball spin" aria-hidden="true">🎁</span>
-        <span><b>Daily Spin</b><small>One free pull a day each, a lucky one every day and a big draw at the end.</small></span>
-        <span className="btn red sm">Start</span>
-      </a>
-      {family && <a className="gm-live-pick" href={`/g/${slug}/santa`}>
-        <span className="gm-live-ball spin" aria-hidden="true">🎅</span>
-        <span><b>Santa’s Naughty List</b><small>Hand your phone to a child and they talk to Santa out loud. Santa keeps their Nice list; you keep the Naughty list.</small></span>
-        <span className="btn red sm">Open</span>
-      </a>}
+      {LIVE.filter(x => !x.family || family).map(x => <button key={x.k} type="button" className="gm-live-pick" onClick={() => setOpen(x.k)}>
+        <GameIcon k={x.k} />
+        <span><b>{x.name}</b><small>{x.line}</small></span>
+        <span className="btn red sm">{x.open || "Start"}</span>
+      </button>)}
       <p className="hint">Once a live game is on, it shows at the top of the group’s Home and Games for everyone.</p>
+      {g && <GameInfo k={g.k} name={g.name} line={g.line} tags={[g.who, g.time]} how={g.how} onClose={() => setOpen(null)}>
+        <a className="btn red wide" href={`/g/${slug}/${g.path}`}>{g.open || "Start"} {g.name}</a>
+      </GameInfo>}
     </div>
   );
 }

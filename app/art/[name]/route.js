@@ -2,6 +2,11 @@
 // The first request fetches the file; Vercel's edge then keeps it for a year.
 const H = "https://d2ol7oe51mr4n9.cloudfront.net/user_3N9ccEaW4nLx2yrEi95ux8i05RI/";
 const ART = {
+  // Game icons (21 Dec 2026): all 19 tiles in one picture, plus 3 looping icon videos. See app/g/games/GameIcon.js.
+  "gi-sprite.jpg": [H + "75f8a57d-5a94-4795-9576-296244976612.jpg", "image/jpeg"],
+  "gi-holdem.mp4": [H + "7d0235bb-f762-4efc-be48-08a309aed852.mp4", "video/mp4"],
+  "gi-tombola.mp4": [H + "a2755bef-1040-4d2d-b1d6-1f8cf04e64a2.mp4", "video/mp4"],
+  "gi-roulette.mp4": [H + "dda5bb3e-9b2b-44d2-8e2a-bd67ea48f1af.mp4", "video/mp4"],
   // Party game explainer clips (20 Dec 2026): 5-second loops, made smaller for phones (about 29 credits in all).
   "pt-mostlikely.mp4": [H + "b6f32672-9af4-41c2-a621-020eadc58b33.mp4", "video/mp4"],
   "pt-mostlikely.jpg": [H + "d2d0d89d-534b-413b-963f-8731f2bf5d8a.jpg", "image/jpeg"],

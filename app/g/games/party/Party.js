@@ -11,6 +11,7 @@ import "../howto.css";
 import "../sketch.css";
 import "../cards/cards.css";
 import "./party.css";
+import GameIcon, { hasIcon } from "../GameIcon";
 import { LiveShare } from "../LiveShare";
 import GameChat from "../GameChat";
 
@@ -94,13 +95,12 @@ function Picker({ s, act, pick, onMade }) {
   const G = s.games;
   return (
     <>
-      <ul className="pt2-list" aria-label="Party games">{ORDER.map(k => <li key={k}>
-        <button type="button" className="pt2-game" onClick={() => setGame(k)}>
-          <span className="pt2-pic" aria-hidden="true">{G[k].emoji}</span>
-          <span className="pt2-txt"><b>{G[k].name}</b><small>{SHORT[k].hook}</small>
-            <span className="pt2-tags"><i>{G[k].min > 1 ? `${G[k].min}+ players` : "Any number"}</i><i>{SHORT[k].time}</i></span></span>
-          <span className="pt2-go" aria-hidden="true">›</span>
-        </button></li>)}</ul>
+      {/* 21 Dec 2026 (Judah): the same rows and icons as the Games list. */}
+      <div className="gm-live" aria-label="Party games">{ORDER.map(k => <button key={k} type="button" className="gm-live-pick" onClick={() => setGame(k)}>
+          {hasIcon(k) ? <GameIcon k={k} /> : <span className="gm-live-ball spin" aria-hidden="true">{G[k].emoji}</span>}
+          <span><b>{G[k].name}</b><small>{SHORT[k].hook} · {G[k].min > 1 ? `${G[k].min}+ players` : "Any number"} · {SHORT[k].time}</small></span>
+          <span className="btn red sm">Play</span>
+        </button>)}</div>
       {game && <GameSheet k={game} G={G} s={s} act={act} onMade={onMade} onClose={() => setGame(null)} />}
     </>
   );
@@ -111,7 +111,7 @@ const CLIP = { mostlikely: "pt-mostlikely", never: "pt-never", charades: "pt-cha
 function Clip({ k }) {
   const [still, setStill] = useState(false);
   useEffect(() => { setStill(window.matchMedia("(prefers-reduced-motion: reduce)").matches); }, []);
-  if (!CLIP[k]) return null;
+  if (!CLIP[k]) return hasIcon(k) ? <div className="pt2-icon"><GameIcon k={k} big /></div> : null;
   const n = CLIP[k];
   return still ? <img className="pt2-clip" src={`/art/${n}.jpg`} alt="" />
     : <video className="pt2-clip" src={`/art/${n}.mp4`} poster={`/art/${n}.jpg`} autoPlay muted loop playsInline preload="metadata" aria-hidden="true" />;

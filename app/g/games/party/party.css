@@ -129,3 +129,4 @@
 .pt2-more{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px;border-radius:14px;background:var(--paper,#FBF8F1)}
 .pt-host{display:none}
 .pt2-clip{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;margin:12px 0 4px;background:var(--pine,#1F5A44)}
+.pt2-icon{display:flex;justify-content:center;margin:12px 0 4px}
