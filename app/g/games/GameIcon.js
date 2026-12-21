@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import "./game-icon.css";
+import { EVE_GAMES } from "@/lib/partyEveContent";
 
 // Game icons (21 Dec 2026, Judah): one glossy 3D tile per game, all in one picture (/art/gi-sprite.jpg, 5 across,
 // 256 px each, made with Higgsfield). Code adds a light sweep, a gentle float and sparkles. Three games also have a
@@ -10,7 +11,7 @@ import "./game-icon.css";
 const ORDER = ["holdem", "blackjack", "roulette", "tombola", "sketch", "ten", "wordtiles", "spin", "santa", "mostlikely",
   "never", "hotseat", "fib", "elf", "cards", "higherlower", "charades", "twotruths", "dares"];
 const VIDEO = { holdem: "gi-holdem", tombola: "gi-tombola", roulette: "gi-roulette" };
-export const hasIcon = k => ORDER.includes(k);
+export const hasIcon = k => ORDER.includes(k) || !!EVE_GAMES[k];
 
 export default function GameIcon({ k, big = false, play = true }) {
   const ref = useRef(null);
@@ -23,7 +24,8 @@ export default function GameIcon({ k, big = false, play = true }) {
     return () => io.disconnect();
   }, [k, still, play]);
   const i = ORDER.indexOf(k);
-  if (i < 0) return null;
+  // 22 Dec 2026: the Christmas Eve games have no painted tile yet; same frame, with their picture.
+  if (i < 0) return EVE_GAMES[k] ? <span className={"gi gi-emo" + (big ? " big" : "")} aria-hidden="true">{EVE_GAMES[k].emoji}<span className="gi-shine" /></span> : null;
   const pos = `${(i % 5) * 25}% ${Math.floor(i / 5) * (100 / 3)}%`;
   return (
     <span ref={ref} className={"gi" + (big ? " big" : "") + (still ? " still" : "")} aria-hidden="true" style={{ "--d": `${(i % 7) * -0.6}s` }}>

@@ -4,7 +4,10 @@ import { createPortal } from "react-dom";
 import Scene from "../../../components/Scene";
 import { api, Msg, Confirm, Confetti } from "../../../components/ui";
 import { Wayfinder, GroupTabLinks, groupHref } from "../../GroupNav";
-import { SCREENS } from "./PartyScreens";
+import { SCREENS as BASE_SCREENS } from "./PartyScreens";
+import { EVE_SCREENS, EVE_HOW, EVE_SHORT, EVE_ORDER, eveStep, EveMore, EveOver } from "./EveScreens";
+const SCREENS = { ...BASE_SCREENS, ...EVE_SCREENS };
+const EVE_SET = new Set(EVE_ORDER);
 import "../../groups.css";
 import "../games.css";
 import "../howto.css";
@@ -19,7 +22,7 @@ import GameChat from "../GameChat";
 // See lib/partyEngine.js for the rules. Everyone polls the party; faster while a game is on.
 const ORDER = ["mostlikely", "never", "hotseat", "fib", "elf", "twotruths", "charades", "dares", "cards", "higherlower"];
 
-const HOW = {
+const HOW_BASE = {
     mostlikely: ["A prompt appears, like “Who is most likely to become famous?”", "Everyone taps who fits best. Votes are secret until the reveal.", "Whoever gets the most votes gets a point, and so does everyone who voted for them."],
     never: ["Everyone starts with five fingers.", "A prompt appears, like “Never have I ever built a snowman.” Done it? Tap I have and lose a finger.", "The reveal shows who has and who hasn’t. Most fingers left at the end wins."],
     hotseat: ["Take turns in the hot seat. A fun question appears.", "The person in the hot seat answers out loud, truthfully or with a believable bluff, then secretly taps which.", "Everyone else guesses truth or bluff. Right guesses get a point; the hot seat gets a point for everyone fooled."],
@@ -34,7 +37,7 @@ const HOW = {
 
 // 20 Dec 2026 (Judah: "explain all the party games in a nice way, in a short way"): a one-line hook, how long a game
 // takes, and what the room does (talk, type, act), shown on each game's card and in its sheet with the three steps.
-const SHORT = {
+const SHORT_BASE = {
   mostlikely: { hook: "Vote who in the room fits the prompt.", time: "10 min", does: ["Tap to vote", "Laugh about it"] },
   never: { hook: "Lose a finger for everything you’ve done.", time: "10 min", does: ["Tap I have", "Tell the stories"] },
   hotseat: { hook: "Answer out loud: truth or bluff?", time: "15 min", does: ["Talk", "Guess"] },
@@ -47,6 +50,8 @@ const SHORT = {
   higherlower: { hook: "Higher or lower? Bank points before you’re wrong.", time: "10 min", does: ["Guess", "Bank"] }
 };
 
+const HOW = { ...HOW_BASE, ...EVE_HOW }, SHORT = { ...SHORT_BASE, ...EVE_SHORT };
+
 function useParty(slug) {
   const [s, setS] = useState(null);
   const [err, setErr] = useState(null);
@@ -54,7 +59,8 @@ function useParty(slug) {
   const act = useCallback(async b => { const r = await api(`/api/groups/${slug}/party`, { body: b }); setS(p => ({ ...(p || {}), ...r })); return r; }, [slug]);
   const live = s && s.party && s.party.status !== "over";
   useEffect(() => { load(); }, [load]);
-  useEffect(() => { const t = setInterval(() => { if (!document.hidden) load(); }, live ? 1500 : 4000); return () => clearInterval(t); }, [load, live]);
+  const racing = live && s.party.game === "race" && s.party.state && s.party.state.phase === "race";
+  useEffect(() => { const t = setInterval(() => { if (!document.hidden) load(); }, racing ? 400 : live ? 1500 : 4000); return () => clearInterval(t); }, [load, live, racing]);
   return { s, err, act };
 }
 
@@ -91,11 +97,18 @@ export default function Party({ slug, pick }) {
 // 20 Dec 2026: one calm list in the app's own look (no rainbow tiles). Tap a game for its sheet: what it is in three
 // steps, how long, what you'll do, and the settings with Start.
 function Picker({ s, act, pick, onMade }) {
-  const [game, setGame] = useState(ORDER.includes(pick) ? pick : null);
+  const [game, setGame] = useState(ORDER.includes(pick) || EVE_SET.has(pick) ? pick : null);
   const G = s.games;
   return (
     <>
       {/* 21 Dec 2026 (Judah): the same rows and icons as the Games list. */}
+      <h3 className="gm-sub">🎄 Christmas Eve games</h3>
+      <div className="gm-live" aria-label="Christmas Eve games">{EVE_ORDER.map(k => <button key={k} type="button" className="gm-live-pick" onClick={() => setGame(k)}>
+          <GameIcon k={k} />
+          <span><b>{G[k].name}</b><small>{SHORT[k].hook} · {G[k].min > 1 ? `${G[k].min}+ players` : "Any number"} · {SHORT[k].time}</small></span>
+          <span className="btn red sm">Play</span>
+        </button>)}</div>
+      <h3 className="gm-sub">🎉 Party games</h3>
       <div className="gm-live" aria-label="Party games">{ORDER.map(k => <button key={k} type="button" className="gm-live-pick" onClick={() => setGame(k)}>
           {hasIcon(k) ? <GameIcon k={k} /> : <span className="gm-live-ball spin" aria-hidden="true">{G[k].emoji}</span>}
           <span><b>{G[k].name}</b><small>{SHORT[k].hook} · {G[k].min > 1 ? `${G[k].min}+ players` : "Any number"} · {SHORT[k].time}</small></span>
@@ -123,14 +136,15 @@ function GameSheet({ k, G, s, act, onMade, onClose }) {
   const [secs, setSecs] = useState(60), [level, setLevel] = useState("beginner");
   const [packs, setPacks] = useState(["silly", "talent", "kind", "festive"]);
   const [plays, setPlays] = useState(true);
+  const [steals, setSteals] = useState(3), [finalSwap, setFinalSwap] = useState(true), [custom, setCustom] = useState(""), [pack, setPack] = useState("both"), [mins, setMins] = useState(90), [steps, setSteps] = useState(0);
   const [busy, setBusy] = useState(false), [msg, setMsg] = useState(null);
-  const ROUNDS = { mostlikely: [5, 10, 15], never: [10, 15, 25], hotseat: [1, 2, 3], fib: [4, 6, 8], elf: [2, 3, 5], higherlower: [2, 3, 5], charades: [1, 2, 3], dares: [2, 3, 5] };
-  const RLABEL = { mostlikely: "prompts", never: "prompts", hotseat: "turns each", fib: "facts", elf: "rounds", higherlower: "turns each", charades: "turns each", dares: "spins each" };
-  const DEF = { mostlikely: 10, never: 15, hotseat: 2, fib: 6, elf: 3, higherlower: 3, charades: 2, dares: 3 };
+  const ROUNDS = { oddone: [2, 3, 5], forehead: [1, 2, 3], carol: [1, 2, 3], parcel: [5, 8, 10], race: [1, 3, 5], mostlikely: [5, 10, 15], never: [10, 15, 25], hotseat: [1, 2, 3], fib: [4, 6, 8], elf: [2, 3, 5], higherlower: [2, 3, 5], charades: [1, 2, 3], dares: [2, 3, 5] };
+  const RLABEL = { oddone: "rounds", forehead: "turns each", carol: "turns each", parcel: "layers", race: "races", mostlikely: "prompts", never: "prompts", hotseat: "turns each", fib: "facts", elf: "rounds", higherlower: "turns each", charades: "turns each", dares: "spins each" };
+  const DEF = { oddone: 3, forehead: 2, carol: 2, parcel: 8, race: 3, mostlikely: 10, never: 15, hotseat: 2, fib: 6, elf: 3, higherlower: 3, charades: 2, dares: 3 };
   useEffect(() => { const e = ev => ev.key === "Escape" && onClose(); document.addEventListener("keydown", e); return () => document.removeEventListener("keydown", e); }, [onClose]);
   async function go() {
     setBusy(true); setMsg(null);
-    try { await act({ action: "create", game: k, hostPlays: plays, settings: { rounds: rounds || DEF[k], minutes, secs, level, packs } }); onMade(); }
+    try { await act({ action: "create", game: k, hostPlays: plays, settings: { rounds: rounds || DEF[k], minutes: k === "missions" ? mins : minutes, secs, level, packs, steals, final: finalSwap, custom, pack, steps } }); onMade(); }
     catch (e) { setMsg({ text: e.message, err: true }); setBusy(false); }
   }
   const chip = (on, label, onClick, key) => <button key={key} type="button" className={"sk-chip" + (on ? " on" : "")} aria-pressed={on} onClick={onClick}>{label}</button>;
@@ -148,6 +162,14 @@ function GameSheet({ k, G, s, act, onMade, onClose }) {
         {k === "elf" && <><h3 className="g-sub">Time to ask questions each round</h3><div className="ct-row">{[3, 5, 8].map(n => chip(minutes === n, `${n} minutes`, () => setMinutes(n), n))}</div></>}
         {k === "charades" && <><h3 className="g-sub">Time per turn</h3><div className="ct-row">{[45, 60, 90].map(n => chip(secs === n, `${n} seconds`, () => setSecs(n), n))}</div>
           <h3 className="g-sub">Words</h3><div className="ct-row">{[["beginner", "Easy"], ["advanced", "Harder"]].map(([v, l]) => chip(level === v, l, () => setLevel(v), v))}</div></>}
+        {k === "swap" && <><h3 className="g-sub">A gift freezes after</h3><div className="ct-row">{[2, 3, 4].map(n => chip(steals === n, `${n} steals`, () => setSteals(n), n))}</div>
+          <label className="ct-check"><input type="checkbox" checked={finalSwap} onChange={e => setFinalSwap(e.target.checked)} /> The first player gets one last swap at the end</label></>}
+        {(k === "forehead" || k === "carol") && <><h3 className="g-sub">Time per turn</h3><div className="ct-row">{[45, 60, 90].map(n => chip(secs === n, `${n} seconds`, () => setSecs(n), n))}</div></>}
+        {k === "forehead" && <><h3 className="g-sub">Add your own words (optional)</h3><textarea className="field" rows={2} value={custom} onChange={e => setCustom(e.target.value)} placeholder="Family names, in-jokes, places… separated by commas" /></>}
+        {k === "carol" && <><h3 className="g-sub">Songs</h3><div className="ct-row">{[["both", "Carols and kids’ songs"], ["carols", "Carols"], ["kids", "Kids’ songs"]].map(([v, l]) => chip(pack === v, l, () => setPack(v), v))}</div></>}
+        {k === "missions" && <><h3 className="g-sub">How long does it run?</h3><div className="ct-row">{[30, 60, 90, 120].map(n => chip(mins === n, n < 60 ? `${n} minutes` : `${n / 60} ${n === 60 ? "hour" : "hours"}`, () => setMins(n), n))}</div></>}
+        {k === "telephone" && <><h3 className="g-sub">How long is each chain?</h3><div className="ct-row">{[[0, "Everyone"], [4, "4 steps"], [6, "6 steps"]].map(([v, l]) => chip(steps === v, l, () => setSteps(v), v))}</div></>}
+        {k === "babyphoto" && <p className="muted small">Photos are only seen by people in this group, and nobody sees whose is whose until it’s guessed.</p>}
         {k === "dares" && <><h3 className="g-sub">Kinds of dares</h3><div className="ct-row">{Object.entries(s.packs).map(([v, l]) => chip(packs.includes(v), l, () => setPacks(packs.includes(v) ? packs.filter(x => x !== v) : [...packs, v]), v))}</div></>}
         {(k === "twotruths" || k === "fib") && <p className="muted small">Anything rude is blocked, and you can hide any answer someone types.</p>}
         <label className="ct-check"><input type="checkbox" checked={plays} onChange={e => setPlays(e.target.checked)} /> I’m playing too (as well as hosting)</label>
@@ -164,7 +186,7 @@ function Game({ p, act, onNew }) {
   const st = p.state, N = id => p.names[id] || "Someone";
   const run = async (b, ok) => { setMsg(null); try { const r = await act(b); if (ok) setMsg({ text: typeof ok === "function" ? ok(r) : ok }); } catch (e) { setMsg({ text: e.message, err: true }); } };
   const mv = (move, data, ok) => run({ action: "move", move, data }, ok);
-  const props = { p, st, N, mv, run };
+  const props = { p, st, N, mv, run, act };
   if (p.status === "over") return <Over {...props} onNew={onNew} />;
   return (
     <>
@@ -199,6 +221,7 @@ function Lobby({ p, st, N, run }) {
 }
 
 function Scores({ p, st, N }) {
+  if (p.game === "swap") return null;
   const rows = st.order.map(id => ({ id, n: st.scores[id] || 0 })).sort((a, b) => b.n - a.n);
   const label = p.game === "never" ? "fingers" : "pts";
   return (
@@ -216,7 +239,7 @@ function HostBar({ p, st, N, mv, run }) {
   const turnGame = ["hotseat", "cards", "higherlower", "charades", "dares"].includes(p.game);
   const live = p.status === "live";
   // The host's next step for this round, if there is one, as the one big button.
-  const step = !live ? null
+  const step = EVE_SET.has(p.game) ? eveStep(p, st, mv) : !live ? null
     : canReveal ? ["Reveal now", () => mv("reveal")]
     : p.game === "fib" && st.phase === "write" ? ["Start voting", () => mv("vote")]
     : p.game === "elf" && st.phase === "talk" ? ["Time to vote", () => mv("vote")]
@@ -234,6 +257,7 @@ function HostBar({ p, st, N, mv, run }) {
       {more && <div className="panel pt2-more">
         <button className="btn sm" onClick={() => setGive(!give)}>Give a point</button>
         {turnGame && st.turn && <Confirm className="btn sm" ask={`Skip ${N(st.turn)}’s turn?`} yes="Skip" onConfirm={() => mv("skipturn")}>Skip {N(st.turn)}’s turn</Confirm>}
+        <EveMore p={p} st={st} mv={mv} />
         {give && <div className="ct-row">{st.order.map(id => <button key={id} className="sk-chip" onClick={() => mv("award", { target: id }, `+1 for ${N(id)}`)}>+1 {N(id)}</button>)}</div>}
       </div>}
     </div>
@@ -248,8 +272,9 @@ function Over({ p, st, N, onNew }) {
   return (
     <section className="card sk-over pt-over">
       <Confetti show={party} />
-      <h2>{p.game === "cards" ? "🃏 That’s the whole deck!" : winners.length === 1 ? `🏆 ${N(winners[0].id)} wins!` : winners.length > 1 ? `🏆 A tie: ${winners.map(w => N(w.id)).join(" and ")}!` : "Game over"}</h2>
-      {p.game !== "cards" && <ol className="sk-final">{rows.map((r, i) => <li key={r.id}><span>{i + 1}</span><b>{N(r.id)}</b><em>{r.n} {p.game === "never" ? (r.n === 1 ? "finger" : "fingers") : r.n === 1 ? "point" : "points"}</em></li>)}</ol>}
+      <h2>{p.game === "swap" ? "🎁 Every gift has a home!" : p.game === "cards" ? "🃏 That’s the whole deck!" : winners.length === 1 ? `🏆 ${N(winners[0].id)} wins!` : winners.length > 1 ? `🏆 A tie: ${winners.map(w => N(w.id)).join(" and ")}!` : "Game over"}</h2>
+      {p.game !== "cards" && p.game !== "swap" && <ol className="sk-final">{rows.map((r, i) => <li key={r.id}><span>{i + 1}</span><b>{N(r.id)}</b><em>{r.n} {p.game === "never" ? (r.n === 1 ? "finger" : "fingers") : r.n === 1 ? "point" : "points"}</em></li>)}</ol>}
+      <EveOver p={p} st={st} N={N} />
       {/* 9 Dec 2026: anyone can start the next one once a game is over (it used to be the host only, which left everyone else stuck). */}
       <button className="btn red wide" onClick={onNew}>{p.isHost ? "Play another party game" : "Start a new party game"}</button>
     </section>

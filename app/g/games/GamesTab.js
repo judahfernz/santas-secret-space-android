@@ -12,6 +12,8 @@ import GameIcon, { GameInfo } from "./GameIcon";
 import { ShareButton } from "../../components/Share";
 import { Icon } from "../../components/icons";
 import { PartyInline } from "./party/Party";
+import { EVE_HOW, EVE_SHORT, EVE_ORDER } from "./party/EveScreens";
+import { EVE_GAMES } from "@/lib/partyEveContent";
 
 const statusText = g => g.status === "cancelled" ? "Cancelled" : g.status === "over" ? "Finished" : g.status === "upcoming" ? "Starts soon" : "Live";
 
@@ -206,15 +208,26 @@ const LIVE = [
     who: "Kids", time: "5–10 min", how: ["Tap the microphone and hand the phone to a child.", "Santa chats back out loud and keeps their Nice list.", "You keep the Naughty list, just for grown-ups."] }
 ];
 
+// 22 Dec 2026 (Judah): the Christmas Eve games, listed with the live games. They run on the party engine, so Start
+// opens the party page with that game picked.
+const EVE_LIVE = EVE_ORDER.map(k => ({ k, path: `party?game=${k}`, name: EVE_GAMES[k].name, line: EVE_SHORT[k].hook, eve: true,
+  who: EVE_GAMES[k].min > 1 ? `${EVE_GAMES[k].min}+ players` : "Any number", time: EVE_SHORT[k].time, how: EVE_HOW[k] }));
+
 function LiveGames({ slug, family }) {
   const [open, setOpen] = useState(null);
-  const g = LIVE.find(x => x.k === open);
+  const g = [...LIVE, ...EVE_LIVE].find(x => x.k === open);
   return (
     <div className="gm-live">
       {LIVE.filter(x => !x.family || family).map(x => <button key={x.k} type="button" className="gm-live-pick" onClick={() => setOpen(x.k)}>
         <GameIcon k={x.k} />
         <span><b>{x.name}</b><small>{x.line}</small></span>
         <span className="btn red sm">{x.open || "Start"}</span>
+      </button>)}
+      <h3 className="gm-sub">🎄 Christmas Eve games</h3>
+      {EVE_LIVE.map(x => <button key={x.k} type="button" className="gm-live-pick" onClick={() => setOpen(x.k)}>
+        <GameIcon k={x.k} />
+        <span><b>{x.name}</b><small>{x.line}</small></span>
+        <span className="btn red sm">Start</span>
       </button>)}
       <p className="hint">Once a live game is on, it shows at the top of the group’s Home and Games for everyone.</p>
       {g && <GameInfo k={g.k} name={g.name} line={g.line} tags={[g.who, g.time]} how={g.how} onClose={() => setOpen(null)}>
