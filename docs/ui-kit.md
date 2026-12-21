@@ -1,5 +1,7 @@
 # Santa's Secret Space – UI kit (v1, 18 Dec 2026)
 
+> **The design system is now the source of truth:** https://claude.ai/artifact/E6UETsXdhr655KAgmjjtpb (21 Dec 2026). It holds every token (colours, type, spacing, radii, sizes, shadows), the brand book, game-screen and kids rules, and 14 components with live previews: Button, IconButton, Chip, Card, Panel, Sheet, Toast, Input, GamesBar, LiveStrip, GameIcon, ControlRow, TabBar, Chat. Its token names match the CSS variables in app/globals.css and app/ui-kit.css. If this file and the design system disagree, the design system wins; update this file to match.
+
 One set of rules for every screen: the app (groups, Secret Santas, games, profile, organizer panel), the public
 website, and the children's games. Anything new is built from these pieces. If something new is needed, add it here
 first, then use it.

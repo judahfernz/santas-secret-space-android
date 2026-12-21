@@ -985,3 +985,12 @@ Added 9 Dec 2026. Ten clean, teen-friendly games the whole group plays together 
 - **Home page:** under "Start your Secret Santa" there's now a second big button. Signed out it says **Sign in to your family** (email sign-in, then straight into their space); signed in it says **Open my family space**.
 - **The installed app (home-screen icon) opens into the family space:** the group last opened on that phone, or their only group, or the list of their groups. Only someone with no group goes to their Secret Santa. Signed out, it goes to the sign-in page (not the marketing home page), then back in. Opening the home page inside the installed app while signed in jumps straight into the family space too.
 - "Got an invite? Find your Secret Santa" still finds a Secret Santa by email; the sign-in page now says it brings you back to your groups, games, Secret Santas and wishlist.
+
+## The design system (21 Dec 2026, evening)
+
+- Every screen follows one design system: https://claude.ai/artifact/E6UETsXdhr655KAgmjjtpb. It sets the colours and what each one is for, the fonts and text sizes, spacing, corner rounding, button and tap sizes, icons, and 14 ready-made pieces (buttons, icon buttons, chips, cards, panels, sheets, toasts, fields, the Games bar, live strips, game icons, the control row, the tab bar, chat).
+- Buttons come in three sizes: small 36px, normal 44px, big 56px. Nothing you tap is smaller than 44px (64px in children's games).
+- One red button per screen, for the main action. Gold is for celebrating, pine green for calm actions.
+- Repeat actions (share, settings, close, results) are line icons, all from one icon set. Emoji are only for content, never for buttons.
+- Every pop-up has ✕, closes with Esc, and opens where you tapped.
+- Every new screen is checked on a 390 × 844 phone, with readable contrast and reduced motion respected.
