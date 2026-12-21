@@ -80,6 +80,12 @@ export default function GroupsPage() {
             </a></li>)}</ul>
               : <p className="muted" style={{ marginTop: ".5rem" }}>You’re not in a group yet. Groups are invite-only: ask someone to send you their group link, or start your own below.</p>}
           </section>
+          {/* 21 Dec 2026: the Christmas planner covers all your groups, so it's reachable from here too. */}
+          <a className="card g-planner" href="/planner" style={{ display: "flex", alignItems: "center", gap: 12, textDecoration: "none", color: "inherit" }}>
+            <span className="g-ico" aria-hidden="true">📅</span>
+            <span className="g-t" style={{ flex: 1 }}><b>Christmas planner</b><small style={{ display: "block" }}>Gifts, plans and every Secret Santa day from all your groups, in one calendar</small></span>
+            <span aria-hidden="true">›</span>
+          </a>
           <div>
             <CreateGroup mine={mine} hasName={!!d.name} onMade={slug => { window.location.href = `/g/${slug}`; }} />
           </div>

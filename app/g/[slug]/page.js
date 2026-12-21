@@ -1,4 +1,5 @@
 "use client";
+import HomeCard from "../keepsakes/HomeCard";
 import { Gamepad2, Users, Network } from "lucide-react";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "next/navigation";
@@ -740,6 +741,7 @@ function HomeTab({ d, reload, setTab, onOpen, openCalendar, openTree, birthday }
 
       <StatusBar d={d} />
       <Today d={d} onOpen={onOpen} cel={cel} />
+      <HomeCard slug={d.group.slug} />
 
       <div className="dash-grid">
         <div>
