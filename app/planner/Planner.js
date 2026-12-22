@@ -217,13 +217,36 @@ function CalendarView({ d, month, setMonth, sel, setSel, today, xmas, byDay, onA
   );
 }
 
+// 22 Dec 2026: your Secret Santa gift's progress, the same one as on the Secret Santa page (POST /api/contests/<slug>/gift).
+// Your person sees "Your Santa has bought your gift", never who.
+const SANTA_STEPS = [["picked", "Picked"], ["bought", "Bought"], ["given", "Given"]];
+function SantaGift({ s }) {
+  const [st, setSt] = useState(s.status);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  async function set(v) {
+    const next = st === v ? null : v;
+    setBusy(true); setErr("");
+    try { const r = await api(`/api/contests/${s.slug}/gift`, { body: { status: next } }); setSt(r.status || null); }
+    catch (e) { setErr(e.message); }
+    finally { setBusy(false); }
+  }
+  return <div className="pl-santa" role="group" aria-label="Your Secret Santa gift">
+    {SANTA_STEPS.map(([k, l]) => <button key={k} type="button" disabled={busy} aria-pressed={st === k}
+      className={st === k ? "on" : SANTA_STEPS.findIndex(x => x[0] === st) > SANTA_STEPS.findIndex(x => x[0] === k) ? "past" : ""}
+      onClick={() => set(k)}>{(st === k || SANTA_STEPS.findIndex(x => x[0] === st) > SANTA_STEPS.findIndex(x => x[0] === k)) && <Icon name="check" size={14} />}{l}</button>)}
+    {err && <small className="pl-santa-err" role="alert">{err}</small>}
+  </div>;
+}
+
 function Row({ i, day, onEdit, onDone, onPick }) {
   if (i.auto) {
     const a = AUTO[i.kind] || AUTO.day;
     const inner = <><span className={"pl-ic t-" + a.tone}><Icon name={a.icon} size={18} /></span>
       <span className="pl-t"><b>{i.title}</b><small>{[day && shortDay(day), i.where, i.note].filter(Boolean).join(" · ")}</small></span>
       {i.href && <Icon name="chevron" size={18} className="pl-go" />}</>;
-    return <li className="pl-row auto">{onPick ? <button className="pl-hit" onClick={onPick}>{inner}</button> : i.href ? <a className="pl-hit" href={i.href}>{inner}</a> : <div className="pl-hit">{inner}</div>}</li>;
+    return <li className={"pl-row auto" + (i.santa ? " has-santa" : "")}>{onPick ? <button className="pl-hit" onClick={onPick}>{inner}</button> : i.href ? <a className="pl-hit" href={i.href}>{inner}</a> : <div className="pl-hit">{inner}</div>}
+      {i.santa && !onPick && <SantaGift s={i.santa} />}</li>;
   }
   const k = KINDS[i.kind] || KINDS.task;
   const sub = [day && shortDay(day), i.time, i.kind === "gift" && i.person && `for ${i.person}`, i.kind === "gift" && i.status && STATUS.find(s => s[0] === i.status)[1],
@@ -268,6 +291,12 @@ function GiftsView({ d, gifts, cur, spent, planned, act, onEdit }) {
           {planned > spent && <p className="hint">Ideas you haven’t bought yet add up to {fmtMoney(planned - spent, cur)}.</p>}
         </div>}
       </section>
+
+      {d.auto.some(a => a.santa) && <section className="card">
+        <h2 style={{ margin: 0 }}>Secret Santa</h2>
+        <p className="hint" style={{ margin: ".3rem 0 0" }}>Your person sees how far along their gift is, never who it’s from.</p>
+        <ul className="pl-list">{d.auto.filter(a => a.santa).map(a => <Row key={a.id} i={a} />)}</ul>
+      </section>}
 
       <div className="pl-steps" aria-label="Gifts by stage">{STATUS.map(([k, l]) => { const n = gifts.filter(g => g.status === k).length; const w = { idea: ["idea", "ideas"], bought: ["bought", "bought"], wrapped: ["wrapped", "wrapped"], given: ["given", "given"] }[k];
         return <span key={k} className={"chip " + (!n ? "quiet" : k === "given" ? "calm" : k === "idea" ? "quiet" : "")}>{n} {n === 1 ? w[0] : w[1]}</span>; })}</div>

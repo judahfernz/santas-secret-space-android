@@ -113,3 +113,12 @@ html.pl-sheet-open{overflow:hidden}
   .pl-cell{aspect-ratio:auto;height:64px}
   .pl-gifts,.pl-ideas{max-width:760px;margin:0 auto;width:100%}
 }
+/* 22 Dec 2026: Secret Santa gift progress on the planner item. */
+.pl-row.has-santa{flex-wrap:wrap}
+.pl-santa{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;padding:0 0 10px 52px}
+.pl-santa button{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid rgba(31,90,68,.35);color:var(--ink,#1C2B25);font-weight:700;font-size:.88rem;cursor:pointer}
+.pl-santa button.past{background:rgba(227,185,90,.18)}
+.pl-santa button.on{background:var(--gold,#E3B95A);border-color:var(--gold,#E3B95A);color:#0E2A22}
+.pl-santa button:focus-visible{outline:3px solid var(--gold,#E3B95A);outline-offset:2px}
+.pl-santa button:disabled{opacity:.6;cursor:progress}
+.pl-santa-err{flex-basis:100%;color:var(--holly,#C0283C)}

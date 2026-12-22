@@ -746,8 +746,16 @@ function HomeTab({ d, reload, setTab, onOpen, openCalendar, openTree, birthday }
         <Msg m={msg} />
       </section>
 
-      <StatusBar d={d} />
+      {/* 22 Dec 2026 (Judah): what needs you comes first: anyone asking to join (admins), then your to-dos. */}
       {d.me.role === "admin" && <JoinRequests slug={d.group.slug} onChange={reload} />}
+      {todos.length > 0 && <section className="card">
+        <h2 style={{ margin: 0 }}>Your to-dos</h2>
+        <ul className="todo">{todos.map(t => <li key={t.t}>
+          {t.href ? <a href={t.href}><span className="td-dot" aria-hidden="true" /><span className="g-t"><b>{t.t}</b><small>{t.s}</small></span><span aria-hidden="true">›</span></a>
+            : <button onClick={t.act}><span className="td-dot" aria-hidden="true" /><span className="g-t"><b>{t.t}</b><small>{t.s}</small></span><span aria-hidden="true">›</span></button>}
+        </li>)}</ul>
+      </section>}
+      <StatusBar d={d} />
       <Today d={d} onOpen={onOpen} cel={cel} />
       <HomeCard slug={d.group.slug} />
 
@@ -777,13 +785,6 @@ function HomeTab({ d, reload, setTab, onOpen, openCalendar, openTree, birthday }
           </section>}
         </div>
         <div>
-          {todos.length > 0 && <section className="card">
-            <h2 style={{ margin: 0 }}>Your to-dos</h2>
-            {todos.length ? <ul className="todo">{todos.map(t => <li key={t.t}>
-              {t.href ? <a href={t.href}><span className="td-dot" aria-hidden="true" /><span className="g-t"><b>{t.t}</b><small>{t.s}</small></span><span aria-hidden="true">›</span></a>
-                : <button onClick={t.act}><span className="td-dot" aria-hidden="true" /><span className="g-t"><b>{t.t}</b><small>{t.s}</small></span><span aria-hidden="true">›</span></button>}
-            </li>)}</ul> : null}
-          </section>}
           <section className="card">
             <div className="row between"><h2 style={{ margin: 0 }}>Coming up</h2><button className="linkbtn" onClick={openCalendar}>Calendar</button></div>
             {cel.length ? <ul className="g-rows" style={{ marginTop: ".3rem" }}>{cel.slice(0, 3).map(c => <li key={c.key}><button className="g-row" onClick={() => onOpen(c.open)}>

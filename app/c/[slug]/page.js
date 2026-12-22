@@ -17,6 +17,7 @@ import "./contest.css";
 import "./app.css";
 import "./elf.css";
 import "./nav.css";
+import { Wayfinder, GroupTabLinks, groupHref } from "../../g/GroupNav";
 
 const SP = { fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" };
 const Ico2 = {
@@ -34,7 +35,18 @@ const COLORS = ["#C0283C", "#1F5A44", "#B8892B", "#2E8A64", "#7A3B8F"];
 // Someone else's wish with Reserve / Bought. Reservations are shared with every group and Secret Santa; here others only see "Reserved".
 const ClaimWish = ({ w, slug, reload }) => <ClaimWishBase w={w} endpoint={`/api/contests/${slug}/claim`} reload={reload} />;
 const ClaimNote = ({ name }) => <p className="hint gc-note">Reserve a gift so nobody else buys the same thing. Everyone sees it’s taken, never who took it, and {name} never sees it.</p>;
-const TABS = [["home", "Home", "home"], ["wishlist", "Wishlist", "gift"], ["people", "People", "people"], ["chats", "Chats", "chat"], ["me", "Me", "me"]];
+const TABS = [["home", "Home", "home"], ["wishlist", "Wishlist", "gift"], ["people", "People", "people"], ["chats", "Secret chat", "chat"], ["me", "Me", "me"]];
+// 22 Dec 2026 (Judah: one menu). A Secret Santa that belongs to a group shows the group's own menu at the bottom, so a
+// family sees one set of tabs everywhere; the Secret Santa's own parts sit in this row at the top of its page instead.
+const SECTIONS = [["home", "Overview"], ["wishlist", "My wishlist"], ["people", "Who’s in"], ["chats", "Secret chat"], ["me", "My details"]];
+function SantaSections({ tab, setTab, unread }) {
+  return (
+    <nav className="ss-sec" aria-label="This Secret Santa">
+      {SECTIONS.map(([k, l]) => <button key={k} type="button" className={tab === k ? "on" : ""} aria-current={tab === k ? "page" : undefined} onClick={() => setTab(k)}>
+        {l}{k === "chats" && unread > 0 && <i className="tn">{unread}</i>}</button>)}
+    </nav>
+  );
+}
 const dayFmt = iso => new Date(iso + "T12:00:00").toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
 
 function useNow(ms = 30000) {
@@ -758,10 +770,13 @@ export default function ContestPage() {
       if (TABS.some(([k]) => k === h)) setTabState(h);
     };
     fromHash();
+    const fromPop = () => { if (!window.location.hash) { setPersonId(null); setTabState("home"); } else fromHash(); };
     window.addEventListener("hashchange", fromHash);
-    return () => window.removeEventListener("hashchange", fromHash);
+    window.addEventListener("popstate", fromPop);
+    return () => { window.removeEventListener("hashchange", fromHash); window.removeEventListener("popstate", fromPop); };
   }, [slug]);
-  const setTab = t => { if (t !== "people") setPersonId(null); setTabState(t); history.replaceState(null, "", t === "home" ? window.location.pathname : `#${t}`); window.scrollTo({ top: 0 }); };
+  // Each section is a step in the history, so the phone's Back button returns to the one before (22 Dec 2026).
+  const setTab = t => { if (t !== "people") setPersonId(null); setTabState(t); const url = t === "home" ? window.location.pathname : `${window.location.pathname}#${t}`; if (url !== window.location.pathname + window.location.hash) history.pushState(null, "", url); window.scrollTo({ top: 0 }); };
 
   const celebrate = () => { setParty(true); chime(); setTimeout(() => setParty(false), 3500); };
   const load = useCallback(async () => {
@@ -798,12 +813,13 @@ export default function ContestPage() {
     <ShownCtx.Provider value={shown}>
     <div className={"contest-page" + (member ? " app" : "") + (member && tab === "chats" ? " chat-mode" : "")}>
       <ContestBar slug={slug} signedIn={data ? data.signedIn : null} member={member} />
+      {member && data.group && <Wayfinder crumbs={[{ label: data.group.name, href: groupHref(data.group.slug), back: data.group.name }, { label: c ? c.name : "Secret Santa" }]} />}
       <Confetti show={party} />
       <Scene compact slim={member && tab !== "home"}>
         {c && <span className="invited">{member ? (c.status === "ended" ? "It’s a wrap 🎉" : open ? "Secret Santa" : "Names are drawn 🎁") : open ? (c.organizer ? `${c.organizer} invited you to` : "You’re invited to") : "Secret Santa"}</span>}
         <h1>{c ? c.name : err ? "Secret Santa" : "…"}</h1>
         {c && facts.length > 0 && <p className="factline">{facts.join(" · ")}</p>}
-        {c && member && data.group && <a className="group-pill" style={{ display: "inline-block", marginTop: 8, padding: "6px 14px", borderRadius: 999, background: "rgba(255,255,255,.16)", border: "1px solid rgba(255,255,255,.35)", color: "inherit", fontSize: ".9rem", textDecoration: "none" }} href={`/g/${data.group.slug}`}>👪 Group: <b>{data.group.name}</b></a>}
+        {/* The group is reached from the bar at the top and the menu at the bottom (22 Dec 2026). */}
         {c && !member && <Faces faces={data.faces} count={data.count} />}
         {c && open && member && <ShareButton label="Invite people" heading={`Invite people to ${c.name}`}
           intro="Anyone with this link can join until names are drawn. Send it only to people you want in."
@@ -811,8 +827,9 @@ export default function ContestPage() {
           url={`${typeof window !== "undefined" ? window.location.origin : ""}/c/${slug}`} />}
       </Scene>
 
-      {member && <TabBar tab={tab} setTab={setTab} unread={unread} />}
+      {member && (data.group ? <GroupTabLinks slug={data.group.slug} active="home" /> : <TabBar tab={tab} setTab={setTab} unread={unread} />)}
       <main className={"page" + (member ? " app-page" : "")}>
+        {member && data.group && <SantaSections tab={tab} setTab={setTab} unread={unread} />}
         {err && <section className="card"><h2>Hmm, no sleigh here</h2><p>{err}</p><a className="btn red" href="/">Go to the home page</a></section>}
         {!data && !err && <section className="card center"><p className="muted"><span className="ld-xmas">Warming up the sleigh…</span></p></section>}
 
