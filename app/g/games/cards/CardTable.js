@@ -196,6 +196,7 @@ function Table({ t, game, act }) {
     <>
       <div className={"ct-bar" + (fs.on ? " fs" : "")}>
         <b className="ct-bar-t">{t.name}{t.handN ? <small> · {ROUND[game]} {t.handN}</small> : ""}</b>
+        {game === "holdem" && <button type="button" className="ct-ic" aria-label="Last hands" onClick={() => setPast(true)}>🕘</button>}
         <button type="button" className={"ct-ic" + (slow ? " dot" : "")} aria-haspopup="dialog" aria-label={slow ? `Table menu: waiting on ${waitName}` : "Table menu"} onClick={() => setMenu(true)}>☰</button>
         <button type="button" className="ct-ic" aria-label={fs.on ? "Exit full screen" : "Full screen"} onClick={fs.toggle}>{fs.on ? "✕" : "⛶"}</button>
       </div>
@@ -227,7 +228,7 @@ function Table({ t, game, act }) {
         {t.isDealer && !handOn && game === "roulette" && <div className="ct-dealbar">
           <button className="btn red wide ct-deal" onClick={() => run({ action: "deal" })}>{t.handN ? "Open bets for the next spin" : "Open bets for the first spin"}</button>
         </div>}
-        {(t.isDealer || t.canDeal) && !handOn && game !== "roulette" && <div className="ct-dealbar">
+        {(t.isDealer || t.canDeal) && !handOn && game !== "roulette" && !(game === "holdem" && t.seated) && <div className="ct-dealbar">
           <button className="btn red wide ct-deal" onClick={() => run({ action: "deal" })}>{t.handN ? "Deal the next hand" : "Deal the first hand"}</button>
           {!t.isDealer && <small>You have the dealer button, so you can deal.</small>}
           {game === "blackjack" && <small>{bets} {bets === 1 ? "player has" : "players have"} a bet down</small>}
@@ -540,13 +541,19 @@ const Blinds = ({ t }) => <p className="ct-blinds">Blinds {t.sb} / {t.bb} · Eve
 
 function HoldemMine({ t, run }) {
   const h = t.hand;
+  // Between hands, whoever can deal gets "Deal" in the betting row's place, so the row never comes and goes.
+  const canDeal = (t.isDealer || t.canDeal) && !(h && !h.done);
+  const dealRow = canDeal && <div className="ct-act-row ct-dealrow"><button className="btn red ct-deal" onClick={() => run({ action: "deal" })}>{t.handN ? "Deal the next hand" : "Deal the first hand"}</button></div>;
   const me = h && h.players.find(p => p.id === t.players.find(x => x.me).id);
   const L = h && h.legal;
   const [to, setTo] = useState(0);
   const [raising, setRaising] = useState(false);
   useEffect(() => { if (L) setTo(L.minTo); setRaising(false); }, [L && L.minTo, h && h.n, h && h.street]);
   useTurnAlert(!!L, h ? `${h.n}-${h.street}-${h.currentBet}-${(h.log || []).length}` : "");
-  if (!h || !me) return <section className="card ct-mine"><p className="muted">{h && !h.done ? "You’ll be dealt in from the next hand." : "Your cards show here when the hand is dealt."}</p></section>;
+  // 23 Dec 2026 (Judah): this panel keeps the same height whether or not it's your turn, so the table above never
+  // grows and shrinks. The betting row is always there (greyed out until your turn); raising opens over the table.
+  if (!h || !me) return <section className="card ct-mine ct-steady"><div className="ct-mine-top"><p className="muted ct-mine-wait">{h && !h.done ? "You’ll be dealt in from the next hand." : "Your cards show here when the hand is dealt."}</p></div>
+    {dealRow || <div className="ct-act-row three ct-idle" aria-hidden="true"><button className="btn" disabled tabIndex={-1}>Fold</button><button className="btn green" disabled tabIndex={-1}>Check</button><button className="btn red" disabled tabIndex={-1}>Bet</button></div>}</section>;
   const pot = h.pot;
   const clamp = v => Math.max(L.minTo, Math.min(L.maxTo, Math.round(v)));
   const step = Math.max(1, t.bb || 1);
@@ -555,12 +562,11 @@ function HoldemMine({ t, run }) {
   // After the hand, anyone whose cards stayed hidden (folded, or won without a showdown, or lost) may show them (19 Dec 2026).
   const canShow = h.done && !h.cancelled && !me.shown;
   return (
-    <section className={"card ct-mine" + (L ? " myturn" : "")}>
-      {L && <p className="ct-yourturn" role="status">Your turn{L.toCall ? `: ${L.toCall.toLocaleString()} to call` : ""}</p>}
+    <section className={"card ct-mine ct-steady" + (L ? " myturn" : "")}>
       <div className="ct-mine-top">
         {canShow ? <button type="button" className="ct-mine-cards ct-showme" onClick={() => run({ action: "show" })} aria-label="Show my cards to everyone">{me.cards.map((c, i) => <PlayingCard key={i} c={c} size="lg" />)}<span className="ct-showme-l">Tap to show everyone</span></button>
           : <div className="ct-mine-cards">{me.cards.map((c, i) => <PlayingCard key={i} c={c} size="lg" delay={i * 120} />)}{h.done && me.shown && !h.cancelled && <span className="ct-shown-note">Everyone can see these</span>}</div>}
-        <div className="ct-mine-info"><ChipStack amount={me.stack} max={6} size={24} /><small>{me.folded ? "You folded" : me.allin ? "You’re all in" : L ? `${me.stack.toLocaleString()} chips` : h.done ? "Hand over" : `Waiting for ${(h.players.find(p => p.id === h.toAct) || {}).name || "the others"}`}</small>
+        <div className="ct-mine-info"><ChipStack amount={me.stack} max={6} size={24} /><small className={L ? "ct-turn-l" : ""} role={L ? "status" : undefined}>{me.folded ? "You folded" : me.allin ? "You’re all in" : L ? `Your turn${L.toCall ? `: ${L.toCall.toLocaleString()} to call` : ""}` : h.done ? "Hand over" : `Waiting for ${(h.players.find(p => p.id === h.toAct) || {}).name || "the others"}`}</small>
           {me.best && <em>{me.best.name}</em>}</div>
       </div>
       {L && raising && L.canRaise && <div className="ct-raise">
@@ -571,6 +577,8 @@ function HoldemMine({ t, run }) {
           <Stepper label="More" onStep={() => setTo(v => clamp(v + step))} disabled={to >= L.maxTo}>+</Stepper>
         </div>
       </div>}
+      {!L && dealRow}
+      {!L && !dealRow && <div className="ct-act-row three ct-idle" aria-hidden="true"><button className="btn" disabled tabIndex={-1}>Fold</button><button className="btn green" disabled tabIndex={-1}>{h.currentBet ? "Call" : "Check"}</button><button className="btn red" disabled tabIndex={-1}>{h.currentBet ? "Raise" : "Bet"}</button></div>}
       {L && <div className="ct-act-row three">
         {raising ? <>
           <button className="btn" onClick={() => setRaising(false)}>Back</button>

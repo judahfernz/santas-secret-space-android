@@ -381,3 +381,22 @@ html.ct-fs-on,html.ct-fs-on body{overflow:hidden;overscroll-behavior:none}
 .ct-mi-ic{width:28px;text-align:center;font-size:1.25rem}
 .ct-mi-t{display:flex;flex-direction:column}.ct-mi-t small{font-weight:500;color:var(--muted,#5C6B64)}
 .ct-bar:not(.fs){justify-content:flex-end}.ct-bar:not(.fs) .ct-bar-t{display:none}
+/* 23 Dec 2026 (Judah): your panel never changes height, so the table above stays still. Thinner in full screen. */
+.ct-steady{position:relative}
+.ct-steady .ct-mine-top{min-height:83px;flex-wrap:nowrap}
+.ct-mine-wait{margin:0;align-self:center}
+.ct-act-row.ct-idle .btn{opacity:.32;cursor:default;box-shadow:none}
+.ct-turn-l{color:var(--holly,#B3122E)!important;font-weight:900!important}
+.ct-steady .ct-raise{position:absolute;left:0;right:0;bottom:calc(100% + 8px);margin:0;z-index:6;background:var(--card,#FFFBF3);box-shadow:0 -10px 30px -10px rgba(0,0,0,.55);border:2px solid #C9A24A}
+.ct-dock .msg{position:absolute;left:0;right:0;bottom:calc(100% + 8px);z-index:7}
+.ct-fs .ct-dock{position:relative}
+.ct-fs .ct-mine{padding:.45rem .7rem .55rem}
+.ct-fs .ct-mine .pc-lg{width:44px;height:63px}
+.ct-fs .ct-mine-cards{flex-wrap:nowrap;gap:4px}
+.ct-fs .ct-steady .ct-mine-top{min-height:63px;gap:10px}
+.ct-fs .ct-mine-info{gap:1px}
+.ct-fs .ct-mine-info small,.ct-fs .ct-mine-info em{font-size:.85rem;line-height:1.2}
+.ct-fs .ct-act-row{margin-top:6px;gap:6px}
+.ct-fs .ct-act-row .btn{min-height:44px;padding-top:0;padding-bottom:0;font-size:.95rem}
+.ct-fs .ct-showme-l{font-size:.7rem}
+.ct-dealrow{grid-template-columns:1fr}.ct-dealrow .btn{width:100%}
