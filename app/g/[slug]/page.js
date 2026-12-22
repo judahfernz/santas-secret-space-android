@@ -17,7 +17,8 @@ import "../app-tabs.css";
 import "../../components/view-edit.css";
 import Today, { GiftNotes, QotdSetting } from "../daily/Today";
 import ClaimWishBase from "../../components/ClaimWish";
-import { StatusBar, StatusRing } from "../Status";
+// Status switched off 22 Dec 2026 (Judah): no dedicated status feed; reels and videos stay inside games. Bring back by undoing these comments.
+// import { StatusBar, StatusRing } from "../Status";
 import { AskToJoin, JoinRequests } from "../JoinRequests";
 import dynamic from "next/dynamic";
 // 22 Dec 2026 (speed): the parts most people don't open on every visit load only when they're needed, so the group
@@ -85,7 +86,7 @@ function Profile({ d, nodeKey, onBack, onOpen, reload }) {
     <section className="card wrapped">
       <button className="linkbtn" onClick={onBack}>← Everyone</button>
       <div className="row" style={{ gap: ".9rem", margin: ".6rem 0 1rem", flexWrap: "nowrap" }}>
-        {n.member && m ? <StatusRing slug={d.group.slug} userId={m.id}><Avatar n={n} big /></StatusRing> : <Avatar n={n} big />}
+        {/* status ring switched off 22 Dec 2026: n.member && m ? <StatusRing slug={d.group.slug} userId={m.id}><Avatar n={n} big /></StatusRing> : */}<Avatar n={n} big />
         <div><h2 style={{ margin: 0 }}>{n.name}{n.isMe ? " (you)" : ""}</h2>
           <span className="muted">{n.member ? (m.owner ? "Group owner" : m.role === "admin" ? "Group admin" : "Member") : "No account of their own"}{n.birthday ? `, birthday ${bdText(n.birthday)}` : ""}</span>
           {!n.member && n.p.carers.length > 0 && <span className="muted" style={{ display: "block" }}>Looked after by {n.p.carers.join(" and ")}</span>}
@@ -301,7 +302,7 @@ function PeopleTab({ d, reload, open, setOpen, view, setView }) {
   return (
     <>
       {/* 22 Dec 2026 audit: a little space so "Status" doesn't sit on the scene's artwork on People. */}
-      <div style={{ paddingTop: ".6rem" }}><StatusBar d={d} /></div>
+      {/* <div style={{ paddingTop: ".6rem" }}><StatusBar d={d} /></div>  status switched off 22 Dec 2026 */}
       {d.me.role === "admin" && <JoinRequests slug={d.group.slug} onChange={reload} />}
       <div className="pseg" role="group" aria-label="Show">{views.map(([k, l]) =>
         <button key={k} type="button" aria-pressed={v === k} onClick={() => setView(k)}>{l}</button>)}</div>
@@ -755,7 +756,7 @@ function HomeTab({ d, reload, setTab, onOpen, openCalendar, openTree, birthday }
             : <button onClick={t.act}><span className="td-dot" aria-hidden="true" /><span className="g-t"><b>{t.t}</b><small>{t.s}</small></span><span aria-hidden="true">›</span></button>}
         </li>)}</ul>
       </section>}
-      <StatusBar d={d} />
+      {/* <StatusBar d={d} />  status switched off 22 Dec 2026 */}
       <Today d={d} onOpen={onOpen} cel={cel} />
       <HomeCard slug={d.group.slug} />
 

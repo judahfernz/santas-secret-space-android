@@ -1101,3 +1101,8 @@ Nine new games under Games → Live games → Christmas Eve games (and on the pa
 - Once names are drawn, the planner's "Get your Secret Santa gift" item shows Picked, Bought and Given. It is the same progress as on the Secret Santa page, so a change in one place shows in the other. Tap the step you're on again to clear it.
 - The item also appears at the top of the planner's Gifts view.
 - The planner only ever reads the stage of your gift. It never shows or sends who you drew. Your person is told the stage (for example "Your Santa has bought your gift"), never who it's from.
+
+## Status switched off (22 Dec 2026)
+- The group status (photos and videos that disappear after 24 hours) is switched off for now. It no longer shows on a group's Home or People, and the ring around people's pictures is gone.
+- Nobody can post a new status. Anything already posted stays stored, untouched, and disappears from view as before. Sharing reels and videos inside games still works.
+- The code is kept, only commented out, so it can come back later.

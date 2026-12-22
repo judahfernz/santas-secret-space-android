@@ -2,7 +2,7 @@
 import { ensureUser } from "@/lib/db";
 import { ensureGroupTables, groupBySlug, memberRow } from "@/lib/groups";
 import { route, json, fail, body } from "@/lib/util";
-import { statusList, postStatus, markSeen, viewers, removeStatus } from "@/lib/status";
+import { statusList, postStatus /* kept for when status returns */, markSeen, viewers, removeStatus } from "@/lib/status";
 
 export const dynamic = "force-dynamic";
 async function gate(email, slug) {
@@ -26,6 +26,8 @@ export const POST = route(async (request, { email, params }) => {
   let r;
   if (b.action === "seen") r = await markSeen(x.g, x.me, String(b.id || ""));
   else if (b.action === "remove") r = await removeStatus(x.g, x.me, String(b.id || ""), x.m.role === "admin");
-  else r = await postStatus(x.g, x.me, String(b.media || ""), b.caption);
+  // Posting is switched off (22 Dec 2026, Judah). Removing your own still works. To bring status back, restore the line below.
+  // else r = await postStatus(x.g, x.me, String(b.media || ""), b.caption);
+  else return fail("Status is switched off for now.", 410);
   return r.error ? fail(r.error, 400) : json(r);
 }, { auth: true });
