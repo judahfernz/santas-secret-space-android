@@ -237,3 +237,12 @@
 .gm-plus:hover{color:#FFD97A}
 .gm-bar .ic-btn svg{width:22px;height:22px}
 .gm-dot{top:4px;right:3px;box-shadow:0 0 0 2px rgba(22,63,49,1)}
+/* 22 Dec 2026: games with game-chat messages you haven't seen. */
+.gm-chatnew{padding:12px 14px}
+.gm-chatnew h3{margin:0 0 6px;font-size:1rem}
+.gm-chatnew ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.gm-chatnew a{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 10px;border-radius:14px;background:#fff;border:1.5px solid var(--line,#E6DCCB);color:var(--ink,#1C2B25);text-decoration:none}
+.gm-chatnew a:focus-visible{outline:3px solid var(--gold,#E3B95A);outline-offset:2px}
+.gm-cn-ic{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:rgba(31,90,68,.1);color:var(--pine,#1F5A44)}
+.gm-cn-t{flex:1;display:flex;flex-direction:column}.gm-cn-t small{color:var(--muted,#5C6B64)}
+.gm-cn-n{font-style:normal;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--holly,#C0283C);color:#fff;font-size:.75rem;font-weight:800;line-height:22px;text-align:center}

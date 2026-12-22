@@ -1,4 +1,5 @@
 "use client";
+import { useGameUnread } from "./useGameUnread";
 import { useEffect, useState } from "react";
 import { api, Msg } from "../../components/ui";
 import { TYPES, TYPE_IDS, KINDS, myTz, todayIn, addDays, hourLabel, adventDays, PrizeAdder, PrizeList, LineupEditor } from "./common";
@@ -16,6 +17,20 @@ import { EVE_HOW, EVE_SHORT, EVE_ORDER } from "./party/EveScreens";
 import { EVE_GAMES } from "@/lib/partyEveContent";
 
 const statusText = g => g.status === "cancelled" ? "Cancelled" : g.status === "over" ? "Finished" : g.status === "upcoming" ? "Starts soon" : "Live";
+
+// 22 Dec 2026 (Judah): games you've been in that have chat messages you haven't seen. Tap one to go straight back.
+function ChatNew({ slug }) {
+  const u = useGameUnread(slug);
+  if (!u.games.length) return null;
+  return <section className="card gm-chatnew" aria-label="New in game chat">
+    <h3>New in game chat</h3>
+    <ul>{u.games.map(g => <li key={g.kind + g.id}><a href={g.path || `/g/${slug}#games`}>
+      <span className="gm-cn-ic" aria-hidden="true"><Icon name="chat" size={18} /></span>
+      <span className="gm-cn-t"><b>{g.name}</b><small>{g.n} new {g.n === 1 ? "message" : "messages"}</small></span>
+      <i className="gm-cn-n" aria-hidden="true">{g.n > 9 ? "9+" : g.n}</i><Icon name="chevron" size={18} />
+    </a></li>)}</ul>
+  </section>;
+}
 
 // The Games tab on a group page: every game in the group, and a button for anyone to start one.
 export default function GamesTab({ d }) {
@@ -42,6 +57,7 @@ export default function GamesTab({ d }) {
       </div>
       {showRes && <RecentResults slug={slug} />}
       {making && <CreateGame d={d} onClose={() => setMaking(false)} />}
+      <ChatNew slug={slug} />
       <LiveNow slug={slug} results={false} />
       <SpinBanner slug={slug} />
       {err && <p className="msg err">{err}</p>}

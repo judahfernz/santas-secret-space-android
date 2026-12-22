@@ -1,5 +1,6 @@
 "use client";
 import HomeCard from "../keepsakes/HomeCard";
+import { useGameUnread } from "../games/useGameUnread";
 import { Gamepad2, Users, Network } from "lucide-react";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "next/navigation";
@@ -995,6 +996,7 @@ export default function GroupPage() {
   const [open, setOpen] = useState(null);
   const [view, setView] = useState("all");
   const [unread, setUnread] = useState(0);
+  const gUnread = useGameUnread(d && d.signedIn !== false && d.group ? d.group.slug : null);
   const reload = useCallback(async () => {
     try {
       const [g, mine, extra] = await Promise.all([api(`/api/groups/${slug}`), api("/api/groups"), api(`/api/groups/${slug}/dashboard`).catch(() => null)]);
@@ -1073,8 +1075,10 @@ export default function GroupPage() {
       </Scene>
       {d && <nav className="apptabs" aria-label="Group sections">{tabs.map(([k, l, icon]) =>
         <button key={k} className={tab === k ? "on" : ""} aria-current={tab === k ? "page" : undefined} onClick={() => setTab(k)}>
-          <span className="ti" aria-hidden="true">{TAB_ICON[icon]}{k === "chat" && unread > 0 && tab !== "chat" && <i className="tn">{unread > 99 ? "99+" : unread}</i>}</span>{l}
-          {k === "chat" && unread > 0 && tab !== "chat" && <span className="sr-only"> ({unread} new)</span>}</button>)}</nav>}
+          <span className="ti" aria-hidden="true">{TAB_ICON[icon]}{k === "chat" && unread > 0 && tab !== "chat" && <i className="tn">{unread > 99 ? "99+" : unread}</i>}
+            {k === "games" && gUnread.total > 0 && <i className="tn">{gUnread.total > 99 ? "99+" : gUnread.total}</i>}</span>{l}
+          {k === "chat" && unread > 0 && tab !== "chat" && <span className="sr-only"> ({unread} new)</span>}
+          {k === "games" && gUnread.total > 0 && <span className="sr-only"> ({gUnread.total} new in game chat)</span>}</button>)}</nav>}
       <main className={"page" + (d ? " g-app-page" : "") + (d && tab === "home" ? " g-wide" : "")}>
         {!session && <section className="card center"><p className="muted"><span className="ld-xmas">Warming up the sleigh…</span></p></section>}
         {session && !session.signedIn && <section className="card wrapped"><SignInForm next={`/g/${slug}`} title="Sign in to see this group" autoFocus /></section>}

@@ -38,7 +38,7 @@ export default function GameChat({ slug, kind, id, readOnly = false }) {
     const tick = async () => {
       if (document.hidden) return;
       try {
-        const r = await fetch(`${base}?kind=${kind}&id=${encodeURIComponent(id)}&after=${last.current}${watch ? "&watch=1" : ""}`, { cache: "no-store" });
+        const r = await fetch(`${base}?kind=${kind}&id=${encodeURIComponent(id)}&after=${last.current}${watch ? "&watch=1" : `&path=${encodeURIComponent(location.pathname + location.search)}`}`, { cache: "no-store" });
         if (!r.ok) return;
         const j = await r.json(); if (stop) return;
         setMe(j.me);

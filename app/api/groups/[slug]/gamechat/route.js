@@ -2,7 +2,9 @@
 import { ensureUser } from "@/lib/db";
 import { ensureGroupTables, groupBySlug, memberRow } from "@/lib/groups";
 import { route, json, fail, body } from "@/lib/util";
-import { KINDS, listChat, postChat, removeChat, postVoice, getVoice, VOICE_MAX_BYTES, postVideo } from "@/lib/gamechat";
+import { KINDS, listChat, postChat, removeChat, postVoice, getVoice, VOICE_MAX_BYTES, postVideo, markSeen, unreadGames, notifyGameChat } from "@/lib/gamechat";
+import { pushTo } from "@/lib/push";
+import { baseUrl } from "@/lib/util";
 
 async function gate(email, slug) {
   await ensureGroupTables();
@@ -24,7 +26,10 @@ export const GET = route(async (request, { email, params }) => {
     if (!v) return fail("That voice message is gone.", 404);
     return new Response(v.bytes, { headers: { "Content-Type": v.mime, "Content-Length": String(v.bytes.length), "Cache-Control": "private, max-age=86400", "Accept-Ranges": "none" } });
   }
+  // ?unread=1: games you've been in with messages you haven't seen (the red dots outside the game).
+  if (u.searchParams.get("unread")) return json(await unreadGames(x.g.id, x.me.id));
   if (!key(kind, id)) return fail("Which game?", 400);
+  if (u.searchParams.get("watch") !== "1") await markSeen(x.g.id, x.me.id, kind, String(id), u.searchParams.get("path"));
   return json({ messages: await listChat(x.g.id, kind, id, Number(u.searchParams.get("after")) || 0), me: String(x.me.id) });
 }, { auth: true });
 
@@ -38,12 +43,18 @@ export const POST = route(async (request, { email, params }) => {
     if (Number(request.headers.get("content-length") || 0) > VOICE_MAX_BYTES) return fail("That recording is too long. Keep it under 30 seconds.", 413);
     const bytes = new Uint8Array(await request.arrayBuffer());
     const r = await postVoice(x.g.id, kind, String(id), x.me.id, bytes, ct, u.searchParams.get("secs"));
+    if (!r.error) await notifyGameChat({ g: x.g, kind, gameId: String(id), from: x.me, text: "🎤 Voice message", origin: baseUrl(request), pushTo });
     return r.error ? fail(r.error, 400) : json(r);
   }
   const b = await body(request);
   if (b.action === "remove") { const r = await removeChat(x.g.id, Number(b.id), x.me.id, x.m.role === "admin"); return r.error ? fail(r.error, 400) : json(r); }
   if (!key(b.kind, b.id)) return fail("Which game?", 400);
-  if (b.action === "video") { const v = await postVideo(x.g.id, b.kind, String(b.id), x.me.id, String(b.media || "")); return v.error ? fail(v.error, 400) : json(v); }
+  if (b.action === "video") {
+    const v = await postVideo(x.g.id, b.kind, String(b.id), x.me.id, String(b.media || ""));
+    if (!v.error) await notifyGameChat({ g: x.g, kind: b.kind, gameId: String(b.id), from: x.me, text: "🎥 Video message", origin: baseUrl(request), pushTo });
+    return v.error ? fail(v.error, 400) : json(v);
+  }
   const r = await postChat(x.g.id, b.kind, String(b.id), x.me.id, b.text);
+  if (!r.error) await notifyGameChat({ g: x.g, kind: b.kind, gameId: String(b.id), from: x.me, text: String(b.text || ""), origin: baseUrl(request), pushTo });
   return r.error ? fail(r.error, 400) : json(r);
 }, { auth: true });

@@ -3,6 +3,7 @@ import { Gamepad2, Users, Network } from "lucide-react";
 import { Ico } from "../components/ui";
 import "./app-tabs.css";
 import "./wayfinder.css";
+import { useGameUnread } from "./games/useGameUnread";
 
 // Finding your way around a group (7 Dec 2026).
 // - Wayfinder: a bar under the top bar on every group page except Home and Chat, and on every game page
@@ -54,10 +55,12 @@ export function Wayfinder({ crumbs }) {
 
 // The group's tab bar as links, for pages outside the group page itself (games, Daily Spin, Tombola, Santa).
 export function GroupTabLinks({ slug, active = "games" }) {
+  const gu = useGameUnread(slug); // 22 Dec 2026: red dot on Games for unseen game-chat messages
   return (
     <nav className="apptabs" aria-label="Group sections">
       {GROUP_TABS.map(([k, l]) => <a key={k} className={k === active ? "on" : ""} aria-current={k === active ? "page" : undefined} href={groupHref(slug, k)}>
-        <span className="ti" aria-hidden="true">{TAB_ICON[k]}</span>{l}
+        <span className="ti" aria-hidden="true">{TAB_ICON[k]}{k === "games" && gu.total > 0 && <i className="tn">{gu.total > 99 ? "99+" : gu.total}</i>}</span>{l}
+        {k === "games" && gu.total > 0 && <span className="sr-only"> ({gu.total} new in game chat)</span>}
       </a>)}
     </nav>
   );
