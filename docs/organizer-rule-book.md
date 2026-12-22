@@ -1144,3 +1144,10 @@ Nine new games under Games → Live games → Christmas Eve games (and on the pa
 - **Sitting someone else out (organizer and co-organizers):** a "🪑 Sit out or remove a player" button sits on the table, under the deal button, in normal and full screen. It lists everyone at the table with Sit out / Let back in and Remove. The same tools are still under Organizer tools ("🪑 Sit out or remove").
 - **When the table is waiting on someone who's gone quiet:** next to "Check or fold for them" there's now "Sit them out". It checks or folds for them and sits them out until you let them back in.
 - A player sat out by an organizer can't put themselves back in; only an organizer can. Anyone away for 10 minutes on their turn is still sat out on their own, as before.
+
+## Mini table (22 Dec 2026)
+- While you're sitting at a card table (Hold'em, Blackjack or Roulette) or dealing one, and you go anywhere else in the app (chat, planner, another group page), the table shrinks into a small window in the corner. It shows the hand number, the board and your two cards (Hold'em), the pot, your chips, and whose turn it is.
+- On your turn it glows gold and pulses, and Android phones buzz.
+- Tap it to go back to the table. Drag it anywhere; it remembers where you put it. ✕ hides it until you next open the table.
+- It goes away by itself when the game ends, or you leave or are taken off the table. It never shows on a TV watch screen.
+- It works inside the app and the website. Once you leave the app completely, phones don't let a website keep a floating window over other apps.

@@ -38,6 +38,16 @@ export default function CardTable({ slug, game }) {
   const t = s && s.table;
   const setup = s && (!t || (t.status === "over" && fresh));
   const title = t && !setup ? t.name : TITLE[game];
+  // Mini table (22 Dec 2026, Judah): while you're at a table, the rest of the app shows it in a small floating window.
+  useEffect(() => {
+    if (!s) return;
+    try {
+      const k = "ss-mini", cur = JSON.parse(localStorage.getItem(k) || "null");
+      const on = t && t.status !== "over" && (t.seated || t.isDealer) && new URLSearchParams(location.search).get("watch") !== "1";
+      if (on) localStorage.setItem(k, JSON.stringify({ slug, game, path: location.pathname, name: t.name, at: Date.now() }));
+      else if (cur && cur.slug === slug && cur.game === game) localStorage.removeItem(k);
+    } catch {}
+  }, [s, t && t.status, t && t.seated, t && t.isDealer, slug, game]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className={"g-inner" + (t && !setup && t.status !== "over" ? " in-game" : "")}>
       <Wayfinder crumbs={[{ label: s ? s.group.name : "Group", back: "Home", href: groupHref(slug) }, { label: "Games", href: groupHref(slug, "games") }, { label: title }]} />

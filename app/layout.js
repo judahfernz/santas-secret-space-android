@@ -10,6 +10,7 @@ import RegisterSW from "./components/RegisterSW";
 import InstallPrompt from "./components/InstallPrompt";
 import Track from "./components/Track";
 import Journeys from "./components/Journeys";
+import MiniTable from "./components/MiniTable";
 import { SKIN_BOOT } from "@/lib/skins";
 import { LANG_BOOT, LANG_HIDE_CSS } from "@/lib/lang";
 import Translator from "./components/Translator";
@@ -54,7 +55,7 @@ export default function RootLayout({ children }) {
         <script dangerouslySetInnerHTML={{ __html: CATCH_INSTALL }} />
         <script dangerouslySetInnerHTML={{ __html: FOR_BOOT }} />
       </head>
-      <body>{children}<RegisterSW /><InstallPrompt /><Track /><Journeys /><Translator /><WatchMode /><Delights /></body>
+      <body>{children}<RegisterSW /><InstallPrompt /><Track /><Journeys /><MiniTable /><Translator /><WatchMode /><Delights /></body>
     </html>
   );
 }

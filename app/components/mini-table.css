@@ -1,0 +1,25 @@
+/* Mini table (22 Dec 2026). */
+.mt{position:fixed;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:2147483000;width:172px;padding:8px 10px 9px;border-radius:18px;
+  background:radial-gradient(120% 100% at 50% 0%,#2F7A57,#14402F 70%);color:#FBEFD2;border:2px solid #D4A017;box-shadow:0 16px 36px -12px rgba(0,0,0,.65);
+  touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;font-size:.82rem;line-height:1.25}
+.mt:focus-visible{outline:3px solid #FFD25E;outline-offset:3px}
+.mt-top{display:flex;align-items:center;gap:6px}
+.mt-top b{flex:1;font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mt-x{flex:none;width:32px;height:32px;margin:-6px -6px -6px 0;border-radius:50%;border:0;background:rgba(0,0,0,.28);color:#FBEFD2;font:inherit;font-size:.85rem;cursor:pointer}
+.mt-x::after{content:"";position:absolute;inset:-6px}
+.mt-x{position:relative}
+.mt-felt{margin-top:6px;display:grid;gap:5px}
+.mt-board,.mt-mine{display:flex;gap:3px}
+.mt-row{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.mt-c{display:inline-flex;align-items:center;justify-content:center;gap:1px;width:26px;height:34px;border-radius:5px;background:#FFFBF3;color:#1B2A22;font-weight:800;font-size:.72rem;box-shadow:0 2px 4px rgba(0,0,0,.35)}
+.mt-c i{font-style:normal;font-size:.7rem}
+.mt-c.red{color:#C0283C}
+.mt-c.slot{background:transparent;border:1.5px dashed rgba(251,239,210,.35);box-shadow:none}
+.mt-mine .mt-c{width:30px;height:40px;font-size:.8rem}
+.mt-pot{font-size:.72rem;text-align:right}.mt-pot b{display:block;font-size:.9rem;color:#FFD25E}
+.mt-st{margin:6px 0 0;font-weight:800}
+.mt-chips{opacity:.8}
+.mt.turn{border-color:#FFD25E;animation:mtPulse 1.2s ease-in-out infinite}
+.mt.turn .mt-st{color:#FFD25E}
+@keyframes mtPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,210,94,.7),0 16px 36px -12px rgba(0,0,0,.65)}50%{box-shadow:0 0 0 8px rgba(255,210,94,0),0 16px 36px -12px rgba(0,0,0,.65)}}
+@media (prefers-reduced-motion:reduce){.mt.turn{animation:none;box-shadow:0 0 0 3px #FFD25E}}
