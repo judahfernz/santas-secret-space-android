@@ -112,7 +112,7 @@ function Table({ t, game, act }) {
   const fs = useFullTable();
   const [ranks, setRanks] = useState(false);
   const [past, setPast] = useState(false);
-  const [zz, setZz] = useState(false);
+  const [ppl, setPpl] = useState(false);
   const pastBtn = game === "holdem" && <button type="button" className="ct-awake ct-info" aria-label="Last hands" onClick={() => setPast(true)}>🕘{fs.on ? "" : " Last hands"}</button>;
   const myBest = game === "holdem" && h && (h.players.find(p => p.id === meId) || {}).best;
   const info = game === "holdem" && <button type="button" className="ct-awake ct-info" aria-label="Poker hands, best first" onClick={() => setRanks(true)}>ⓘ{fs.on ? "" : " Hands"}</button>;
@@ -120,9 +120,6 @@ function Table({ t, game, act }) {
     <>
       {fs.on && <div className="ct-fs-bar">
         <b>{t.name}{t.handN ? ` · ${ROUND[game]} ${t.handN}` : ""}</b>
-        {t.seated && !t.myOut && <span className="ct-zz"><button type="button" className="ct-awake ct-info" aria-label="Sit out" aria-expanded={zz} onClick={() => setZz(!zz)}>💤</button>
-          {zz && <span className="ct-zz-menu"><button onClick={() => { setZz(false); run({ action: "sitout", mode: "next" }, "You’ll sit out the next hand."); }}>Sit out next hand</button>
-            <button onClick={() => { setZz(false); run({ action: "sitout", mode: "away" }, "You’re sitting out until you tap I’m back."); }}>Sit out until I’m back</button></span>}</span>}
         {pastBtn}
         {info}
         {awake.supported && <button type="button" className={"ct-awake" + (awake.on ? " on" : "")} aria-pressed={awake.on} onClick={awake.toggle} aria-label={awake.on ? "Screen stays on" : "Keep screen on"}>{awake.on ? "🔆" : "🔅"}</button>}
@@ -136,7 +133,9 @@ function Table({ t, game, act }) {
         {awake.supported && <button type="button" className={"ct-awake" + (awake.on ? " on" : "")} aria-pressed={awake.on} onClick={awake.toggle}>{awake.on ? "🔆 Screen stays on" : "🔅 Keep screen on"}</button>}
       </div>}
       <div className={"ct-dock" + (game === "roulette" ? " rl-dock" : "")}>
-        {t.seated ? (game === "holdem" ? <HoldemMine t={t} run={run} /> : game === "roulette" ? <RouletteMine t={t} run={run} /> : <BlackjackMine t={t} run={run} />)
+        {t.seated ? <>{game === "holdem" ? <HoldemMine t={t} run={run} /> : game === "roulette" ? <RouletteMine t={t} run={run} /> : <BlackjackMine t={t} run={run} />}
+          {/* 22 Dec 2026 (Judah): your own sit-out buttons sit right under the betting buttons, in full screen too. */}
+          <SitOut t={t} run={run} handOn={handOn} /></>
           : <JoinCard t={t} run={run} />}
         {t.myBuyin && <div className="ct-buyin" role="status">{t.myBuyin === "waiting"
           ? <><span>⏳ Waiting for {t.dealerName} to allow your buy-in of {t.startChips.toLocaleString()} chips.</span><button className="linkbtn" onClick={() => run({ action: "buyin-cancel" })}>Stop asking</button></>
@@ -165,10 +164,12 @@ function Table({ t, game, act }) {
           {!t.isDealer && <small>You have the dealer button, so you can deal.</small>}
           {game === "blackjack" && <small>{bets} {bets === 1 ? "player has" : "players have"} a bet down</small>}
         </div>}
-        {t.isDealer && waitName && <p className="ct-wait-on">Waiting for <b>{waitName}</b>. <button className="linkbtn" onClick={() => run({ action: "skip" }, `${waitName} was skipped.`)}>{game === "holdem" ? "Check or fold for them" : "Stand for them"}</button></p>}
-        {t.seated && <SitOut t={t} run={run} handOn={handOn} />}
+        {t.isDealer && waitName && <p className="ct-wait-on">Waiting for <b>{waitName}</b>. <button className="linkbtn" onClick={() => run({ action: "skip" }, `${waitName} was skipped.`)}>{game === "holdem" ? "Check or fold for them" : "Stand for them"}</button>
+          {" · "}<button className="linkbtn" onClick={async () => { await run({ action: "skip" }); await run({ action: "holdout", userId: waitingOn, on: true }, `${waitName} is sitting out until you let them back in.`); }}>Sit them out</button></p>}
+        {t.isDealer && t.players.some(p => !p.me && !p.dealer) && <button type="button" className="ct-seatbtn" onClick={() => setPpl(true)}>🪑 Sit out or remove a player</button>}
         <Msg m={msg} />
       </div>
+      {ppl && <PlayersSheet t={t} run={run} onClose={() => setPpl(false)} />}
       {ranks && <HandRanks best={myBest} onClose={() => setRanks(false)} />}
       {past && <PastHands t={t} onClose={() => setPast(false)} />}
     </>
@@ -343,9 +344,27 @@ function SitOut({ t, run, handOn }) {
     <span>{t.myOut === "next" ? "You’re sitting out the next hand." : "You’re sitting out. You won’t be dealt in until you’re back."}</span>
     <button className="btn green sm" onClick={() => run({ action: "sitout", mode: null }, "Welcome back! You’re in from the next hand.")}>I’m back</button></div>;
   return <div className="ct-sitout">
-    <button className="linkbtn" onClick={() => run({ action: "sitout", mode: "next" }, handOn ? "You’ll sit out the next hand." : "You’ll sit out the next hand.")}>Sit out next hand</button>
-    <button className="linkbtn" onClick={() => run({ action: "sitout", mode: "away" }, "You’re sitting out until you tap I’m back.")}>Sit out until I’m back</button>
+    <button type="button" className="ct-sobtn" onClick={() => run({ action: "sitout", mode: "next" }, "You’ll sit out the next hand.")}>💤 Sit out next hand</button>
+    <button type="button" className="ct-sobtn" onClick={() => run({ action: "sitout", mode: "away" }, "You’re sitting out until you tap I’m back.")}>🚶 Sit out until I’m back</button>
   </div>;
+}
+
+// Sitting someone else out (22 Dec 2026, Judah): organizers and co-organizers, from a button on the table (full
+// screen too). Same as Organizer tools → Players: sat out until an organizer lets them back in, or taken off the table.
+function PlayersSheet({ t, run, onClose }) {
+  useBackClose(true, onClose);
+  useEffect(() => { const k = e => e.key === "Escape" && onClose(); document.addEventListener("keydown", k); return () => document.removeEventListener("keydown", k); }, [onClose]);
+  const list = t.players.filter(p => !p.me && !p.dealer);
+  return createPortal(<div className="ct-sheet-back" onClick={onClose}>
+    <section className="ct-sheet" role="dialog" aria-modal="true" aria-label="Sit out or remove a player" onClick={e => e.stopPropagation()}>
+      <div className="ct-sheet-head"><b>Sit out or remove a player</b><button type="button" className="ct-sheet-x" onClick={onClose} aria-label="Close">✕</button></div>
+      <p className="small">Sitting someone out skips them from the next {t.game === "roulette" ? "spin" : "hand"} until you let them back in. Removing takes them off the table; their chips stay in the results.</p>
+      <ul className="ct-hostlist">{list.map(p => <li key={p.id}><span><b>{p.name}</b><small>{p.out === "held" ? "Sat out by organizer" : p.out ? "Sitting out" : `${p.chips.toLocaleString()} chips`}</small></span><span className="ct-hostbtns">{p.out === "held"
+        ? <button className="btn green sm" onClick={() => run({ action: "holdout", userId: p.id, on: false }, `${p.name} is back in from the next hand.`)}>Let back in</button>
+        : <button className="btn sm" onClick={() => run({ action: "holdout", userId: p.id, on: true }, `${p.name} is sitting out until you let them back in.`)}>Sit out</button>}
+        <Confirm className="btn red sm" ask={`Take ${p.name} off the table? Their chips stay counted in the results.`} yes="Remove" onConfirm={() => run({ action: "remove", userId: p.id }, `${p.name} has left the table.`)}>Remove</Confirm></span></li>)}</ul>
+    </section>
+  </div>, document.body);
 }
 
 // What each player did this round (20 Dec 2026), in words: "Checked", "Raised to 120", "Folded".
@@ -551,18 +570,18 @@ function DealerPanel({ t, run, handOn }) {
   const kickable = others.filter(p => !p.dealer);
   return (
     <details className="card ct-dealer" open={!t.handN}>
-      <summary><b>🎩 Organizer tools</b><small className="muted"> Share, give chips, notify, co-organizers, end</small></summary>
+      <summary><b>🎩 Organizer tools</b><small className="muted"> Share, give chips, sit someone out, co-organizers, end</small></summary>
       <div className="ct-row">
         <LiveShare game={TITLE[t.game]} label="Share table" />
         <button className="btn sm" onClick={() => setGive(!give)}>Give chips</button>
         <button className="btn sm" onClick={() => run({ action: "notify" }, r => `Told ${r.notified ? r.notified.people : 0} people.`)}>📣 Notify everyone</button>
-        {kickable.length > 0 && <button className="btn sm" aria-expanded={ppl} onClick={() => setPpl(!ppl)}>🪑 Players</button>}
+        {kickable.length > 0 && <button className="btn sm" aria-expanded={ppl} onClick={() => setPpl(!ppl)}>🪑 Sit out or remove</button>}
         {t.isOrganizer && others.length > 0 && <button className="btn sm" aria-expanded={hosts} onClick={() => setHosts(!hosts)}>👥 Co-organizers</button>}
         {t.isOrganizer && others.length > 0 && <button className="btn sm" aria-expanded={hand} onClick={() => setHand(!hand)}>🎩 Hand over</button>}
         <Confirm className="btn sm" ask={handOn ? "End now? This hand is called off and everyone gets back what they put in." : "End the game for everyone?"} yes="End the game" onConfirm={() => run({ action: "end" })}>End the game</Confirm>
       </div>
       {ppl && <div className="ct-give ct-handover">
-        <p className="small">Sit someone out until the game ends (only an organizer can let them back in), or take them off the table. A hand they’re in carries on without them.</p>
+        <p className="small">Sit someone out until you let them back in, or take them off the table. A hand they’re in carries on without them.</p>
         <ul className="ct-hostlist">{kickable.map(p => <li key={p.id}><b>{p.name}</b><span className="ct-hostbtns">{p.out === "held"
           ? <button className="btn green sm" onClick={() => run({ action: "holdout", userId: p.id, on: false }, `${p.name} is back in from the next hand.`)}>Let back in</button>
           : <button className="btn sm" onClick={() => run({ action: "holdout", userId: p.id, on: true }, `${p.name} is sitting out until the game ends.`)}>Sit out</button>}
