@@ -1,4 +1,5 @@
 import { after } from "next/server";
+import { archiveWish } from "@/lib/wisharchive";
 import { sql, ensureUser, wishlistFor } from "@/lib/db";
 import { notifyWishlistChanged } from "@/lib/notify";
 import { route, json, fail, body, clip, baseUrl } from "@/lib/util";
@@ -44,6 +45,8 @@ export const PATCH = route(async (request, { email }) => {
 export const DELETE = route(async (request, { email }) => {
   const b = await body(request);
   const u = await ensureUser(email);
+  await archiveWish(b.id, u.id, u.id); // a copy is kept so it can be put back (22 Dec 2026)
+  step(u.id, "wish_removed");
   await sql`DELETE FROM wishlist WHERE id::text = ${String(b.id)} AND user_id = ${u.id}`;
   return json({ items: await wishlistFor(u.id) });
 }, { auth: true });
