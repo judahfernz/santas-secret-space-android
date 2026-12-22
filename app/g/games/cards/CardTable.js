@@ -181,34 +181,28 @@ function Table({ t, game, act }) {
   const bets = game === "blackjack" ? t.players.filter(p => p.bet > 0 && p.chips >= p.bet).length : 0;
   const fs = useFullTable();
   const pip = useFloatingWindow(t, game);
-  const pipBtn = pip.ok && (t.seated || t.isDealer) && <button type="button" className={"ct-awake" + (pip.on ? " on" : "")} aria-pressed={pip.on} onClick={pip.toggle}>{pip.on ? "📺 Close pop-out" : "📺 Pop out"}</button>;
   const [ranks, setRanks] = useState(false);
   const [past, setPast] = useState(false);
   const [ppl, setPpl] = useState(false);
-  const pastBtn = game === "holdem" && <button type="button" className="ct-awake ct-info" aria-label="Last hands" onClick={() => setPast(true)}>🕘{fs.on ? "" : " Last hands"}</button>;
+  const [menu, setMenu] = useState(false);
+  // 23 Dec 2026 (Judah): one ☰ menu holds everything that isn't a bet. The ☰ gets a red dot for the organizer when
+  // the table has waited 25 seconds on someone, since that's when "Check or fold for them" / "Sit them out" matter.
+  const [waitSince, setWaitSince] = useState(0), [, tick] = useState(0);
+  useEffect(() => { setWaitSince(waitingOn ? Date.now() : 0); }, [waitingOn, h && h.n]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!waitSince) return; const iv = setInterval(() => tick(x => x + 1), 5000); return () => clearInterval(iv); }, [waitSince]);
+  const slow = t.isDealer && waitName && waitSince && Date.now() - waitSince > 25000;
   const myBest = game === "holdem" && h && (h.players.find(p => p.id === meId) || {}).best;
-  const info = game === "holdem" && <button type="button" className="ct-awake ct-info" aria-label="Poker hands, best first" onClick={() => setRanks(true)}>ⓘ{fs.on ? "" : " Hands"}</button>;
   const body = (
     <>
-      {fs.on && <div className="ct-fs-bar">
-        <b>{t.name}{t.handN ? ` · ${ROUND[game]} ${t.handN}` : ""}</b>
-        {pastBtn}
-        {info}
-        {pip.ok && (t.seated || t.isDealer) && <button type="button" className={"ct-awake ct-info" + (pip.on ? " on" : "")} aria-pressed={pip.on} aria-label={pip.on ? "Close pop-out window" : "Pop out a floating window"} onClick={pip.toggle}>📺</button>}
-        {awake.supported && <button type="button" className={"ct-awake" + (awake.on ? " on" : "")} aria-pressed={awake.on} onClick={awake.toggle} aria-label={awake.on ? "Screen stays on" : "Keep screen on"}>{awake.on ? "🔆" : "🔅"}</button>}
-        <button type="button" className="ct-awake" onClick={fs.toggle}>Exit full screen</button>
-      </div>}
+      <div className={"ct-bar" + (fs.on ? " fs" : "")}>
+        <b className="ct-bar-t">{t.name}{t.handN ? <small> · {ROUND[game]} {t.handN}</small> : ""}</b>
+        <button type="button" className={"ct-ic" + (slow ? " dot" : "")} aria-haspopup="dialog" aria-label={slow ? `Table menu: waiting on ${waitName}` : "Table menu"} onClick={() => setMenu(true)}>☰</button>
+        <button type="button" className="ct-ic" aria-label={fs.on ? "Exit full screen" : "Full screen"} onClick={fs.toggle}>{fs.on ? "✕" : "⛶"}</button>
+      </div>
       <div className="ct-fs-felt">{game === "holdem" ? <HoldemFelt t={t} onSit={() => run({ action: "join" })} /> : game === "roulette" ? <RouletteFelt t={t} /> : <BlackjackFelt t={t} />}</div>
-      {!fs.on && <div className="ct-tools">
-        {pastBtn}
-        {info}
-        {pipBtn}
-        <button type="button" className="ct-awake" onClick={fs.toggle}>⛶ Full screen</button>
-        {awake.supported && <button type="button" className={"ct-awake" + (awake.on ? " on" : "")} aria-pressed={awake.on} onClick={awake.toggle}>{awake.on ? "🔆 Screen stays on" : "🔅 Keep screen on"}</button>}
-      </div>}
       <div className={"ct-dock" + (game === "roulette" ? " rl-dock" : "")}>
         {t.seated ? <>{game === "holdem" ? <HoldemMine t={t} run={run} /> : game === "roulette" ? <RouletteMine t={t} run={run} /> : <BlackjackMine t={t} run={run} />}
-          {/* 22 Dec 2026 (Judah): your own sit-out buttons sit right under the betting buttons, in full screen too. */}
+          {/* Sitting out lives in the ☰ menu (23 Dec 2026); while you're out, this bar shows with "I'm back". */}
           <SitOut t={t} run={run} handOn={handOn} /></>
           : <JoinCard t={t} run={run} />}
         {t.myBuyin && <div className="ct-buyin" role="status">{t.myBuyin === "waiting"
@@ -238,11 +232,10 @@ function Table({ t, game, act }) {
           {!t.isDealer && <small>You have the dealer button, so you can deal.</small>}
           {game === "blackjack" && <small>{bets} {bets === 1 ? "player has" : "players have"} a bet down</small>}
         </div>}
-        {t.isDealer && waitName && <p className="ct-wait-on">Waiting for <b>{waitName}</b>. <button className="linkbtn" onClick={() => run({ action: "skip" }, `${waitName} was skipped.`)}>{game === "holdem" ? "Check or fold for them" : "Stand for them"}</button>
-          {" · "}<button className="linkbtn" onClick={async () => { await run({ action: "skip" }); await run({ action: "holdout", userId: waitingOn, on: true }, `${waitName} is sitting out until you let them back in.`); }}>Sit them out</button></p>}
-        {t.isDealer && t.players.some(p => !p.me && !p.dealer) && <button type="button" className="ct-seatbtn" onClick={() => setPpl(true)}>🪑 Sit out or remove a player</button>}
         <Msg m={msg} />
       </div>
+      {menu && <TableMenu t={t} game={game} run={run} onClose={() => setMenu(false)} fs={fs} awake={awake} pip={pip}
+        waitName={waitName} waitingOn={waitingOn} open={{ past: () => setPast(true), ranks: () => setRanks(true), ppl: () => setPpl(true) }} />}
       {ppl && <PlayersSheet t={t} run={run} onClose={() => setPpl(false)} />}
       {ranks && <HandRanks best={myBest} onClose={() => setRanks(false)} />}
       {past && <PastHands t={t} onClose={() => setPast(false)} />}
@@ -417,10 +410,42 @@ function SitOut({ t, run, handOn }) {
   if (t.myOut) return <div className="ct-sitout on" role="status">
     <span>{t.myOut === "next" ? "You’re sitting out the next hand." : "You’re sitting out. You won’t be dealt in until you’re back."}</span>
     <button className="btn green sm" onClick={() => run({ action: "sitout", mode: null }, "Welcome back! You’re in from the next hand.")}>I’m back</button></div>;
-  return <div className="ct-sitout">
-    <button type="button" className="ct-sobtn" onClick={() => run({ action: "sitout", mode: "next" }, "You’ll sit out the next hand.")}>💤 Sit out next hand</button>
-    <button type="button" className="ct-sobtn" onClick={() => run({ action: "sitout", mode: "away" }, "You’re sitting out until you tap I’m back.")}>🚶 Sit out until I’m back</button>
-  </div>;
+  return null;
+}
+
+// The table menu (23 Dec 2026, Judah: "make them small icons; tap one and the options appear"). Everything that isn't
+// a bet: sitting out, the organizer's player tools, last hands, poker hands, pop-out, screen on, full screen.
+function TableMenu({ t, game, run, onClose, fs, awake, pip, waitName, waitingOn, open }) {
+  useBackClose(true, onClose);
+  useEffect(() => { const k = e => e.key === "Escape" && onClose(); document.addEventListener("keydown", k); return () => document.removeEventListener("keydown", k); }, [onClose]);
+  const go = f => () => { onClose(); setTimeout(f, 60); };
+  const R = ({ ic, children, sub, onClick, on, warn }) => <li><button type="button" className={"ct-mi" + (on ? " on" : "") + (warn ? " warn" : "")} onClick={onClick} aria-pressed={on === undefined ? undefined : !!on}>
+    <span className="ct-mi-ic" aria-hidden="true">{ic}</span><span className="ct-mi-t">{children}{sub && <small>{sub}</small>}</span></button></li>;
+  const unit = game === "roulette" ? "spin" : "hand";
+  const others = t.players.some(p => !p.me && !p.dealer);
+  return createPortal(<div className="ct-sheet-back" onClick={onClose}>
+    <section className="ct-sheet ct-menu" role="dialog" aria-modal="true" aria-label="Table menu" onClick={e => e.stopPropagation()}>
+      <div className="ct-sheet-head"><b>{t.name}</b><button type="button" className="ct-sheet-x" onClick={onClose} aria-label="Close">✕</button></div>
+      {t.isDealer && waitName && <><p className="ct-mh">Waiting for {waitName}</p><ul>
+        <R ic="⏭️" warn onClick={go(() => run({ action: "skip" }, `${waitName} was skipped.`))}>{game === "holdem" ? `Check or fold for ${waitName}` : `Stand for ${waitName}`}</R>
+        <R ic="💤" warn onClick={go(async () => { await run({ action: "skip" }); await run({ action: "holdout", userId: waitingOn, on: true }, `${waitName} is sitting out until you let them back in.`); })} sub="Skips this turn and keeps them out until you let them back in">Sit {waitName} out</R>
+      </ul></>}
+      {t.seated && !t.myOut && <><p className="ct-mh">Me</p><ul>
+        <R ic="💤" onClick={go(() => run({ action: "sitout", mode: "next" }, `You’ll sit out the next ${unit}.`))}>Sit out next {unit}</R>
+        <R ic="🚶" onClick={go(() => run({ action: "sitout", mode: "away" }, "You’re sitting out until you tap I’m back."))} sub="You’re skipped until you tap I’m back">Sit out until I’m back</R>
+      </ul></>}
+      {t.isDealer && others && <><p className="ct-mh">Players</p><ul>
+        <R ic="🪑" onClick={go(open.ppl)}>Sit out or remove a player</R>
+      </ul></>}
+      <p className="ct-mh">Table</p><ul>
+        {game === "holdem" && <R ic="🕘" onClick={go(open.past)}>Last hands</R>}
+        {game === "holdem" && <R ic="ⓘ" onClick={go(open.ranks)}>Poker hands, best first</R>}
+        {pip.ok && (t.seated || t.isDealer) && <R ic="📺" on={pip.on} onClick={() => { onClose(); pip.toggle(); }} sub="A small window that stays on top when you leave the app">{pip.on ? "Close pop-out window" : "Pop out"}</R>}
+        {awake.supported && <R ic={awake.on ? "🔆" : "🔅"} on={awake.on} onClick={awake.toggle}>{awake.on ? "Screen stays on" : "Keep screen on"}</R>}
+        <R ic="⛶" onClick={go(fs.toggle)}>{fs.on ? "Exit full screen" : "Full screen"}</R>
+      </ul>
+    </section>
+  </div>, document.body);
 }
 
 // Sitting someone else out (22 Dec 2026, Judah): organizers and co-organizers, from a button on the table (full
