@@ -14,6 +14,7 @@ import "./cards.css";
 import GameChat from "../GameChat";
 import { LiveShare } from "../LiveShare";
 import { useBackClose } from "../../../components/useBackClose";
+import { status as miniStatus } from "../../../components/MiniTable";
 
 // Live card tables (9 Dec 2026): Texas Hold'em and Blackjack. The person who opens the table is the dealer.
 // See lib/cards.js and lib/cardsEngine.js for the rules. Everyone polls the table; faster while a hand is on.
@@ -28,7 +29,7 @@ function useTable(slug, game) {
   const act = useCallback(async b => { const r = await api(`/api/groups/${slug}/cards`, { body: { ...b, game } }); setS(p => ({ ...(p || {}), ...r })); return r; }, [slug, game]);
   const live = s && s.table && s.table.status === "live";
   useEffect(() => { load(); }, [load]);
-  useEffect(() => { const t = setInterval(() => { if (!document.hidden) load(); }, live ? 1500 : 3000); return () => clearInterval(t); }, [load, live]);
+  useEffect(() => { const t = setInterval(() => { if (!document.hidden || document.pictureInPictureElement) load(); }, live ? 1500 : 3000); return () => clearInterval(t); }, [load, live]);
   return { s, err, act };
 }
 
@@ -109,6 +110,65 @@ function Setup({ s, game, act, onMade }) {
   );
 }
 
+// Floating window (22 Dec 2026, Judah): a real picture-in-picture window that stays on top of other apps, so you can
+// leave the app and still see the table. The table is drawn onto a small canvas, streamed into a muted video, and the
+// phone shows that video in its floating window. Phones only open one after a tap, so it starts from the 📺 button.
+const PIP_SUIT = { s: "♠", h: "♥", d: "♦", c: "♣" };
+function drawPip(cv, t, game) {
+  const x = cv.getContext("2d"), W = cv.width, H = cv.height;
+  const st = t ? miniStatus(t, game) : { line: "Loading…", turn: false };
+  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#2F7A57"); g.addColorStop(1, "#123A2B");
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.strokeStyle = st.turn ? "#FFD25E" : "#D4A017"; x.lineWidth = st.turn ? 14 : 6; x.strokeRect(x.lineWidth / 2, x.lineWidth / 2, W - x.lineWidth, H - x.lineWidth);
+  x.fillStyle = "#FBEFD2"; x.font = "700 26px system-ui, sans-serif"; x.textBaseline = "top";
+  x.fillText(`${TITLE[game]}${t && t.handN ? ` · ${ROUND[game]} ${t.handN}` : ""}`, 24, 20);
+  const card = (c, cx, cy, w, h) => {
+    x.fillStyle = c ? "#FFFBF3" : "rgba(251,239,210,.15)"; x.beginPath(); x.roundRect ? x.roundRect(cx, cy, w, h, 8) : x.rect(cx, cy, w, h); x.fill();
+    if (!c) return;
+    const r = c[0] === "T" ? "10" : c[0], su = c[1];
+    x.fillStyle = su === "h" || su === "d" ? "#C0283C" : "#1B2A22"; x.font = `800 ${Math.round(h * .36)}px system-ui, sans-serif`; x.textAlign = "center";
+    x.fillText(r, cx + w / 2, cy + h * .12); x.fillText(PIP_SUIT[su], cx + w / 2, cy + h * .5); x.textAlign = "left";
+  };
+  const h = t && t.hand, me = t && t.players.find(p => p.me);
+  if (game === "holdem" && h) {
+    for (let i = 0; i < 5; i++) card(h.board && h.board[i], 24 + i * 62, 66, 54, 76);
+    const mine = me && h.players && h.players.find(p => p.id === me.id);
+    if (mine && mine.cards) mine.cards.forEach((c, i) => card(c, 24 + i * 74, 156, 66, 92));
+    x.fillStyle = "#FBEFD2"; x.font = "600 20px system-ui, sans-serif"; x.fillText("Pot", 360, 70);
+    x.fillStyle = "#FFD25E"; x.font = "800 34px system-ui, sans-serif"; x.fillText((h.pot || 0).toLocaleString(), 360, 94);
+  }
+  if (me) { x.fillStyle = "#FBEFD2"; x.font = "600 20px system-ui, sans-serif"; x.fillText(`${me.chips.toLocaleString()} chips`, game === "holdem" && h ? 190 : 24, game === "holdem" && h ? 168 : 80); }
+  x.fillStyle = st.turn ? "#FFD25E" : "#FBEFD2"; x.font = `800 ${st.turn ? 34 : 26}px system-ui, sans-serif`;
+  x.fillText(st.line, game === "holdem" && h ? 190 : 24, game === "holdem" && h ? 204 : 120, W - (game === "holdem" && h ? 210 : 48));
+}
+function useFloatingWindow(t, game) {
+  const ref = useRef({ t: null }), vid = useRef(null), cv = useRef(null);
+  const [ok, setOk] = useState(false), [on, setOn] = useState(false);
+  ref.current.t = t;
+  useEffect(() => {
+    if (typeof document === "undefined" || !document.pictureInPictureEnabled) return;
+    const c = document.createElement("canvas"); c.width = 480; c.height = 270;
+    if (!c.captureStream) return;
+    const v = document.createElement("video"); v.muted = true; v.playsInline = true; v.autoplay = true;
+    drawPip(c, ref.current.t, game);
+    v.srcObject = c.captureStream(2);
+    v.play().catch(() => {});
+    cv.current = c; vid.current = v; setOk(true);
+    const draw = setInterval(() => drawPip(c, ref.current.t, game), 500);
+    const enter = () => setOn(true), leave = () => setOn(false);
+    v.addEventListener("enterpictureinpicture", enter); v.addEventListener("leavepictureinpicture", leave);
+    return () => { clearInterval(draw); v.removeEventListener("enterpictureinpicture", enter); v.removeEventListener("leavepictureinpicture", leave); if (document.pictureInPictureElement === v) document.exitPictureInPicture().catch(() => {}); };
+  }, [game]);
+  const toggle = async () => {
+    const v = vid.current; if (!v) return;
+    try {
+      if (document.pictureInPictureElement === v) await document.exitPictureInPicture();
+      else { drawPip(cv.current, ref.current.t, game); await v.requestPictureInPicture(); }
+    } catch (e) { console.warn("floating window", e); }
+  };
+  return { ok, on, toggle };
+}
+
 function Table({ t, game, act }) {
   const [msg, setMsg] = useState(null);
   const run = async (b, ok) => { setMsg(null); try { const r = await act(b); if (ok) setMsg({ text: typeof ok === "function" ? ok(r) : ok }); } catch (e) { setMsg({ text: e.message, err: true }); } };
@@ -120,6 +180,8 @@ function Table({ t, game, act }) {
   const waitName = waitingOn && waitingOn !== meId && (h.players.find(p => p.id === waitingOn) || {}).name;
   const bets = game === "blackjack" ? t.players.filter(p => p.bet > 0 && p.chips >= p.bet).length : 0;
   const fs = useFullTable();
+  const pip = useFloatingWindow(t, game);
+  const pipBtn = pip.ok && (t.seated || t.isDealer) && <button type="button" className={"ct-awake" + (pip.on ? " on" : "")} aria-pressed={pip.on} onClick={pip.toggle}>{pip.on ? "📺 Close pop-out" : "📺 Pop out"}</button>;
   const [ranks, setRanks] = useState(false);
   const [past, setPast] = useState(false);
   const [ppl, setPpl] = useState(false);
@@ -132,6 +194,7 @@ function Table({ t, game, act }) {
         <b>{t.name}{t.handN ? ` · ${ROUND[game]} ${t.handN}` : ""}</b>
         {pastBtn}
         {info}
+        {pip.ok && (t.seated || t.isDealer) && <button type="button" className={"ct-awake ct-info" + (pip.on ? " on" : "")} aria-pressed={pip.on} aria-label={pip.on ? "Close pop-out window" : "Pop out a floating window"} onClick={pip.toggle}>📺</button>}
         {awake.supported && <button type="button" className={"ct-awake" + (awake.on ? " on" : "")} aria-pressed={awake.on} onClick={awake.toggle} aria-label={awake.on ? "Screen stays on" : "Keep screen on"}>{awake.on ? "🔆" : "🔅"}</button>}
         <button type="button" className="ct-awake" onClick={fs.toggle}>Exit full screen</button>
       </div>}
@@ -139,6 +202,7 @@ function Table({ t, game, act }) {
       {!fs.on && <div className="ct-tools">
         {pastBtn}
         {info}
+        {pipBtn}
         <button type="button" className="ct-awake" onClick={fs.toggle}>⛶ Full screen</button>
         {awake.supported && <button type="button" className={"ct-awake" + (awake.on ? " on" : "")} aria-pressed={awake.on} onClick={awake.toggle}>{awake.on ? "🔆 Screen stays on" : "🔅 Keep screen on"}</button>}
       </div>}

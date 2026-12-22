@@ -363,3 +363,4 @@ html.ct-fs-on,html.ct-fs-on body{overflow:hidden;overscroll-behavior:none}
 .ct-sheet .ct-hostlist li>span:first-child{display:flex;flex-direction:column}
 .ct-sheet .ct-hostlist small{color:var(--muted,#5C6B64)}
 .ct-dock .ct-sitout:not(.on){background:#0E2A22;padding:6px;border-radius:18px;margin-top:-4px;box-shadow:0 -10px 18px -6px #0E2A22}
+.ct-tools{flex-wrap:wrap;justify-content:center}

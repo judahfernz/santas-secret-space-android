@@ -18,7 +18,7 @@ function Card({ c }) {
   return <span className={"mt-c" + (s === "h" || s === "d" ? " red" : "")}>{r}<i>{SUIT[s]}</i></span>;
 }
 
-function status(t, game) {
+export function status(t, game) {
   const h = t.hand, me = t.players.find(p => p.me);
   if (t.myOut) return { line: "You’re sitting out", turn: false };
   if (!h || h.done) return { line: t.isDealer ? (game === "roulette" ? "Ready for the next spin" : "Ready to deal") : "Waiting for the next hand", turn: false };

@@ -3,6 +3,7 @@ import { ensureGroupTables, groupBySlug, memberRow, log } from "@/lib/groups";
 import { hostIds, setHost, sitOut, holdOut, removePlayer, handOver, showCards, answerSeat, cancelSeatAsk, askBuyin, answerBuyin, cancelBuyin, ensureCardTables, currentTable, isOpen, tableView, createTable, join, leave, start, deal, move, skip, spin, setBet, giveChips, finish, clog, GAMES, START_CHIPS } from "@/lib/cards";
 import { pushTo } from "@/lib/push";
 import { route, json, fail, body, clip, baseUrl } from "@/lib/util";
+import { touchView, notifyTurn } from "@/lib/cardturns";
 import { viewerOf } from "@/lib/watch"; // ?watch=1: the onlooker view (13 Dec 2026)
 
 export const dynamic = "force-dynamic";
@@ -46,7 +47,9 @@ export const GET = route(async (request, { email, params }) => {
   const game = gameOf(q.get("game"));
   if (!game) return fail("Which game?");
   const t = await currentTable(g.id, game);
-  return json({ table: t ? await tableView(g, viewerOf(request, me), t) : null, open: isOpen(t), group: { name: g.name, slug: g.slug }, startChips: START_CHIPS, now: new Date().toISOString() });
+  const viewer = viewerOf(request, me);
+  if (t && viewer === me) await touchView(t, me.id);
+  return json({ table: t ? await tableView(g, viewer, t) : null, open: isOpen(t), group: { name: g.name, slug: g.slug }, startChips: START_CHIPS, now: new Date().toISOString() });
 }, { auth: true });
 
 export const POST = route(async (request, { email, params }) => {
@@ -119,5 +122,7 @@ export const POST = route(async (request, { email, params }) => {
     default: return fail("Unknown action.");
   }
   if (r && r.error) return fail(r.error);
+  // 22 Dec 2026: tell whoever's turn it is now, if they're not looking at the table.
+  if (["deal", "move", "skip", "start", "leave", "remove", "holdout", "bet", "spin"].includes(b.action)) { const tt = await currentTable(g.id, game); await notifyTurn(g, me, tt, url, pushTo); }
   return view(r && r.notified ? { notified: r.notified } : {});
 }, { auth: true });
