@@ -16,10 +16,10 @@ const TEXT = {
     intro: "Write a letter, record a short video or add a photo for the family. Nobody can open it, not even the organizers, until the day it opens for everyone.",
     write: "A message for the family", ph: "What happened this year that you want to remember? What do you hope for next Christmas?" },
   wishes: { name: "Wishes jar", art: "✨", verb: "Drop it in the jar", empty: "The jar is empty. Drop in the first wish.",
-    intro: "Wish something for yourself, for someone here, or for the whole family. The jar opens on New Year’s Eve, so you can all see which wishes came true.",
+    intro: "Wish something for yourself, for someone here, or for the whole family, or keep a private goal for the year. The jar opens on New Year’s Eve, so you can all see which wishes came true.",
     write: "Your wish", ph: "This year I hope…" }
 };
-const FOR = [["self", "For me"], ["someone", "For someone"], ["family", "For the family"]];
+const FOR = [["self", "For me"], ["goal", "A goal for me"], ["someone", "For someone"], ["family", "For the family"]];
 
 export default function Keepsakes({ slug, kind }) {
   const T = TEXT[kind], other = kind === "capsule" ? "wishes" : "capsule";
@@ -108,8 +108,8 @@ function AddForm({ kind, T, slug, mine, limit, max, post, setToast }) {
       {kind === "wishes" && <div className="ks-for" role="radiogroup" aria-label="Who is the wish for?">{FOR.map(([k, l]) =>
         <button type="button" key={k} role="radio" aria-checked={forK === k} className={"pl-kind" + (forK === k ? " on" : "")} onClick={() => setForK(k)}>{l}</button>)}</div>}
       {kind === "wishes" && forK === "someone" && <div className="field-wrap"><label htmlFor="ks-about">Who for</label><input id="ks-about" className="field" value={about} onChange={e => setAbout(e.target.value)} maxLength={60} placeholder="Their name" /></div>}
-      <div className="field-wrap"><label htmlFor="ks-text">{T.write}</label>
-        <textarea id="ks-text" className="field" rows={kind === "capsule" ? 5 : 3} value={text} onChange={e => setText(e.target.value)} maxLength={max} placeholder={T.ph} />
+      <div className="field-wrap"><label htmlFor="ks-text">{kind === "wishes" && forK === "goal" ? "Your goal" : T.write}</label>
+        <textarea id="ks-text" className="field" rows={kind === "capsule" ? 5 : 3} value={text} onChange={e => setText(e.target.value)} maxLength={max} placeholder={kind === "wishes" && forK === "goal" ? "Something you want to do this year, just for you" : T.ph} />
         <span className="hint">{max - text.length} letters left</span></div>
       {kind === "wishes" && <label className="ks-named"><input type="checkbox" checked={named} onChange={e => setNamed(e.target.checked)} /> Show my name when the jar opens</label>}
       <button className="btn red wide" disabled={busy || !text.trim()}>{busy ? "Adding…" : T.verb}</button>
@@ -125,7 +125,7 @@ function Entry({ e, kind, onRemove, open }) {
   return <li className="ks-entry">
     {e.media && (e.kind === "photo" ? <img className="ks-photo" src={`/api/media/${e.media}`} alt={`Photo from ${e.by}`} loading="lazy" /> : <VideoBubble id={e.media} secs={e.secs} />)}
     <div className="ks-body">
-      {kind === "wishes" && <span className="chip quiet">{e.for === "family" ? "For the family" : e.for === "someone" ? `For ${e.about || "someone"}` : open ? `For ${e.by === "You" ? "you" : e.by === "Someone" ? "themselves" : e.by}` : "For me"}</span>}
+      {kind === "wishes" && <span className="chip quiet">{e.for === "goal" ? (open ? (e.by === "You" ? "Your goal" : e.by === "Someone" ? "A goal" : `${e.by}’s goal`) : "A goal for me") : e.for === "family" ? "For the family" : e.for === "someone" ? `For ${e.about || "someone"}` : open ? `For ${e.by === "You" ? "you" : e.by === "Someone" ? "themselves" : e.by}` : "For me"}</span>}
       {e.text && <p>{e.text}</p>}
       {open && <small className="ks-by">{e.by === "You" ? "From you" : e.by === "Someone" ? "No name on this one" : `From ${e.by}`}</small>}
     </div>

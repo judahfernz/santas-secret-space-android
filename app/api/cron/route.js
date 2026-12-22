@@ -2,6 +2,8 @@ import { route, json, fail, baseUrl } from "@/lib/util";
 import { lockDueContests, emailGivers } from "@/lib/draw";
 import { birthdayReminders } from "@/lib/groups";
 import { anniversaryReminders, ideaReminders } from "@/lib/daily";
+import { goalReminders } from "@/lib/goals";
+import { pushTo } from "@/lib/push";
 
 export const maxDuration = 300;
 
@@ -16,5 +18,7 @@ export const GET = route(async (request) => {
   let anniversaries = 0, ideas = 0;
   try { anniversaries = await anniversaryReminders(baseUrl(null)); } catch (e) { console.error(e); }
   try { ideas = await ideaReminders(baseUrl(null)); } catch (e) { console.error(e); }
-  return json({ locked: locked.length, sent, birthdays, anniversaries, ideas });
+  let goals = 0;
+  try { goals = await goalReminders(baseUrl(null), pushTo); } catch (e) { console.error(e); }
+  return json({ locked: locked.length, sent, birthdays, anniversaries, ideas, goals });
 });

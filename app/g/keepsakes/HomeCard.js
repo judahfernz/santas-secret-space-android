@@ -17,7 +17,16 @@ function line(k) {
 
 export default function HomeCard({ slug }) {
   const [k, setK] = useState(null);
+  const [goals, setGoals] = useState(null);
   useEffect(() => { api(`/api/groups/${slug}/keepsakes?summary=1`).then(setK).catch(() => setK({})); }, [slug]);
+  // New Year goals (22 Dec 2026): shows from 29 December, and all year once anyone in the group has a goal.
+  useEffect(() => { api(`/api/groups/${slug}/goals`).then(setGoals).catch(() => setGoals(null)); }, [slug]);
+  const gMine = goals ? ((goals.people.find(p => p.mine) || { goals: [] }).goals) : [];
+  const gAll = goals ? goals.people.reduce((n, p) => n + p.goals.length, 0) : 0;
+  const gLine = !goals ? "" : goals.recap && !(goals.canAdd && !gMine.length) ? `See how ${goals.recap.year} went`
+    : goals.canAdd && !gMine.length ? `Set up to ${goals.per} for the year. ${gAll ? `${gAll} set so far` : "Be the first"}`
+    : goals.checkin && gMine.some(x => x.state !== "done") ? `${goals.checkin.label} check-in: how are yours going?`
+    : `${gAll} ${gAll === 1 ? "goal" : "goals"} in the family · ${gMine.filter(x => x.state === "done").length} of yours done`;
   const now = new Date(), y = now.getMonth() === 0 && now.getDate() <= 10 ? now.getFullYear() - 1 : now.getFullYear();
   const sleeps = Math.round((new Date(y, 11, 25) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
   return (
@@ -27,6 +36,11 @@ export default function HomeCard({ slug }) {
         <span className="hk-t"><b>Christmas planner</b><small>{sleeps > 0 ? `${sleeps} ${sleeps === 1 ? "sleep" : "sleeps"} to go · ` : ""}gifts, plans and every Secret Santa day</small></span>
         <Icon name="chevron" size={20} />
       </a>
+      {goals && goals.show && <a className={"glass hk-plan" + (goals.canAdd && !gMine.length ? " lit" : "")} href={`/g/${slug}/goals`}>
+        <span className="hk-ic"><Icon name="flag" size={22} /></span>
+        <span className="hk-t"><b>{goals.recap && !goals.canAdd ? `Goals for ${goals.recap.year}` : `Goals for ${goals.year}`}</b><small>{gLine}</small></span>
+        <Icon name="chevron" size={20} />
+      </a>}
       <div className="hk-two">
         {[["capsule", "Time capsule", "🎁"], ["wishes", "Wishes jar", "✨"]].map(([kind, name, art]) =>
           <a key={kind} className={"glass hk-k" + (k && k[kind] && k[kind].justOpened ? " lit" : "")} href={`/g/${slug}/${kind}`}>

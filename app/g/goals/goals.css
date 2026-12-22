@@ -1,0 +1,42 @@
+/* New Year goals board (22 Dec 2026). */
+.gl{max-width:640px;margin:0 auto;padding:0 16px 96px;display:flex;flex-direction:column;gap:12px}
+.gl .card{margin:0}
+.gl .card h2{margin:0 0 6px;font-size:1.2rem;color:var(--pine,#1F5A44)}
+.gl-back{display:inline-flex;align-items:center;gap:4px;color:#F6E7C4;font-weight:700;text-decoration:none;min-height:44px}
+.gl-hero{position:relative;overflow:hidden;padding:22px 20px 20px;border-radius:22px;background:radial-gradient(120% 90% at 85% 0%,rgba(227,185,90,.35),transparent 60%),linear-gradient(160deg,#16382D,#0E2A22);color:#F6E7C4;border:1px solid rgba(227,185,90,.35)}
+.gl-year{position:absolute;right:-6px;bottom:-26px;font-family:var(--display,Georgia,serif);font-size:7.5rem;font-weight:800;line-height:1;color:rgba(227,185,90,.16);letter-spacing:-.04em;pointer-events:none}
+.gl-hero h2{position:relative;margin:0 0 6px;font-family:var(--display,Georgia,serif);font-size:1.8rem;color:#FBEFD2}
+.gl-hero p{position:relative;margin:0;max-width:34em;line-height:1.5}
+.gl-recap{text-align:center}
+.gl-big{font-size:1.15rem;margin:.2rem 0}.gl-big b{font-size:2.2rem;color:var(--holly,#C0283C);margin-right:4px}
+.gl-checkin{display:flex;gap:10px;align-items:flex-start;background:#FFF6DF;border:1.5px solid var(--gold,#E3B95A)}
+.gl-checkin div{display:flex;flex-direction:column;gap:2px}
+.gl-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.gl-goal{padding:12px;border-radius:14px;border:1.5px solid var(--line,#E6DCCB);background:#fff;display:flex;flex-direction:column;gap:8px}
+.gl-goal.done{background:#F2F8F3;border-color:rgba(31,90,68,.35)}
+.gl-goal.done .gl-text{text-decoration:line-through;text-decoration-color:rgba(31,90,68,.5)}
+.gl-row{display:flex;align-items:flex-start;gap:6px}
+.gl-text{flex:1;margin:0;font-weight:600;line-height:1.4;padding-top:10px;overflow-wrap:anywhere}
+.gl-states{display:flex;flex-wrap:wrap;gap:5px}
+.gl-st,.gl-cheer{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line,#E6DCCB);background:#fff;font-weight:700;font-size:.88rem;color:var(--ink,#1C2B25);cursor:pointer}
+.gl-st:focus-visible,.gl-cheer:focus-visible{outline:3px solid var(--gold,#E3B95A);outline-offset:2px}
+.gl-st.on.on_track{background:var(--pine,#1F5A44);border-color:var(--pine,#1F5A44);color:#fff}
+.gl-st.on.struggling{background:#FFF0D6;border-color:#C98A12;color:#6B4700}
+.gl-st.on.done{background:var(--gold,#E3B95A);border-color:var(--gold,#E3B95A);color:#0E2A22}
+.gl-cheer{align-self:flex-start}
+.gl-cheer.on{background:#FDECEE;border-color:var(--holly,#C0283C);color:var(--holly,#C0283C)}
+.gl-n{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:rgba(0,0,0,.07);font-size:.78rem;line-height:20px;text-align:center}
+.gl-cheers{display:inline-flex;align-items:center;gap:4px;color:var(--muted,#5C6B64)}
+.gl-tag{flex:none;display:inline-flex;align-items:center;gap:3px;margin-top:8px;padding:3px 10px;border-radius:999px;font-size:.8rem;font-weight:700}
+.gl-tag.on_track{background:rgba(31,90,68,.12);color:var(--pine,#1F5A44)}
+.gl-tag.struggling{background:#FFF0D6;color:#6B4700}
+.gl-tag.done{background:var(--gold,#E3B95A);color:#0E2A22}
+.gl-people{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:16px}
+.gl-people h3{margin:0 0 6px;font-size:1rem}
+.gl-form{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.gl-form label{font-weight:700}
+.gl-actions{display:flex;gap:8px;justify-content:flex-end}
+.gl-private{margin:12px 0 0}
+@media (prefers-reduced-motion:reduce){.gl *{transition:none!important}}
+.gl-tally{list-style:none;margin:10px auto;padding:0;max-width:320px;display:flex;flex-direction:column;gap:4px;text-align:left}
+.gl-tally li{display:flex;justify-content:space-between;padding:6px 10px;border-radius:10px;background:rgba(31,90,68,.07)}
