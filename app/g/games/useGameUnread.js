@@ -10,7 +10,7 @@ export function useGameUnread(slug, on = true) {
     let stop = false;
     const check = () => { if (document.visibilityState !== "visible") return;
       fetch(`/api/groups/${slug}/gamechat?unread=1`, { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => { if (j && !stop) setU(j); }).catch(() => {}); };
-    check(); const t = setInterval(check, 30000);
+    check(); const t = setInterval(check, 60000);
     document.addEventListener("visibilitychange", check);
     return () => { stop = true; clearInterval(t); document.removeEventListener("visibilitychange", check); };
   }, [slug, on]);

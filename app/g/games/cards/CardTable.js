@@ -29,7 +29,7 @@ function useTable(slug, game) {
   const act = useCallback(async b => { const r = await api(`/api/groups/${slug}/cards`, { body: { ...b, game } }); setS(p => ({ ...(p || {}), ...r })); return r; }, [slug, game]);
   const live = s && s.table && s.table.status === "live";
   useEffect(() => { load(); }, [load]);
-  useEffect(() => { const t = setInterval(() => { if (!document.hidden || document.pictureInPictureElement) load(); }, live ? 1500 : 3000); return () => clearInterval(t); }, [load, live]);
+  useEffect(() => { const t = setInterval(() => { if (!document.hidden || document.pictureInPictureElement) load(); }, live ? 2500 : 6000); return () => clearInterval(t); }, [load, live]); // 23 Dec 2026: slower to save database time
   return { s, err, act };
 }
 

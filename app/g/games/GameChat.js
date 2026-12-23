@@ -54,7 +54,7 @@ export default function GameChat({ slug, kind, id, readOnly = false }) {
       } catch {}
     };
     tick();
-    const t = setInterval(tick, 2500);
+    const t = setInterval(tick, 4000);
     return () => { stop = true; clearInterval(t); };
   }, [base, kind, id, watch]);
   // Pop-ups fade after 4 seconds.

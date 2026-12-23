@@ -57,7 +57,7 @@ export default function MiniTable() {
         setT(tb);
       } catch {}
     };
-    tick(); const iv = setInterval(tick, 3000);
+    tick(); const iv = setInterval(tick, 8000);
     document.addEventListener("visibilitychange", tick);
     return () => { stop = true; clearInterval(iv); document.removeEventListener("visibilitychange", tick); };
   }, [m]);
