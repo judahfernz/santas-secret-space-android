@@ -16,7 +16,7 @@ import "./spin.css";
 // straight into the game. Groups stay invite-only: the link only opens for members.
 // 13 Dec 2026: games that finished in the last 24 hours show their result here too (then only on the Results page).
 // 21 Dec 2026 (Judah): the Games tab leaves results out (results=false); they sit behind its 🏆 instead.
-export default function LiveNow({ slug, results = true }) {
+export default function LiveNow({ slug, results = true, hunt = true }) {
   return (
     <div className="live-now">
       <TombolaBanner slug={slug} top share />
@@ -25,7 +25,7 @@ export default function LiveNow({ slug, results = true }) {
       <PartyBanner slug={slug} share />
       <TenBanner slug={slug} share />
       <TilesBanner slug={slug} share />
-      <HuntBanner slug={slug} share />
+      {hunt && <HuntBanner slug={slug} share />}
       {results && <ResultsStrip slug={slug} />}
     </div>
   );

@@ -1,6 +1,8 @@
 "use client";
 import HomeCard from "../keepsakes/HomeCard";
 import { useGameUnread } from "../games/useGameUnread";
+import HuntBanner from "../hunt/HuntBanner";
+import "../hunt/hunt.css";
 import { Gamepad2, Users, Network } from "lucide-react";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "next/navigation";
@@ -724,6 +726,8 @@ function HomeTab({ d, reload, setTab, onOpen, openCalendar, openTree, birthday }
 
   return (
     <>
+      {/* 24 Dec 2026 (Judah): a treasure hunt that's on, or open for sign-up, sits right at the top of Home. */}
+      <HuntBanner slug={d.group.slug} share />
       <section className="dash-now">
         {current ? <>
           <span className="dn-tag">{current.status === "open" ? "Happening now" : "Names are drawn 🎁"}</span>

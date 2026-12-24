@@ -5,6 +5,7 @@ import { syncAllContestGroups, undoWrongAutoAdds } from "@/lib/contestgroups";
 import { endExpired } from "@/lib/tempmembers";
 import { settleAll } from "@/lib/spin";
 import { hourlyInApp } from "@/lib/inapp";
+import { launchDue } from "@/lib/hunt";
 
 export const maxDuration = 300;
 export const dynamic = "force-dynamic";
@@ -22,6 +23,7 @@ export const GET = route(async (request) => {
   try { out.groups = await syncAllContestGroups(); } catch (e) { console.error("groups", e); out.groups = "failed"; }
   try { out.spin = await settleAll(); } catch (e) { console.error("spin", e); out.spin = "failed"; }
   try { out.inapp = await hourlyInApp(origin); } catch (e) { console.error("inapp", e); out.inapp = "failed"; }
+  try { out.hunts = await launchDue(); } catch (e) { console.error("hunts", e); out.hunts = "failed"; }
   try { out.blog = await dailyPost(); } catch (e) { console.error("blog", e); out.blog = "failed"; }
   return json(out);
 });

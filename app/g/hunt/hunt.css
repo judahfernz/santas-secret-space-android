@@ -109,3 +109,22 @@
 .hu-banner>span:first-child{font-size:1.8rem}
 .hu-banner>span:nth-child(2){flex:1;display:flex;flex-direction:column}
 .hu-tools{margin-top:0;justify-content:center}
+/* 24 Dec 2026: poster, start countdown, rules, locked clue cards, verses */
+.hu-cover{display:block;margin:0 auto 6px;padding:0;border:0;background:none;cursor:zoom-in}
+.hu-cover img{display:block;width:min(240px,70vw);border-radius:14px;box-shadow:0 10px 24px -10px rgba(0,0,0,.5)}
+.hu-poster{max-width:100%;max-height:calc(100dvh - 24px);border-radius:14px}
+.hu-clock-pre{margin-right:6px;font-weight:800}
+.hu-when{font-weight:700;color:#6B4416;margin-top:6px!important}
+.hu-rules summary{list-style:none;cursor:pointer}.hu-rules summary::-webkit-details-marker{display:none}
+.hu-rules summary h2{margin:0!important}
+.hu-rules p{white-space:pre-line;margin:.5rem 0 0;line-height:1.55}
+.hu-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.hu-tile{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border-radius:16px;background:rgba(243,225,182,.12);border:2px dashed rgba(227,185,90,.5);color:#FBEFD2;text-align:center}
+.hu-tile span{font-size:1.5rem}.hu-tile small{opacity:.8;font-size:.75rem}
+.hu-tile.done{background:#E3B95A;border:2px solid #E3B95A;color:#3B2A12}
+.hu-tile.now{background:rgba(255,210,94,.18);border:3px solid #FFD25E;animation:huPulse 1.6s ease-in-out infinite}
+.hu-ctext,.hu-cl li{white-space:pre-line}
+.hu-switch{display:flex;align-items:flex-start;gap:10px;margin-top:10px;cursor:pointer}
+.hu-switch input{width:22px;height:22px;margin-top:2px;accent-color:#1F5A44}
+.hu-switch span{display:flex;flex-direction:column}.hu-switch small{color:var(--muted,#5C6B64)}
+@media (prefers-reduced-motion:reduce){.hu-tile.now{animation:none}}

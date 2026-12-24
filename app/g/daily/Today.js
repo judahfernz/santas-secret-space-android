@@ -28,7 +28,7 @@ export default function Today({ d, onOpen, cel }) {
   return (
     <>
     {/* Live games above everything (9 Dec 2026), then today's game, the Daily Spin, then everything else. */}
-    <LiveNow slug={slug} results={false} />
+    <LiveNow slug={slug} results={false} hunt={false} />
     <div className="td-first"><TodayGame slug={slug} /></div>
     <SpinBanner slug={slug} top />
     <section className="today" id="today" ref={ref}>
