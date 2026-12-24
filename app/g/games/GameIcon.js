@@ -26,6 +26,8 @@ export default function GameIcon({ k, big = false, play = true }) {
   }, [k, still, play]);
   const i = ORDER.indexOf(k);
   // 22 Dec 2026: the Christmas Eve games have no painted tile yet; same frame, with their picture.
+  const EMO = { hunt: "🗺️" }; // 24 Dec 2026: treasure hunt
+  if (i < 0 && EMO[k]) return <span className={"gi gi-emo" + (big ? " big" : "")} aria-hidden="true">{EMO[k]}<span className="gi-shine" /></span>;
   if (i < 0) return EVE_GAMES[k] ? <span className={"gi gi-emo" + (big ? " big" : "")} aria-hidden="true">{EVE_GAMES[k].emoji}<span className="gi-shine" /></span> : null;
   const pos = `${(i % 5) * 25}% ${Math.floor(i / 5) * (100 / 3)}%`;
   return (

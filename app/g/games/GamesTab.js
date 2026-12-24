@@ -218,6 +218,8 @@ const LIVE = [
     who: "1–7 players", time: "15–30 min", how: ["Place a bet, then you and the house get two cards.", "Hit for another card or stand. Go over 21 and you bust.", "Beat the house’s total to win your bet back and more."] },
   { k: "roulette", path: "roulette", name: "Roulette", line: "The casino wheel with chips, never money. You spin; everyone bets from their own phone.",
     who: "Any number", time: "15–30 min", how: ["Everyone places chips on numbers, colours or groups from their phone.", "The host spins and everyone watches the ball land.", "Winning bets pay out; the biggest stack at the end wins."] },
+  { k: "hunt", path: "hunt", name: "Treasure Hunt", line: "Hide clues around the house or garden; teams race the clock to find them all, with a photo at every spot.",
+    who: "Teams of any size", time: "30–90 min", how: ["You write the clues (words, a picture or a PDF) and print a QR code for each spot.", "Teams sign up with their own names, kids and friends too, and get one clue at a time.", "At each spot they take a team photo and scan the code, or you approve the photo. Beat the clock, then watch your team’s reel."] },
   { k: "spin", path: "spin", name: "Daily Spin", line: "One pull a day each, a lucky one every day and a big draw at the end.",
     who: "Everyone", time: "10 seconds a day", how: ["Once a day, spin the prize wheel from your phone.", "Every spin is an entry; one lucky spinner wins each day.", "A big draw at the end of the run."] },
   { k: "santa", path: "santa", name: "Santa’s Naughty List", line: "Hand your phone to a child and they talk to Santa out loud.", family: true, open: "Open",
