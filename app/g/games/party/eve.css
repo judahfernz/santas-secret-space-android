@@ -128,3 +128,8 @@ body:has(.ev-forehead) .gc-fab,body:has(.ev-forehead) .gc-pops{visibility:hidden
 .ev-arena-tap{flex:1;min-height:0!important;font-size:3rem!important;border-radius:28px!important;touch-action:none!important}
 .ev-arena-tap:not(.go){background:rgba(251,239,210,.12)!important;color:#FBEFD2!important}
 .ev-arena-count{font-size:5rem;font-weight:900;color:#FFD25E}
+.ev-arena-x{display:grid;place-items:center;width:44px;height:44px;border-radius:999px;border:0;background:rgba(251,239,210,.14);color:#FBEFD2;cursor:pointer}
+.ev-arena-mid{flex:1;display:grid;place-items:center;text-align:center;font-size:1.25rem;font-weight:700}
+.ev-arena-mid .ev-podium{color:var(--ink,#1C2B25);background:#FFF8EC;border-radius:18px;padding:12px;margin:0;width:100%}
+.ev-arena .btn.red{min-height:56px;flex:none}
+.ev-arena .ev-arena-stop{flex:none;align-self:center}
