@@ -1240,3 +1240,9 @@ A live game under Games → Live games → Treasure Hunt (and a strip at the top
 - Clue words keep their line breaks, so verses look like verses.
 - Data: new columns on hunts only (launch_at, rules, cover_id, qr).
 - The Christmas Gnome Hunt (Fernandez family, 25 Dec 2026, 11:00 IST, 90 min, 9 clues, no QR) was set up by a one-time setup step at Judah's request. Its pictures are stored encrypted in the code (lib/seed/gnome.js) and only the live site can open them (HUNT_SEED_TOKEN).
+
+## Treasure hunt: you press Start (24 Dec 2026)
+- A start time is now a **planned start**: teams see "Starts in …", the sign-up strip shows it, and sign-up is open. The hunt does **not** start by itself unless the organizer ticks "Start it by itself at that time" (off by default, and off for the Christmas Gnome Hunt).
+- At the planned time the organizer (and the group's admins) get one notification: "⏰ Time to start <hunt>. Everyone's waiting. Tap to give the go-ahead." Teams see "Starting any moment… waiting for the go-ahead".
+- 🚀 Start the hunt: tells everyone in the group, and the countdown (90 minutes for the Gnome Hunt) runs from the moment it's pressed. Pressing it before the planned time asks first.
+- Data: one new column on hunts, auto_start.

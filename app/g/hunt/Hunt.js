@@ -105,7 +105,8 @@ function Poster({ id, onClose }) {
 function When({ h }) {
   if (h.status === "live") return <Countdown endsAt={h.endsAt} now0={h.now} />;
   if (h.status === "draft" && h.launchAt) return <>
-    <Countdown endsAt={h.launchAt} now0={h.now} label="Starts in" />
+    {new Date(h.launchAt).getTime() > Date.now() ? <Countdown endsAt={h.launchAt} now0={h.now} label="Starts in" />
+      : <p className="hu-go">⏳ Starting any moment… {h.autoStart ? "" : "waiting for the go-ahead"}</p>}
     <p className="hu-when">{new Date(h.launchAt).toLocaleString([], { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" })} · {h.minutes} minutes on the clock</p>
   </>;
   return <p>Starting soon. Your first clue appears the moment it starts.</p>;
@@ -147,7 +148,7 @@ function NewHunt({ slug, past, onMade }) {
 function Setup({ slug, h, post, reload, setToast }) {
   const toLocal = t => { if (!t) return ""; const d = new Date(t); const o = d.getTimezoneOffset(); return new Date(d.getTime() - o * 60000).toISOString().slice(0, 16); };
   const [clues, setClues] = useState(h.clues), [busy, setBusy] = useState(false),
-    [info, setInfo] = useState({ name: h.name, area: h.area || "", minutes: h.minutes, rules: h.rules || "", qr: h.qr, cover: h.cover, start: toLocal(h.launchAt) });
+    [info, setInfo] = useState({ name: h.name, area: h.area || "", minutes: h.minutes, rules: h.rules || "", qr: h.qr, cover: h.cover, start: toLocal(h.launchAt), autoStart: h.autoStart });
   useEffect(() => { setClues(h.clues); }, [h.clues.length]); // eslint-disable-line react-hooks/exhaustive-deps
   const set = (i, k, v) => setClues(cs => cs.map((c, j) => j === i ? { ...c, [k]: v } : c));
   const save = async (extra = {}) => { setBusy(true);
@@ -166,8 +167,10 @@ function Setup({ slug, h, post, reload, setToast }) {
       <label htmlFor="sa">Rough area</label><input id="sa" className="field" value={info.area} maxLength={120} placeholder="The house and back garden" onChange={e => setInfo({ ...info, area: e.target.value })} />
       <span className="hu-lab">How long it runs</span>
       <div className="hu-chips" role="radiogroup" aria-label="How long it runs">{MINUTES.map(([m, l]) => <button key={m} type="button" role="radio" aria-checked={info.minutes === m} className={"hu-chip" + (info.minutes === m ? " on" : "")} onClick={() => setInfo({ ...info, minutes: m })}>{l}</button>)}</div>
-      <label htmlFor="st">Starts by itself at <small>(optional; leave empty to launch it yourself)</small></label>
+      <label htmlFor="st">Planned start <small>(optional; teams see a countdown to it)</small></label>
       <input id="st" type="datetime-local" className="field" value={info.start} onChange={e => setInfo({ ...info, start: e.target.value })} />
+      {info.start && <label className="hu-switch"><input type="checkbox" checked={info.autoStart} onChange={e => setInfo({ ...info, autoStart: e.target.checked })} />
+        <span><b>Start it by itself at that time</b><small>{info.autoStart ? "It starts on its own; you don’t need to be there." : "You press Start when everyone’s ready. You’ll get a reminder at that time."}</small></span></label>}
       <label htmlFor="sr">Rules <small>(teams see these before and during the hunt)</small></label>
       <textarea id="sr" className="field" rows={6} maxLength={1500} value={info.rules} onChange={e => setInfo({ ...info, rules: e.target.value })} placeholder="Stay together. Wear shoes. Don’t move other teams’ clues." />
       <span className="hu-lab">Poster <small>(optional)</small></span>
@@ -195,9 +198,14 @@ function Setup({ slug, h, post, reload, setToast }) {
       {info.qr && <a className="btn" href={`/g/${slug}/hunt/${h.id}/qr`} onClick={() => save()}>🖨️ Print QR codes</a>}
     </div>
     <section className="card hu-launch">
-      <p>{!ready ? "Every clue needs words or a picture before it can start." : info.start ? `${clues.length} clues ready. It starts by itself at the time above, tells everyone in the group, and the countdown begins. Until then teams can sign up.` : `${clues.length} clues ready. Once you launch, everyone in the group is told and the countdown starts.`}</p>
-      <button type="button" className="btn red wide" disabled={busy || !ready} onClick={async () => { if (info.start) { if (await save()) setToast("Saved. It starts by itself at that time."); } else if (await save()) await post({ action: "launch" }, "The hunt is on! Everyone’s been told."); }}>{info.start ? "💾 Save the hunt" : "🚀 Launch the hunt"}</button>
-      {info.start && <button type="button" className="linkbtn" disabled={busy || !ready} onClick={async () => { if (confirm("Start the hunt right now instead?")) { setInfo(i => ({ ...i, start: "" })); await post({ action: "save", launchAt: null }); await post({ action: "launch" }, "The hunt is on! Everyone’s been told."); } }}>Start it now instead</button>}
+      <p>{!ready ? "Every clue needs words or a picture before it can start." : info.start && info.autoStart ? `${clues.length} clues ready. It starts by itself at the time above, tells everyone in the group, and the countdown begins. Until then teams can sign up.` : `${clues.length} clues ready. When you press Start, everyone in the group is told and the ${info.minutes}-minute countdown begins.${info.start ? " Until then teams can sign up." : ""}`}</p>
+      {info.start && info.autoStart ? <>
+        <button type="button" className="btn red wide" disabled={busy || !ready} onClick={async () => { if (await save()) setToast("Saved. It starts by itself at that time."); }}>💾 Save the hunt</button>
+        <button type="button" className="linkbtn" disabled={busy || !ready} onClick={async () => { if (confirm("Start the hunt right now?")) { if (await save()) await post({ action: "launch" }, "The hunt is on! Everyone’s been told."); } }}>Start it now instead</button>
+      </> : <>
+        <button type="button" className="btn red wide" disabled={busy || !ready} onClick={async () => { if (info.start && new Date(info.start).getTime() > Date.now() + 60000 && !confirm("It’s not the planned start time yet. Start the hunt now? Everyone gets told and the countdown begins.")) return; if (await save()) await post({ action: "launch" }, "The hunt is on! Everyone’s been told."); }}>🚀 Start the hunt</button>
+        {info.start && <button type="button" className="linkbtn" disabled={busy} onClick={async () => { if (await save()) setToast("Saved. Teams can sign up; start it when you’re ready."); }}>Save changes</button>}
+      </>}
     </section>
   </>;
 }
