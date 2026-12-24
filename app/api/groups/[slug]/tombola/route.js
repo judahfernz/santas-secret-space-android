@@ -1,6 +1,6 @@
 import { sql, ensureUser, firstName } from "@/lib/db";
 import { ensureGroupTables, groupBySlug, memberRow, log } from "@/lib/groups";
-import { ensureTombolaTables, currentGame, isOpen, isRoom, tombolaView, createGame, takeTickets, roll, endGame, release, checkClaim, decideClaim, tlog, PRIZES, DEFAULT_PRIZES, REVEAL_MS } from "@/lib/tombola";
+import { ensureTombolaTables, currentGame, isOpen, isRoom, tombolaView, createGame, takeTickets, roll, endGame, release, checkClaim, decideClaim, luckyDraw, tlog, PRIZES, DEFAULT_PRIZES, REVEAL_MS } from "@/lib/tombola";
 import { pushTo } from "@/lib/push";
 import { sendEmail } from "@/lib/email";
 import { tmail } from "@/lib/templates";
@@ -78,7 +78,7 @@ export const POST = route(async (request, { email, params }) => {
     await takeTickets(game, me, b.tickets);
     return view();
   }
-  if (!caller && ["start", "close", "notify", "roll", "end", "show", "claim", "decide"].includes(b.action)) return fail("Only the caller can do that.", 403);
+  if (!caller && ["start", "close", "notify", "roll", "end", "show", "claim", "decide", "draw"].includes(b.action)) return fail("Only the caller can do that.", 403);
   // Notify everyone again (phone and email), at most every 3 minutes per game.
   if (b.action === "notify") {
     if (!isOpen(game)) return fail("This game has finished.");
@@ -123,6 +123,14 @@ export const POST = route(async (request, { email, params }) => {
     if (r.error) return fail(r.error);
     if (r.seq === 1) tellGroup(g, me, `🎱 ${game.name} has started`, `The first ball is rolling in ${g.name}. Come and watch the cage.`, url).catch(() => {});
     game = await currentGame(g.id);
+    return view();
+  }
+  // The lucky draw (24 Dec 2026): every ticket into the bucket, one wins. Once the first ball has been rolled.
+  if (b.action === "draw") {
+    if (game.status === "open") return fail("Start the game first.");
+    const r = await luckyDraw(game, me);
+    if (r.error) return fail(r.error);
+    await log(g.id, me.id, "tombola-lucky-draw", { game: game.id });
     return view();
   }
   if (b.action === "end") {

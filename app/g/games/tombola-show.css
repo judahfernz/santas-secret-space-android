@@ -151,3 +151,5 @@ html.tv .ts-row .tb-globe.ts-cage{max-width:none;flex-basis:62%}
   html.tv .ts-top{font-size:1.2rem}
   html.tv .ts-call{font-size:1.3rem}
 }
+.ts-drawwrap{position:absolute;inset:4%;z-index:6;display:grid;place-items:center;animation:ts-spotin .35s cubic-bezier(.2,1.2,.4,1)}
+.ts-drawwrap .tb-draw{width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;box-shadow:0 30px 80px -20px rgba(0,0,0,.8)}

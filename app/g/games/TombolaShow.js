@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Globe, ClaimSpot, callOf } from "./Tombola";
+import { Globe, ClaimSpot, callOf, LuckyDraw } from "./Tombola";
 import "./tombola-show.css";
 
 // Watching Live Tombola (17 Dec 2026): the show for the TV or a laptop (?watch=1). While the cage turns, a drum roll:
@@ -50,6 +50,7 @@ export default function TombolaShow({ g }) {
         <p className="ts-call" key={"c" + shot}>
           {phase === "rolling" ? "Here it comes…" : phase === "listening" ? "The number shows when the next ball is rolled" : phase === "waiting" ? `Waiting for ${g.caller} to roll the first ball` : last ? callOf(last) : ""}
         </p>
+        {phase === "over" && g.draw && <div className="ts-drawwrap" key={"d" + g.draw.round + (g.draw.spinning ? "s" : "w")}><LuckyDraw d={g.draw} big /></div>}
         {g.spotlight && <div className="ts-spotwrap" key={g.spotlight.id + g.spotlight.state}><ClaimSpot s={g.spotlight} called={called} big /></div>}
       </div>
 

@@ -293,3 +293,25 @@ html.play .tb-live>.tb-stage .tb-ball{width:3.8rem;height:3.8rem;font-size:1.6re
 .tb-rollbox .tb-held{padding:.55rem .6rem;border:2px solid var(--gold,#E3B95A);border-radius:16px;background:rgba(227,185,90,.12)}
 .tb-rollbox .tb-held b{font-size:1.05rem;line-height:1.25;color:#FFF6DA}
 .tb-rollbox .tb-held .btn{background:var(--gold,#E3B95A);color:#2B1D00;border:0;box-shadow:0 3px 0 var(--gold-dk,#B8892B);font-weight:800;width:100%}
+/* 24 Dec 2026: the lucky draw (bucket prize) */
+.tb-draw-ask{background:#FFF6E3;border:1px solid #EAD7AE;border-radius:18px;padding:14px;margin:10px 0;text-align:left}
+.tb-draw-ask p{margin:0 0 10px}
+.tb-draw{position:relative;overflow:hidden;text-align:center;border-radius:22px;padding:18px 14px;margin:10px 0;color:#FFF6E3;background:radial-gradient(120% 90% at 50% 0%,#2C6B4E,#123526)}
+.tb-bucket{font-size:3rem;line-height:1;display:inline-block}
+.tb-draw.spin .tb-bucket{animation:tbShake .35s ease-in-out infinite}
+.tb-draw-k{margin:.4rem 0 0;font-weight:700;opacity:.9}
+.tb-draw-name{margin:.3rem 0;font-size:2.2rem;font-weight:900;color:#FFD86B;word-break:break-word}
+.tb-draw.spin .tb-draw-name{opacity:.8;filter:blur(.4px)}
+.tb-draw.won .tb-draw-name{animation:tbPop .6s cubic-bezier(.2,1.4,.4,1)}
+.tb-draw-sub{margin:0;opacity:.85}
+.tb-draw-sparks{position:absolute;left:50%;top:45%;pointer-events:none}
+.tb-draw-sparks i{position:absolute;width:10px;height:10px;border-radius:50%;background:var(--h);opacity:0;animation:tbSpark 1.4s ease-out .1s forwards;transform:rotate(var(--a)) translateY(0)}
+.tb-draw.big{padding:3vh 2vw;margin:0}
+.tb-draw.big .tb-bucket{font-size:clamp(4rem,10vw,8rem)}
+.tb-draw.big .tb-draw-k{font-size:clamp(1.1rem,2.4vw,2rem)}
+.tb-draw.big .tb-draw-name{font-size:clamp(3rem,8vw,7rem)}
+.tb-draw.big .tb-draw-sub{font-size:clamp(1rem,2vw,1.6rem)}
+@keyframes tbShake{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg) translateY(-6px)}}
+@keyframes tbPop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes tbSpark{0%{opacity:1;transform:rotate(var(--a)) translateY(0)}100%{opacity:0;transform:rotate(var(--a)) translateY(-160px)}}
+@media (prefers-reduced-motion:reduce){.tb-draw.spin .tb-bucket,.tb-draw.won .tb-draw-name,.tb-draw-sparks i{animation:none}}

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import Scene from "../../../components/Scene";
 import { api, Msg, TopBar, useSession, SignInForm, Footer, Confirm } from "../../../components/ui";
-import { ClaimSpot, useTombola, Cage, useMarks, Ticket, Pattern, useWinFlash, WinFlash, callOf, Chart } from "../../games/Tombola";
+import { ClaimSpot, useTombola, Cage, useMarks, Ticket, Pattern, useWinFlash, WinFlash, callOf, Chart, LuckyDraw } from "../../games/Tombola";
 import { Wayfinder, GroupTabLinks, groupHref } from "../../GroupNav";
 import "../../groups.css";
 import { LiveShare } from "../../games/LiveShare";
@@ -59,7 +59,7 @@ function Game({ slug }) {
         {!s && !err && <section className="card center"><p className="muted"><span className="ld-xmas">Polishing the cage…</span></p></section>}
         {/* 19 Dec 2026 (Judah): the watch screen (for a TV or laptop) is one tap away inside the game, not only on Home. */}
         {inGame && !pm.on && <GameTools onFull={tab === "play" && g.status !== "over" ? pm.enter : null}
-          right={g.status !== "over" && <a className="gt-full gt-watch" href={`/g/${slug}/tombola?watch=1`} target="_blank" rel="noopener" title="Open the big-screen view for a TV or laptop" aria-label="Watch on TV">👀<span className="gt-wl"> Watch on TV</span></a>}>
+          right={<a className="gt-full gt-watch" href={`/g/${slug}/tombola?watch=1`} target="_blank" rel="noopener" title="Open the big-screen view for a TV or laptop" aria-label="Watch on TV">👀<span className="gt-wl"> Watch on TV</span></a>}>
           <div className="seg gt-tabs" role="tablist">{[["play", "Play"], ["board", "Board"], ["how", "How it works"]].map(([k, l]) =>
             <button key={k} type="button" role="tab" aria-selected={tab === k} aria-pressed={tab === k} onClick={() => setTab(k)}>{l}</button>)}</div>
         </GameTools>}
@@ -147,7 +147,7 @@ function Play({ g, slug, setS, onNew, pm }) {
   return (
     <>
       <PlayBar title={g.name} sub={g.status === "over" ? "Game over" : callNo ? `Call ${callNo} of 90` : g.isCaller ? "You’re calling" : `${g.caller} is calling`} onExit={pm.exit} />
-      {g.status === "over" && <Results g={g} onNew={onNew} />}
+      {g.status === "over" && <Results g={g} onNew={onNew} act={act} />}
       <section className="card tb-live">
         {g.status !== "over" && <GameChat slug={slug} kind="tombola" id={g.id} />}
         <Cage g={g} side={g.isCaller && g.status !== "over" ? <RollBox g={g} act={act} r={roller} /> : null} />
@@ -342,15 +342,23 @@ function Prizes({ g }) {
   );
 }
 
-function Results({ g, onNew }) {
+function Results({ g, onNew, act }) {
   const winners = g.prizes.filter(p => p.winners.length);
+  const d = g.draw;
   return (
     <section className="card tb-results">
       <h2>🏆 Game over</h2>
+      {/* 24 Dec 2026 (Judah): the lucky draw. It shows on everyone's phone and on the watch screen. */}
+      {d && <LuckyDraw d={d} />}
+      {g.isCaller && !d && act && <div className="tb-draw-ask">
+        <p><b>🪣 Lucky draw</b><br />All {g.entries} {g.entries === 1 ? "ticket goes" : "tickets go"} into the bucket and one wins. Put the watch screen on first: everyone sees the bucket shake.</p>
+        <button className="btn red wide" onClick={() => act("draw")}>Do the lucky draw</button>
+      </div>}
+      {g.isCaller && d && !d.spinning && act && <p className="center"><Confirm className="linkbtn" ask={`Draw again? ${d.winner.name}’s win is replaced by a new draw from the same bucket. Use this if the winner isn’t here.`} yes="Draw again" onConfirm={() => act("draw")}>Draw again</Confirm></p>}
       {winners.length ? <ul>{winners.map(p => <li key={p.key + p.place}><span>{p.name}</span><b>{p.winners.map(w => (w.isMe ? "You" : w.name)).join(", ")}</b></li>)}</ul>
         : <p className="muted">No prizes were won.</p>}
       <p className="muted">{g.calls.length} balls were called. {g.players.length} played.</p>
-      <button className="btn red" onClick={onNew}>Call another game</button>
+      <button className={g.isCaller && !d ? "btn" : "btn red"} onClick={onNew}>Call another game</button>
     </section>
   );
 }

@@ -28,7 +28,8 @@ export function useTombola(slug, { live = true } = {}) {
       if (stop.current) return;
       const g = r && r.game, on = g && (g.status === "open" || g.status === "live");
       // Straight after the ball is due when the cage is turning; every 1.5 s during a game; rarely otherwise.
-      const wait = g && g.turning ? g.turning.inMs + 60 : on && live ? 1500 : 20000;
+      const recent = g && g.status === "over" && g.endedAt && Date.now() - Date.parse(g.endedAt) < 2 * 3600e3;
+      const wait = g && g.draw && g.draw.spinning ? g.draw.inMs + 80 : g && g.turning ? g.turning.inMs + 60 : on && live ? 1500 : recent && live ? 2500 : 20000;
       timer.current = setTimeout(tick, wait);
     };
     tick();
@@ -351,4 +352,31 @@ export function TombolaBanner({ slug, offer = false, top = false, share = false 
       <WinFlash flash={flash} />
     </section>
   );
+}
+
+// The lucky draw (24 Dec 2026): every ticket goes into the bucket and one is drawn. While it spins, the names in the
+// bucket flash past (for show only: the winner is already picked on the server and no phone knows it yet).
+export function LuckyDraw({ d, big = false }) {
+  const [name, setName] = useState("");
+  useEffect(() => {
+    if (!d || !d.spinning || !d.pool || !d.pool.length) return;
+    const due = Date.now() + (d.inMs || 0); let t = 0;
+    const reduce = typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const tick = () => { setName(d.pool[Math.floor(Math.random() * d.pool.length)]); const left = due - Date.now(); if (!reduce) t = setTimeout(tick, left > 2500 ? 70 : left > 1000 ? 150 : 280); };
+    tick(); return () => clearTimeout(t);
+  }, [d && d.spinning, d && d.round]);
+  if (!d) return null;
+  return <div className={"tb-draw" + (big ? " big" : "") + (d.spinning ? " spin" : " won")} aria-live="polite">
+    <div className="tb-bucket" aria-hidden="true">🪣</div>
+    {d.spinning ? <>
+      <p className="tb-draw-k">Lucky draw · {d.entries} {d.entries === 1 ? "ticket" : "tickets"} in the bucket</p>
+      <p className="tb-draw-name">{name || "…"}</p>
+      <p className="tb-draw-sub">Shaking the bucket…</p>
+    </> : <>
+      <p className="tb-draw-k">🎉 Lucky draw winner{d.round > 1 ? ` (draw ${d.round})` : ""}</p>
+      <p className="tb-draw-name">{d.winner.isMe ? "You!" : d.winner.name}</p>
+      <p className="tb-draw-sub">Ticket {d.winner.ticket} came out of the bucket, from {d.entries} {d.entries === 1 ? "ticket" : "tickets"}</p>
+      <span className="tb-draw-sparks" aria-hidden="true">{Array.from({ length: 14 }, (_, i) => <i key={i} style={{ "--a": i * 25.7 + "deg", "--h": ["#FFD86B", "#fff", "#FF6B6B", "#7CE3B0"][i % 4] }} />)}</span>
+    </>}
+  </div>;
 }
