@@ -1246,3 +1246,7 @@ A live game under Games → Live games → Treasure Hunt (and a strip at the top
 - At the planned time the organizer (and the group's admins) get one notification: "⏰ Time to start <hunt>. Everyone's waiting. Tap to give the go-ahead." Teams see "Starting any moment… waiting for the go-ahead".
 - 🚀 Start the hunt: tells everyone in the group, and the countdown (90 minutes for the Gnome Hunt) runs from the moment it's pressed. Pressing it before the planned time asks first.
 - Data: one new column on hunts, auto_start.
+
+## Reindeer Race: full screen while racing (24 Dec 2026)
+- During a race, each player's phone switches to a full-screen race view: the lanes on top and one big TAP area filling the rest. The page can't scroll, bounce or zoom while you tap. The countdown shows inside the tap area.
+- The host can stop the race from the top of that view. It closes by itself when the race ends and the results show.

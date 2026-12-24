@@ -117,3 +117,14 @@
 @media (prefers-reduced-motion:reduce){.ev-pile span,.ev-parcel span,.ev-parcel em,.ev-count{animation:none}.ev-deer{transition:none}}
 
 body:has(.ev-forehead) .gc-fab,body:has(.ev-forehead) .gc-pops{visibility:hidden}
+/* 24 Dec 2026: the race, full screen on the phone. Nothing scrolls or zooms while you tap. */
+.ev-arena{position:fixed;inset:0;z-index:2147483646;display:flex;flex-direction:column;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));
+  background:radial-gradient(120% 80% at 50% 0%,#24563F,#0E2A22);color:#FBEFD2;overflow:hidden;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none}
+.ev-arena-top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
+.ev-arena-top b{font-size:1.15rem}
+.ev-arena-stop{font:inherit;font-weight:700;min-height:44px;padding:0 14px;border-radius:999px;border:2px solid rgba(251,239,210,.6);background:transparent;color:#FBEFD2;cursor:pointer}
+.ev-arena-lanes{flex:none;max-height:42vh;overflow:hidden}
+.ev-arena-lanes .ev-track{margin:0;color:var(--ink,#1C2B25)}
+.ev-arena-tap{flex:1;min-height:0!important;font-size:3rem!important;border-radius:28px!important;touch-action:none!important}
+.ev-arena-tap:not(.go){background:rgba(251,239,210,.12)!important;color:#FBEFD2!important}
+.ev-arena-count{font-size:5rem;font-weight:900;color:#FFD25E}

@@ -346,6 +346,26 @@ function Race({ p, st, N, mv, act }) {
   }, [st.phase, act]);
   const tap = () => { if (!go) return; pending.current++; mine.current++; bump(x => x + 1); if (navigator.vibrate) navigator.vibrate(8); };
   const pos = id => id === p.me && st.phase === "race" ? Math.min(st.goal, Math.max(st.pos[id] || 0, mine.current)) : (st.pos[id] || 0);
+  // 24 Dec 2026 (Judah): while racing, the phone shows the race full screen and nothing can scroll, so fast tapping
+  // never moves the page. It closes by itself when the race ends.
+  const arena = st.phase === "race" && p.joined;
+  useEffect(() => {
+    if (!arena) return;
+    const el = document.documentElement, b = document.body, keep = [el.style.overflow, b.style.overflow, b.style.overscrollBehavior];
+    el.style.overflow = "hidden"; b.style.overflow = "hidden"; b.style.overscrollBehavior = "none";
+    return () => { el.style.overflow = keep[0]; b.style.overflow = keep[1]; b.style.overscrollBehavior = keep[2]; };
+  }, [arena]);
+  const lanes = <div className="ev-track" role="img" aria-label="The race">{st.order.map(id => <div key={id} className={"ev-lane" + (id === p.me ? " me" : "")}>
+      <span className="ev-ln">{N(id)}</span><div className="ev-run"><span className="ev-deer" style={{ left: `calc(${pos(id) / st.goal * 100}% - ${pos(id) / st.goal * 34}px)` }}>🦌</span><i className="ev-flag" aria-hidden="true">🏁</i></div>
+      {st.finish.includes(id) && <b className="ev-place">#{st.finish.indexOf(id) + 1}</b>}
+    </div>)}</div>;
+  if (arena && typeof document !== "undefined") return createPortal(<div className="ev-arena" role="dialog" aria-modal="true" aria-label={`Reindeer race ${Math.max(1, st.round)} of ${st.rounds}`}>
+    <div className="ev-arena-top"><b>🦌 Race {Math.max(1, st.round)} of {st.rounds}</b>{p.isHost && <button type="button" className="ev-arena-stop" onClick={() => mv("stop")}>Stop the race</button>}</div>
+    <div className="ev-arena-lanes">{lanes}</div>
+    <button type="button" className={"ev-tap ev-arena-tap" + (go ? " go" : "")} onPointerDown={e => { e.preventDefault(); tap(); }} onContextMenu={e => e.preventDefault()} disabled={!go || st.finish.includes(p.me)}>
+      {st.finish.includes(p.me) ? `Finished #${st.finish.indexOf(p.me) + 1}!` : go ? "TAP!" : <span className="ev-arena-count" aria-live="assertive">{count > 0 ? count : "Get ready…"}</span>}
+    </button>
+  </div>, document.body);
   return <>
     <p className="pt-round">Race {Math.max(1, st.round)} of {st.rounds}</p>
     <div className="ev-track" role="img" aria-label="The race">{st.order.map(id => <div key={id} className={"ev-lane" + (id === p.me ? " me" : "")}>
