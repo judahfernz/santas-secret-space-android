@@ -60,3 +60,37 @@
 .g-move{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
 .g-move select{max-width:200px}
 @media (max-width:640px){.g-members .g-row{flex-wrap:wrap}.g-members .g-t{flex:1 1 100%}.g-members .g-act{flex:1 1 100%;justify-content:flex-start;flex-wrap:wrap}}
+/* 25 Dec 2026: suggested dates, hidden gift ideas and chip-ins */
+.sg-help{display:grid;gap:8px;margin:0 0 1rem}
+.sg-ask{display:flex;gap:6px;align-items:center;flex-wrap:wrap;text-align:left;min-height:44px;padding:8px 14px;border-radius:14px;border:1px dashed #D8C59C;background:#FFF9EC;color:var(--ink,#1C2B25);font:inherit;cursor:pointer}
+.sg-ask b{color:#B0263A}
+.sg-done{margin:0;padding:8px 12px;border-radius:12px;background:#E8F4EC;color:#1F5A44;font-weight:600}
+.sg-date{display:grid;gap:8px;padding:12px;border-radius:14px;background:#FFF9EC;border:1px solid #EAD7AE}
+.sg-date label,.sg-form label{display:grid;gap:4px;font-weight:600}
+.sg-date input,.sg-form input,.sg-form select{min-height:44px;font:inherit;padding:8px 10px;border-radius:10px;border:1px solid #D9CDB4;background:#fff}
+.sg-date .hint,.sg-form .hint{margin:0}
+.sg-box{margin-top:1.4rem;padding:14px;border-radius:18px;background:#F4F8F3;border:1px solid #D4E4D8}
+.sg-box .g-sub{margin-top:0}
+.sg-list{list-style:none;margin:.4rem 0 .8rem;padding:0;display:grid;gap:8px}
+.sg-item{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;padding:10px 12px;border-radius:14px;background:#fff;border:1px solid #E3E8E0}
+.sg-item.taken{opacity:.8}
+.sg-main{display:grid;gap:2px;min-width:0;flex:1 1 220px}
+.sg-main a{color:inherit}
+.sg-price{font-weight:700;color:#1F5A44}
+.sg-side{display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap}
+.sg-side .linkbtn{min-height:44px}
+.sg-tag{font-size:.85rem;font-weight:700;padding:4px 10px;border-radius:999px;background:#EEE7D8}
+.sg-tag.mine{background:#E3F1E7;color:#1F5A44}
+.sg-chip{border-color:#E7C77E;background:#FFFBF1}
+.sg-who{margin:.3rem 0 0}
+.sg-each{color:#1F5A44;font-weight:700}
+.sg-on{margin:.3rem 0 0;font-weight:700;color:#1F5A44}
+.sg-actions{gap:8px}
+.sg-form{display:grid;gap:10px;padding:12px;border-radius:14px;background:#fff;border:1px solid #E3E8E0}
+.sg-form h4{margin:0}
+.sg-asks{display:grid;gap:10px;border:2px solid #E7C77E;background:#FFF9EC}
+.sg-askrow p{margin:0 0 8px}
+.sg-strip h3{margin:0 0 6px}
+.sg-strip ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.sg-stripbtn{width:100%;display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;text-align:left;min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid #E7C77E;background:#FFFBF1;font:inherit;color:inherit;cursor:pointer}
+.sg-stripbtn small{color:#5B6B62}

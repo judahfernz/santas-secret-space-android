@@ -19,6 +19,7 @@ import "../dashboard.css";
 import "../app-tabs.css";
 import "../../components/view-edit.css";
 import Today, { GiftNotes, QotdSetting } from "../daily/Today";
+import { DateHelp, DateAsks, HiddenIdeas } from "./Suggest";
 import ClaimWishBase from "../../components/ClaimWish";
 // Status switched off 22 Dec 2026 (Judah): no dedicated status feed; reels and videos stay inside games. Bring back by undoing these comments.
 // import { StatusBar, StatusRing } from "../Status";
@@ -91,10 +92,11 @@ function Profile({ d, nodeKey, onBack, onOpen, reload }) {
       <div className="row" style={{ gap: ".9rem", margin: ".6rem 0 1rem", flexWrap: "nowrap" }}>
         {/* status ring switched off 22 Dec 2026: n.member && m ? <StatusRing slug={d.group.slug} userId={m.id}><Avatar n={n} big /></StatusRing> : */}<Avatar n={n} big />
         <div><h2 style={{ margin: 0 }}>{n.name}{n.isMe ? " (you)" : ""}</h2>
-          <span className="muted">{n.member ? (m.owner ? "Group owner" : m.role === "admin" ? "Group admin" : "Member") : "No account of their own"}{n.birthday ? `, birthday ${bdText(n.birthday)}` : ""}</span>
+          <span className="muted">{n.member ? (m.owner ? "Group owner" : m.role === "admin" ? "Group admin" : "Member") : "No account of their own"}{n.birthday ? `, birthday ${bdText(n.birthday)}${n.birthday.suggested ? ` (suggested by ${n.birthday.suggested})` : ""}` : ""}</span>
           {!n.member && n.p.carers.length > 0 && <span className="muted" style={{ display: "block" }}>Looked after by {n.p.carers.join(" and ")}</span>}
-          {annOf(d, n.key) && <span className="muted" style={{ display: "block" }}>💍 Anniversary {bdText(annOf(d, n.key))}</span>}</div>
+          {annOf(d, n.key) && <span className="muted" style={{ display: "block" }}>💍 Anniversary {bdText(annOf(d, n.key))}{annOf(d, n.key).suggested ? ` (suggested by ${annOf(d, n.key).suggested})` : ""}</span>}</div>
       </div>
+      <DateHelp d={d} n={n} spouses={names(f.spouses(n.key))} reload={reload} />
       {rel.length > 0 && <><h3>Family</h3><ul className="g-rows">{rel.map(([l, ns]) => <li key={l}><div className="g-row" style={{ cursor: "default" }}>
         <span className="g-t"><small>{l}</small><span>{ns.map((x, i) => <span key={x.key}>{i > 0 && ", "}<button className="linkbtn" style={{ padding: 0 }} onClick={() => onOpen(x.key)}>{x.name}</button></span>)}</span></span>
       </div></li>)}</ul></>}
@@ -111,6 +113,7 @@ function Profile({ d, nodeKey, onBack, onOpen, reload }) {
           : <p className="muted">{m.isMe ? <>Your wishlist is empty. <a href="/profile#wishlist">Add a few things</a>.</> : `${first(m.name)} hasn’t added any wishes yet.`}</p>}
       </>}
       {!n.member && <RelativeProfile d={d} p={n.p} reload={reload} onBack={onBack} />}
+      {!n.isMe && <HiddenIdeas key={"hi" + n.key} d={d} n={n} wishes={(m ? m.wishlist : n.p.wishlist) || []} />}
       {!n.isMe && <GiftNotes key={n.key} subject={n.key} name={first(n.name)} />}
     </section>
   );
@@ -696,6 +699,19 @@ const daysTo = iso => Math.ceil((new Date(iso).getTime() - Date.now()) / 864e5);
 
 // ---------- Home: the group dashboard ----------
 // One card for what's happening now, the key numbers, everyone's faces, your to-dos and what's coming up.
+// Chip-ins that are open in the group (never ones for me). Tapping one opens the person's profile.
+function ChipInStrip({ d, onOpen }) {
+  const by = Object.fromEntries(nodesOf(d).map(n => [n.key, n]));
+  const list = d.extra.chipins.filter(c => by[c.subject]);
+  if (!list.length) return null;
+  return <section className="card sg-strip" aria-label="Chip-ins">
+    <h3>🤝 Chip in together</h3>
+    <ul>{list.slice(0, 4).map(c => <li key={c.id}><button className="sg-stripbtn" onClick={() => onOpen(c.subject)}>
+      <span><b>{c.title}</b> for {first(by[c.subject].name)}</span><small>{c.n} {c.n === 1 ? "person" : "people"} in{c.joined ? ", including you" : ""}</small>
+    </button></li>)}</ul>
+  </section>;
+}
+
 function HomeTab({ d, reload, setTab, onOpen, openCalendar, openTree, birthday }) {
   const [busy, setBusy] = useState(null);
   const [msg, setMsg] = useState(null);
@@ -728,6 +744,9 @@ function HomeTab({ d, reload, setTab, onOpen, openCalendar, openTree, birthday }
     <>
       {/* 24 Dec 2026 (Judah): a treasure hunt that's on, or open for sign-up, sits right at the top of Home. */}
       <HuntBanner slug={d.group.slug} share />
+      {/* 25 Dec 2026: dates someone suggested for me to confirm, and chip-ins I could join. */}
+      <DateAsks d={d} reload={reload} />
+      {d.extra && (d.extra.chipins || []).length > 0 && <ChipInStrip d={d} onOpen={onOpen} />}
       <section className="dash-now">
         {current ? <>
           <span className="dn-tag">{current.status === "open" ? "Happening now" : "Names are drawn 🎁"}</span>

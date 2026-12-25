@@ -2,6 +2,8 @@ import { sql, ensureUser } from "@/lib/db";
 import { ensureGroupTables, groupBySlug, memberRow } from "@/lib/groups";
 import { anniversariesFor, coupleDate, withDays } from "@/lib/anniversary";
 import { route, json, fail } from "@/lib/util";
+import { openDateSuggestions, openChipIns } from "@/lib/suggest";
+import { daysUntil } from "@/lib/groups";
 
 export const dynamic = "force-dynamic";
 
@@ -17,10 +19,14 @@ export const GET = route(async (request, { email, params }) => {
   const pairs = (await sql`SELECT a, b FROM group_relations WHERE group_id = ${g.id} AND kind = 'spouse'`)
     .map(r => [r.a, r.b]).filter(([a, b]) => a.startsWith("u:") && b.startsWith("u:") && members.has(a.slice(2)) && members.has(b.slice(2)));
   const ann = await anniversariesFor([...new Set(pairs.flat().map(k => k.slice(2)))]);
+  // 25 Dec 2026: an anniversary someone suggested shows (marked "suggested") until the couple answers.
+  const sug = await openDateSuggestions(g.id).catch(() => ({ anniversaries: {} }));
   const couples = pairs.map(([a, b]) => {
     const d = coupleDate(ann[a.slice(2)], ann[b.slice(2)]);
-    return { a, b, anniversary: withDays(d) };
+    const s = !d && sug.anniversaries[[a, b].sort().join("|")];
+    return { a, b, anniversary: d ? withDays(d) : s ? { month: s.month, day: s.day, ...daysUntil(s.month, s.day), suggested: s.by, sid: s.id } : null };
   });
   const mine = couples.filter(c => c.a === `u:${me.id}` || c.b === `u:${me.id}`);
-  return json({ couples, married: mine.length > 0, myAnniversaryMissing: mine.length > 0 && mine.every(c => !c.anniversary) });
+  const chipins = await openChipIns(g, me).catch(() => []);
+  return json({ chipins, couples, married: mine.length > 0, myAnniversaryMissing: mine.length > 0 && mine.every(c => !c.anniversary || c.anniversary.suggested) });
 }, { auth: true });
