@@ -1,6 +1,6 @@
 // Treasure hunt (24 Dec 2026): see lib/hunt.js for the rules.
 // GET ?id=<hunt> (or the group's current hunt), ?lite=1 for the live strip, ?join=<team code> to preview a team link.
-// POST { action, id, ... }: create, save, launch, end, extend, decide, team, editteam, join, leave, hint, photo.
+// POST { action, id, ... }: create, save, launch, end, extend, decide, through, notice, team, editteam, join, leave, hint, photo.
 import { ensureUser, sql } from "@/lib/db";
 import { ensureGroupTables, groupBySlug, memberRow } from "@/lib/groups";
 import { route, json, fail, body, baseUrl } from "@/lib/util";
@@ -59,7 +59,9 @@ export const POST = route(async (request, { email, params }) => {
   const h = await huntFor(x, b.id);
   if (!h) return fail("That treasure hunt isn’t here.", 404);
   const role = await H.roleIn(h, x.g, x.me);
-  const org = ["save", "launch", "end", "extend", "decide"];
+  const org = ["save", "launch", "end", "extend", "decide", "through", "notice"];
+  // 26 Dec 2026 (Judah): the group's admins may play; only whoever set the hunt up can't join a team.
+  const creator = String(h.created_by) === String(x.me.id);
   if (org.includes(a) && !role.organizer) return fail("Only the hunt’s organizer can do that.", 403);
   let r;
   if (a === "save") r = await H.saveHunt(h, x.me, b);
@@ -67,13 +69,16 @@ export const POST = route(async (request, { email, params }) => {
   else if (a === "end") r = await H.endHunt(h, x.me);
   else if (a === "extend") r = await H.extendHunt(h, x.me, b.minutes);
   else if (a === "decide") r = await H.decide(x.g, h, x.me, b.find, !!b.ok, b.note, origin, pushTo);
+  else if (a === "through") r = await H.letThrough(x.g, h, x.me, b.team, origin, pushTo);
+  else if (a === "notice") r = await H.sendNotice(x.g, h, x.me, b.text, origin, pushTo);
   else if (a === "team") {
     if (!x.m) return fail("Ask a team to send you their link to join.", 403);
-    if (role.organizer) return fail("Organizers run the hunt, so they don’t join a team.", 400);
+    if (creator) return fail("You’re running this hunt, so you don’t join a team.", 400);
     r = await H.makeTeam(h, x.me, b); if (!r.error) step(x.me.id, "hunt_team");
   } else if (a === "join") {
-    if (role.organizer) return fail("Organizers run the hunt, so they don’t join a team.", 400);
-    r = await H.joinTeam(h, x.me, b.code); if (!r.error) step(x.me.id, "hunt_joined");
+    if (creator) return fail("You’re running this hunt, so you don’t join a team.", 400);
+    // People in the group join by tapping a team; anyone else needs the team's link.
+    r = b.team && x.m ? await H.joinTeamById(h, x.me, b.team) : await H.joinTeam(h, x.me, b.code); if (!r.error) step(x.me.id, "hunt_joined");
   } else if (a === "editteam") {
     if (!role.teamId) return fail("You’re not in a team.", 403);
     r = await H.editTeam(h, x.me, role.teamId, b);

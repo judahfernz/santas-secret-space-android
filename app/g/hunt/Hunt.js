@@ -59,7 +59,18 @@ export default function Hunt({ slug, id }) {
   useEffect(() => { load(); }, [load]);
   useEffect(() => { if (join) api(`/api/groups/${slug}/hunt?join=${encodeURIComponent(join)}`).then(r => setPreview(r.preview)).catch(e => setErr(e.message)); }, [slug, join]);
   const live = d && d.hunt && d.hunt.status === "live";
-  useEffect(() => { if (!live) return; const iv = setInterval(() => { if (!document.hidden) load(); }, 6000); return () => clearInterval(iv); }, [live, load]);
+  // 26 Dec 2026 (Judah): keep every phone in step. Teams waiting for the start refresh every few seconds once the planned
+  // time is near (so clue 1 opens by itself the moment the organizer presses Start), everyone refreshes every 5 seconds
+  // during the hunt, and straight away when they come back to the app.
+  const waiting = d && d.hunt && d.hunt.status === "draft" && d.hunt.role !== "organizer";
+  const near = waiting && (!d.hunt.launchAt || new Date(d.hunt.launchAt).getTime() - Date.now() < 30 * 60000);
+  const every = live ? 5000 : near ? 4000 : waiting ? 30000 : 0;
+  useEffect(() => { if (!every) return; const iv = setInterval(() => { if (!document.hidden) load(); }, every); return () => clearInterval(iv); }, [every, load]);
+  useEffect(() => { const f = () => { if (!document.hidden) load(); }; document.addEventListener("visibilitychange", f); window.addEventListener("focus", f);
+    return () => { document.removeEventListener("visibilitychange", f); window.removeEventListener("focus", f); }; }, [load]);
+  // The moment it starts: a big "Go!" for teams, with clue 1 right under it.
+  const [go, setGo] = useState(false); const prevStatus = useRef(null);
+  useEffect(() => { const st = d && d.hunt ? d.hunt.status : null; if (prevStatus.current === "draft" && st === "live" && d.hunt.role !== "organizer") { setGo(true); setParty(false); setTimeout(() => setParty(true), 30); } prevStatus.current = st; }, [d]);
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(""), 3000); return () => clearTimeout(t); }, [toast]);
   // Celebrate when the team's count goes up.
   const prevDone = useRef(null);
@@ -79,14 +90,15 @@ export default function Hunt({ slug, id }) {
         : h.status === "over" ? <TheEnd h={h} />
         : h.role === "player" ? <Play slug={slug} h={h} post={post} reload={load} setToast={setToast} />
         : <SignUp h={h} post={post} />}
+      {go && h && <GoSplash h={h} onClose={() => { setGo(false); setTimeout(() => { const el = document.getElementById("hu-clue"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60); }} />}
       {toast && <div className="toast" role="status">{toast}</div>}
     </div>
   );
 }
 
-function Hero({ h, children }) {
+function Hero({ h, children, slim }) {
   const [big, setBig] = useState(false);
-  return <header className="hu-hero">
+  return <header className={"hu-hero" + (slim ? " slim" : "")}>
     {h && h.cover ? <button type="button" className="hu-cover" onClick={() => setBig(true)} aria-label="See the hunt poster"><img src={media(h.cover)} alt="" /></button> : <span className="hu-compass" aria-hidden="true">🧭</span>}
     {big && <Poster id={h.cover} onClose={() => setBig(false)} />}
     <h2>{h ? h.name : "Treasure hunt"}</h2>
@@ -95,10 +107,34 @@ function Hero({ h, children }) {
   </header>;
 }
 
-function Poster({ id, onClose }) {
+function Poster({ id, onClose, alt = "The hunt poster" }) {
   useBackClose(true, onClose);
-  return createPortal(<div className="hu-reel-back" onClick={onClose} role="dialog" aria-modal="true" aria-label="Hunt poster">
-    <img className="hu-poster" src={media(id)} alt="The hunt poster" />
+  return createPortal(<div className="hu-reel-back hu-zoom" onClick={onClose} role="dialog" aria-modal="true" aria-label={alt}>
+    <img className="hu-poster" src={media(id)} alt={alt} />
+    <button type="button" className="hu-zoom-x" aria-label="Close" onClick={onClose}><Icon name="close" /></button>
+  </div>, document.body);
+}
+// A button that needs two taps (pop-up confirms don't work in some phone apps): the first tap asks, the second does it.
+function TwoTap({ className = "btn", onGo, children, sure = "Tap again to confirm", disabled }) {
+  const [arm, setArm] = useState(false);
+  useEffect(() => { if (!arm) return; const t = setTimeout(() => setArm(false), 5000); return () => clearTimeout(t); }, [arm]);
+  return <button type="button" className={className + (arm ? " hu-armed" : "")} disabled={disabled} onClick={() => { if (!arm) { setArm(true); return; } setArm(false); onGo(); }}>{arm ? sure : children}</button>;
+}
+const mins = (t, now0) => Math.max(0, Math.round(((now0 ? new Date(now0).getTime() : Date.now()) - new Date(t).getTime()) / 60000));
+const hm = m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`;
+const dur = (t, now0) => { if (!t) return ""; const m = mins(t, now0); return m < 1 ? "under a minute" : hm(m); };   // "for 5 min"
+const ago = (t, now0) => { if (!t) return ""; const m = mins(t, now0); return m < 1 ? "just now" : `${hm(m)} ago`; };  // "5 min ago"
+// The start, on every team's phone.
+function GoSplash({ h, onClose }) {
+  useBackClose(true, onClose);
+  const team = h.role === "player";
+  return createPortal(<div className="hu-sheet-back hu-go-back" role="dialog" aria-modal="true" aria-label="The hunt has started">
+    <section className="hu-go-card">
+      <div className="hu-go-rocket" aria-hidden="true">🚀</div>
+      <h2>{h.name} has started!</h2>
+      <p>{team ? `Here’s clue 1. Read it, work out where it leads, and go! When you find the spot, take a team photo there to unlock the next clue.` : "Join a team or start one to get clue 1."}</p>
+      <button type="button" className="btn red wide" onClick={onClose}>{team ? "🧭 Open clue 1" : "Join a team"}</button>
+    </section>
   </div>, document.body);
 }
 // When it starts (a scheduled hunt) or how long is left.
@@ -203,6 +239,8 @@ function Setup({ slug, h, post, reload, setToast }) {
       </div>
       <label htmlFor={`ch${i}`}>Hint <small>(optional, teams can open it if they’re stuck)</small></label>
       <input id={`ch${i}`} className="field" maxLength={200} value={c.hint} onChange={e => set(i, "hint", e.target.value)} />
+      <label htmlFor={`ca${i}`}>📍 Where it leads <small>(only organizers see this, next to each team’s photo)</small></label>
+      <input id={`ca${i}`} className="field" maxLength={200} value={c.answer || ""} placeholder="The fish tank, under the stairs" onChange={e => set(i, "answer", e.target.value)} />
     </li>)}</ol>
     <div className="card hu-row hu-tools">
       <button type="button" className="btn" disabled={busy || clues.length >= 30} onClick={async () => { await save({ addClue: true }); await reload(); }}>+ Add a clue</button>
@@ -222,51 +260,117 @@ function Setup({ slug, h, post, reload, setToast }) {
   </>;
 }
 
-// ---- Organizer: running ----
+// ---- Organizer: running (mission control, 26 Dec 2026, Judah) ----
+// Photos to check (each next to its clue and where it leads), every team against every clue, a message to every team,
+// and what's happened lately.
+const REASONS = ["We can’t see the spot", "Not the whole team", "Wrong place", "Too blurry"];
 function Run({ slug, h, post }) {
-  const [look, setLook] = useState(null), [note, setNote] = useState("");
+  const [look, setLook] = useState(null), [cell, setCell] = useState(null);
+  const live = h.status === "live";
   return <>
-    <Hero h={h}>{h.status === "live" ? <>
+    <Hero h={h} slim>{live ? <>
       {/* 26 Dec 2026: make it unmistakable that it has started, so the clock isn't read as a countdown to the start. */}
       <p className="hu-started">✅ The hunt has started{h.startedAt ? ` at ${new Date(h.startedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : ""}. Teams are playing now.</p>
       <Countdown endsAt={h.endsAt} now0={h.now} label="Time left to play" />
     </> : <p>The hunt is over.</p>}</Hero>
-    {h.status === "live" && <section className="card">
-      <h2>Photos to check {h.pending.length > 0 && <span className="hu-badge">{h.pending.length}</span>}</h2>
-      {h.pending.length === 0 ? <p className="hint">{h.qr ? "When a team sends a photo without scanning the QR code, it shows here for you to approve." : "Every team photo comes here for you to approve. You’ll get a notification for each one."}</p>
+    {live && <section className="card">
+      <h2>📸 Photos to check {h.pending.length > 0 && <span className="hu-badge">{h.pending.length}</span>}</h2>
+      {h.pending.length === 0 ? <p className="hint">{h.qr ? "When a team sends a photo without scanning the QR code, it shows here next to its clue." : "Every team photo comes here, next to the clue it’s for. You’ll get a notification for each one."}</p>
         : <ul className="hu-pend">{h.pending.map(p => <li key={p.id}>
-          <button type="button" className="hu-pend-img" onClick={() => { setLook(p); setNote(""); }} aria-label={`See ${p.team}’s photo for clue ${p.clue}`}>{p.photo && <img src={media(p.photo)} alt="" />}</button>
-          <div><b>{p.team}</b><small>Clue {p.clue}</small>
-            <div className="hu-row"><button className="btn green sm" onClick={() => post({ action: "decide", find: p.id, ok: true }, "Approved. They’ve got their next clue.")}>Approve</button>
-              <button className="btn sm" onClick={() => { setLook(p); setNote(""); }}>Look</button></div></div>
+          <button type="button" className="hu-pend-img" onClick={() => setLook(p)} aria-label={`Check ${p.team}’s photo for clue ${p.clue}`}>{p.photo && <img src={media(p.photo)} alt="" />}</button>
+          <div className="hu-pend-txt">
+            <b>{p.team}</b>
+            <span className="hu-pend-clue"><span className="hu-num sm">{p.clue}</span>Clue {p.clue}{p.last ? " (the last one)" : ""}</span>
+            {p.clueBody && <small className="hu-pend-body">{p.clueBody.split("\n")[0]}</small>}
+            {p.answer && <small>📍 {p.answer}</small>}
+            <small>Waiting {dur(p.at, h.now)}{p.by ? ` · sent by ${p.by}` : ""}{p.tries.length ? ` · try ${p.tries.length + 1}` : ""}</small>
+            <div className="hu-row"><button className="btn red sm" onClick={() => setLook(p)}>Check it</button>
+              <button className="btn green sm hu-approve" onClick={() => post({ action: "decide", find: p.id, ok: true }, `Approved. ${p.team} has their next clue.`)}>✅ Approve</button></div>
+          </div>
         </li>)}</ul>}
     </section>}
-    <Board h={h} />
+    <Grid h={h} post={post} onCell={(t, c) => setCell({ t, c })} live={live} />
+    {live && <Notice h={h} post={post} />}
     {h.status === "over" && <TheEnd h={h} embedded />}
+    {h.feed && h.feed.length > 0 && <details className="card hu-feed" open={live}><summary><h2>🕒 What’s happening</h2></summary>
+      <ul>{h.feed.map((e, i) => <li key={i}><small>{new Date(e.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</small><span>{e.text}</span></li>)}</ul></details>}
     <section className="card">
       <h2>Organizer</h2>
       <div className="hu-row">
         {h.qr && <a className="btn" href={`/g/${slug}/hunt/${h.id}/qr`}>🖨️ QR codes</a>}
-        {h.status === "live" && <button className="btn" onClick={() => post({ action: "extend", minutes: 10 }, "10 more minutes for everyone.")}>⏱️ +10 minutes</button>}
-        {h.status === "live" && <button className="btn" onClick={() => { if (confirm("End the hunt now for everyone?")) post({ action: "end" }, "The hunt is over."); }}>🏁 End now</button>}
+        {live && <button className="btn" onClick={() => post({ action: "extend", minutes: 10 }, "10 more minutes for everyone.")}>⏱️ +10 minutes</button>}
+        {live && <TwoTap sure="Tap again to end it for everyone" onGo={() => post({ action: "end" }, "The hunt is over.")}>🏁 End now</TwoTap>}
       </div>
-      <details className="hu-cl"><summary>All {h.total} clues</summary><ol>{h.clues.map(c => <li key={c.id}>{c.body || (c.mediaKind === "pdf" ? "📄 PDF" : "🖼️ Picture")}{c.hint && <small> · Hint: {c.hint}</small>}</li>)}</ol></details>
+      <details className="hu-cl"><summary>All {h.total} clues and where they lead</summary><ol>{h.clues.map(c => <li key={c.id}>{c.body || (c.mediaKind === "pdf" ? "📄 PDF" : "🖼️ Picture")}{c.answer && <small> · 📍 {c.answer}</small>}{c.hint && <small> · 💡 {c.hint}</small>}</li>)}</ol></details>
     </section>
-    {look && <PhotoSheet p={look} onClose={() => setLook(null)}>
-      <label htmlFor="nt">If it’s not right, say why <small>(optional)</small></label>
-      <input id="nt" className="field" maxLength={140} value={note} onChange={e => setNote(e.target.value)} placeholder="We can’t see the fridge in the photo" />
-      <div className="hu-row"><button className="btn" onClick={async () => { await post({ action: "decide", find: look.id, ok: false, note }, "Sent back to try again."); setLook(null); }}>↩️ Try again</button>
-        <button className="btn green" onClick={async () => { await post({ action: "decide", find: look.id, ok: true }, "Approved."); setLook(null); }}>✅ Approve</button></div>
-    </PhotoSheet>}
+    {h.canPlay && h.status !== "over" && <JoinList h={h} post={post} title="Want to play instead? Join a team" />}
+    {look && <Review p={look} onClose={() => setLook(null)} post={post} />}
+    {cell && <CellSheet h={h} t={cell.t} c={cell.c} onClose={() => setCell(null)} onCheck={p => { setCell(null); setLook(p); }} />}
   </>;
 }
-function PhotoSheet({ p, onClose, children }) {
+// Checking a photo: the clue (words, picture, where it leads) and the team's photo together.
+function Review({ p, onClose, post }) {
   useBackClose(true, onClose);
-  return createPortal(<div className="hu-sheet-back" onClick={onClose}><section className="hu-sheet" role="dialog" aria-modal="true" aria-label={`${p.team}, clue ${p.clue}`} onClick={e => e.stopPropagation()}>
+  const [note, setNote] = useState(""), [zoom, setZoom] = useState(null), [busy, setBusy] = useState(false);
+  const decide = async ok => { setBusy(true); await post({ action: "decide", find: p.id, ok, note: ok ? "" : note }, ok ? `Approved. ${p.team} has their next clue.` : "Sent back to try again."); setBusy(false); onClose(); };
+  return createPortal(<div className="hu-sheet-back" onClick={onClose}><section className="hu-sheet hu-review" role="dialog" aria-modal="true" aria-label={`${p.team}, clue ${p.clue}`} onClick={e => e.stopPropagation()}>
     <div className="hu-sheet-head"><b>{p.team} · Clue {p.clue}</b><button className="ic-btn on-light" onClick={onClose} aria-label="Close"><Icon name="close" /></button></div>
-    {p.photo && <img className="hu-big" src={media(p.photo)} alt={`${p.team}’s photo for clue ${p.clue}`} />}
-    {children}
+    <div className="hu-rv-grid">
+      <div className="hu-rv-clue"><small className="hu-rv-lab">The clue</small>
+        {p.clueMedia && p.clueKind !== "pdf" && <button type="button" className="hu-rv-cimg" onClick={() => setZoom(p.clueMedia)} aria-label="See the clue picture"><img src={media(p.clueMedia)} alt="" /></button>}
+        {p.clueBody && <p className="hu-rv-text">{p.clueBody}</p>}
+        <p className="hu-rv-ans">📍 {p.answer || <span className="muted">You didn’t note where it leads. Add it to the clue next time.</span>}</p>
+      </div>
+      <div className="hu-rv-photo"><small className="hu-rv-lab">Their photo · {ago(p.at)}{p.by ? ` · ${p.by}` : ""}</small>
+        {p.photo && <button type="button" className="hu-rv-pimg" onClick={() => setZoom(p.photo)} aria-label="See their photo full size"><img src={media(p.photo)} alt={`${p.team}’s photo for clue ${p.clue}`} /></button>}
+      </div>
+    </div>
+    {p.tries.length > 0 && <div className="hu-rv-tries"><small className="hu-rv-lab">Sent back before</small>{p.tries.map((x, i) => <span key={i}>{x.photo && <img src={media(x.photo)} alt="" />}<small>{x.note || "No reason given"}</small></span>)}</div>}
+    <label htmlFor="nt">If it’s not right, say why <small>(optional)</small></label>
+    <div className="hu-chips">{REASONS.map(r => <button key={r} type="button" className={"hu-chip sm" + (note === r ? " on" : "")} onClick={() => setNote(note === r ? "" : r)}>{r}</button>)}</div>
+    <input id="nt" className="field" maxLength={140} value={note} onChange={e => setNote(e.target.value)} placeholder="Or write your own" />
+    <div className="hu-row hu-rv-btns"><button className="btn" disabled={busy} onClick={() => decide(false)}>↩️ Send back</button>
+      <button className="btn green hu-approve" disabled={busy} onClick={() => decide(true)} aria-label={p.last ? "Approve: they’ve found the treasure" : `Approve and open clue ${p.clue + 1}`}>✅ Approve</button></div>
+    {zoom && <Poster id={zoom} alt="Full size" onClose={() => setZoom(null)} />}
   </section></div>, document.body);
+}
+const CELL = { found: "✅", check: "📸", retry: "↩️", now: "🧭", locked: "" };
+const CELL_SAY = { found: "found", check: "photo to check", retry: "sent back, trying again", now: "looking now", locked: "not reached yet" };
+function Grid({ h, post, onCell, live }) {
+  if (!h.grid || !h.grid.length) return <section className="card"><h2>Teams</h2><p className="hint">No teams yet. Anyone in the group can sign one up from the hunt page.</p></section>;
+  const rows = [...h.grid].sort((a, b) => b.done - a.done || (a.since && b.since ? new Date(a.since) - new Date(b.since) : 0));
+  return <section className="card"><h2>🗺️ Team progress</h2>
+    <p className="hu-legend"><span>✅ found</span><span>📸 to check</span><span>↩️ sent back</span><span>🧭 looking</span></p>
+    <ol className="hu-grid">{rows.map(t => <li key={t.id} className={t.finished ? "fin" : ""}>
+      <div className="hu-grid-head"><span className="hu-temo" aria-hidden="true">{t.emoji}</span>
+        <span className="hu-tn"><b>{t.name}</b><small>{t.finished ? "🏆 Found every clue" : live ? `On clue ${t.done + 1} for ${dur(t.since, h.now)}${t.hints ? ` · 💡 ${t.hints}` : ""}` : `${t.done} of ${h.total} found`}{t.people.length ? ` · ${t.people.slice(0, 4).join(", ")}` : ""}</small></span>
+        <b className="hu-sc">{t.done}/{h.total}</b></div>
+      <div className="hu-cells">{t.cells.map(c => <button key={c.n} type="button" className={"hu-cell " + c.state} disabled={c.state === "locked"} onClick={() => onCell(t, c)} aria-label={`${t.name}, clue ${c.n}: ${CELL_SAY[c.state]}`}>
+        <span>{c.n}</span>{CELL[c.state] && <i aria-hidden="true">{CELL[c.state]}</i>}</button>)}</div>
+      {live && !t.finished && <div className="hu-grid-act"><TwoTap className="linkbtn" sure={`Tap again: let them past clue ${t.done + 1}`} onGo={() => post({ action: "through", team: t.id }, `${t.name} can go on to the next clue.`)}>Stuck? Let them through clue {t.done + 1}</TwoTap></div>}
+    </li>)}</ol></section>;
+}
+function CellSheet({ h, t, c, onClose, onCheck }) {
+  useBackClose(true, onClose);
+  const clue = h.clues.find(x => x.n === c.n) || {};
+  const pend = c.state === "check" ? h.pending.find(p => p.id === c.find) : null;
+  return createPortal(<div className="hu-sheet-back" onClick={onClose}><section className="hu-sheet" role="dialog" aria-modal="true" aria-label={`${t.name}, clue ${c.n}`} onClick={e => e.stopPropagation()}>
+    <div className="hu-sheet-head"><b>{t.emoji} {t.name} · Clue {c.n}</b><button className="ic-btn on-light" onClick={onClose} aria-label="Close"><Icon name="close" /></button></div>
+    <p className="hu-cell-st">{CELL[c.state]} {c.state === "found" ? `Found${c.at ? ` at ${new Date(c.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : ""}${c.how === "organizer" ? " (you let them through)" : c.how === "qr" ? " (scanned the code)" : ""}` : c.state === "now" ? `Looking for it now, for ${dur(t.since, h.now)}` : c.state === "retry" ? "Their photo was sent back. They’re trying again." : "Photo waiting for you."}</p>
+    {c.photo && <img className="hu-big" src={media(c.photo)} alt={`${t.name}’s photo for clue ${c.n}`} />}
+    {clue.body && <p className="hu-rv-text">{clue.body}</p>}
+    {clue.answer && <p className="hu-rv-ans">📍 {clue.answer}</p>}
+    {pend && <button className="btn red wide" onClick={() => onCheck(pend)}>Check this photo</button>}
+  </section></div>, document.body);
+}
+// A message to every team (shows at the top of their screen, and as a notification).
+function Notice({ h, post }) {
+  const [text, setText] = useState("");
+  return <section className="card hu-notice-ed"><h2>📣 Tell every team</h2>
+    {h.notice && <p className="hu-notice-now">Showing now: “{h.notice.text}” <button type="button" className="linkbtn" onClick={() => post({ action: "notice", text: "" }, "Message taken down.")}>Take it down</button></p>}
+    <div className="hu-notice-row"><input className="field" maxLength={200} value={text} onChange={e => setText(e.target.value)} placeholder="10 minutes left! Meet at the front door at the end." aria-label="Message to every team" />
+      <button type="button" className="btn red" disabled={!text.trim()} onClick={async () => { if (await post({ action: "notice", text }, "Sent to every team.")) setText(""); }}>Send</button></div>
+  </section>;
 }
 
 function Board({ h }) {
@@ -280,14 +384,24 @@ function Board({ h }) {
 }
 
 // ---- Sign up a team ----
+// 26 Dec 2026 (Judah): people in the group can join any team with one tap; starting a new team is underneath.
+function JoinList({ h, post, title = "Join a team" }) {
+  if (!h.board.length) return null;
+  return <section className="card"><h2>{title}</h2><ul className="hu-joinlist">{h.board.map(t => <li key={t.id}>
+    <span className="hu-temo" aria-hidden="true">{t.emoji}</span>
+    <span className="hu-tn"><b>{t.name}</b><small>{[...t.people, ...t.names].slice(0, 5).join(", ") || "No one yet"}</small></span>
+    <button type="button" className="btn red sm" onClick={() => post({ action: "join", team: t.id }, `You’re in ${t.name}!`)}>Join</button>
+  </li>)}</ul></section>;
+}
 function SignUp({ h, post }) {
   const [name, setName] = useState(""), [emoji, setEmoji] = useState(EMOJI[h.board.length % EMOJI.length]), [names, setNames] = useState(["", ""]), [busy, setBusy] = useState(false);
+  const live = h.status === "live";
   return <>
-    <Hero h={h}><When h={h} /></Hero>
-    <ClueTiles total={h.total} />
-    <Rules h={h} open={h.status !== "live"} />
+    <Hero h={h} slim>{live ? <><p className="hu-started">🚀 It has started! Join a team to get clue 1.</p><When h={h} /></> : <When h={h} />}</Hero>
+    {h.notice && <NoticeBar n={h.notice} />}
+    {h.canJoin && <JoinList h={h} post={post} />}
     <form className="card hu-form" onSubmit={async e => { e.preventDefault(); setBusy(true); await post({ action: "team", name, emoji, names }, "Team signed up! Send your teammates the team link."); setBusy(false); }}>
-      <h2>Sign up your team</h2>
+      <h2>{h.canJoin && h.board.length ? "Or start a new team" : "Sign up your team"}</h2>
       <label htmlFor="tn">Team name</label><input id="tn" className="field" value={name} maxLength={40} onChange={e => setName(e.target.value)} placeholder="The Reindeer Rangers" />
       <span className="hu-lab">Team badge</span>
       <div className="hu-emoji" role="radiogroup" aria-label="Team badge">{EMOJI.map(x => <button key={x} type="button" role="radio" aria-checked={emoji === x} className={emoji === x ? "on" : ""} onClick={() => setEmoji(x)}>{x}</button>)}</div>
@@ -296,8 +410,12 @@ function SignUp({ h, post }) {
       {names.length < 12 && <button type="button" className="linkbtn" onClick={() => setNames([...names, ""])}>+ Another teammate</button>}
       <button className="btn red wide" disabled={busy || !name.trim()}>{busy ? "Signing up…" : `${emoji} Sign up the team`}</button>
     </form>
-    <Board h={h} />
+    <ClueTiles total={h.total} />
+    <Rules h={h} open={!live} />
   </>;
+}
+function NoticeBar({ n }) {
+  return <section className="hu-noticebar" role="status"><span aria-hidden="true">📣</span><div><small>From the organizer · {new Date(n.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</small><b>{n.text}</b></div></section>;
 }
 
 function JoinPreview({ p, slug, code, onJoined }) {
@@ -312,18 +430,48 @@ function JoinPreview({ p, slug, code, onJoined }) {
 }
 
 // ---- Play ----
+// 26 Dec 2026 (Judah): the clue the team is on comes first: open it, see the picture (tap for full size), read it, then
+// take a team photo at the spot it leads to. The photo is shown before sending, and can be swapped while it waits.
 function Play({ slug, h, post, reload, setToast }) {
   const t = h.team, c = h.clue;
-  const [busy, setBusy] = useState(false), [scan, setScan] = useState(false), [share, setShare] = useState(false);
+  const [busy, setBusy] = useState(false), [scan, setScan] = useState(false), [share, setShare] = useState(false), [pick, setPick] = useState(null), [zoom, setZoom] = useState(null);
   const scanned = typeof window !== "undefined" && new URLSearchParams(location.search).get("scanned");
-  const photo = async f => { if (!f || !c) return; setBusy(true);
-    try { const up = await upload(slug, h.id, "photo", f); const r = await post({ action: "photo", clue: c.id, photo: up.id });
-      if (r) setToast(r.finished ? "🏆 You found the treasure!" : r.approved ? `Clue ${c.n} found! Here’s the next one.` : "Photo sent. The organizer will let you on shortly."); }
+  const choose = f => { if (!f) return; setPick(p => { if (p) URL.revokeObjectURL(p.url); return { file: f, url: URL.createObjectURL(f) }; }); };
+  const send = async () => { if (!pick || !c) return; setBusy(true);
+    try { const up = await upload(slug, h.id, "photo", pick.file); const r = await post({ action: "photo", clue: c.id, photo: up.id });
+      if (r) { setToast(r.finished ? "🏆 You found the treasure!" : r.approved ? `Clue ${c.n} found! Here’s the next one.` : "Photo sent. The organizer will check it."); URL.revokeObjectURL(pick.url); setPick(null); } }
     catch (e) { setToast(e.message); } finally { setBusy(false); } };
   const link = typeof window !== "undefined" ? `${location.origin}/g/${slug}/hunt/${h.id}?join=${t.join}` : "";
   if (t.finished) return <TheEnd h={h} />;
+  const next = c ? (c.n < h.total ? `clue ${c.n + 1}` : "the treasure") : "";
+  const cam = (label, cls = "btn red hu-cam") => <label className={cls + (busy ? " busy" : "")}><input type="file" accept="image/*" capture="environment" disabled={busy} onChange={e => { choose(e.target.files[0]); e.target.value = ""; }} />{label}</label>;
   return <>
-    <Hero h={h}><When h={h} /></Hero>
+    <Hero h={h} slim><When h={h} /></Hero>
+    {h.notice && <NoticeBar n={h.notice} />}
+    {h.status === "draft" && <section className="card hu-waitcard"><p className="hu-chest" aria-hidden="true">⏳</p><h2>You’re in {t.emoji} {t.name}</h2>
+      <p>Clue 1 opens right here the moment the organizer starts the hunt. Keep this page open; it updates by itself.</p></section>}
+    {c && <section id="hu-clue" className="hu-scroll">
+      <p className="hu-cn">Clue {c.n} of {h.total}</p>
+      {c.media && (c.mediaKind === "pdf" ? <a className="btn wide" href={media(c.media)} target="_blank" rel="noreferrer">📄 Open the clue</a>
+        : <button type="button" className="hu-cimg-btn" onClick={() => setZoom(c.media)} aria-label={`See clue ${c.n}’s picture full size`}><img className="hu-cimg" src={media(c.media)} alt={`Picture clue ${c.n}`} /><span className="hu-zoomhint">🔍 Tap to see it bigger</span></button>)}
+      {c.body && <p className="hu-ctext">{c.body}</p>}
+      {c.hasHint && (c.hint ? <p className="hu-hint">💡 {c.hint}</p> : <button type="button" className="linkbtn" onClick={() => post({ action: "hint" })}>💡 Stuck? Open the hint</button>)}
+    </section>}
+    {c && <section className="card hu-act">
+      <ol className="hu-steps" aria-label="What to do">
+        <li className="done"><span>1</span>Read the clue</li>
+        <li className={c.state === "pending" ? "done" : "now"}><span>2</span>Find the spot it leads to</li>
+        <li className={c.state === "pending" ? "now" : ""}><span>3</span>Take a team photo there{h.qr ? " (or scan its code)" : ""}</li>
+      </ol>
+      {c.state === "pending" ? <div className="hu-sent">{c.photo && <img src={media(c.photo)} alt="The photo you sent" />}<p className="hu-wait">⏳ Photo sent{c.at ? ` ${ago(c.at, h.now)}` : ""}. The organizer is checking it; {next} opens as soon as they approve.{h.qr ? " Scan the code at the spot to skip the wait." : ""}</p></div>
+        : c.state === "scanned" || scanned ? <p className="hu-ok">🎯 Code scanned! Now take your team photo here to unlock {next}.</p>
+        : c.state === "rejected" ? <p className="hu-err">↩️ The organizer sent your photo back: {c.note || "they couldn’t see the spot."} Take another one.</p>
+        : <p className="hint">Found the spot? Get the whole team in the photo with the spot behind you, then send it.{h.qr ? " Scan the code there too and you move on straight away." : ` The organizer checks it and ${next} opens.`}</p>}
+      <div className="hu-row">
+        {c.state === "pending" ? cam("📸 Send a different photo", "btn hu-cam") : cam(busy ? "Sending…" : "📸 Take the team photo")}
+        {h.qr && c.state !== "scanned" && <button type="button" className="btn" onClick={() => setScan(true)}>🔳 Scan the code</button>}
+      </div>
+    </section>}
     <section className="card hu-team">
       <span className="hu-temo big" aria-hidden="true">{t.emoji}</span>
       <div className="hu-tn"><b>{t.name}</b><small>{[...t.people, ...t.names].join(", ")}</small></div>
@@ -331,28 +479,29 @@ function Play({ slug, h, post, reload, setToast }) {
     </section>
     <ClueTiles total={h.total} done={t.done} live={h.status === "live"} />
     <Rules h={h} open={h.status !== "live"} />
-    {c && <section className="hu-scroll">
-      <p className="hu-cn">Clue {c.n} of {h.total}</p>
-      {c.body && <p className="hu-ctext">{c.body}</p>}
-      {c.media && (c.mediaKind === "pdf" ? <a className="btn wide" href={media(c.media)} target="_blank" rel="noreferrer">📄 Open the clue</a> : <img className="hu-cimg" src={media(c.media)} alt={`Picture clue ${c.n}`} />)}
-      {c.hasHint && (c.hint ? <p className="hu-hint">💡 {c.hint}</p> : <button type="button" className="linkbtn" onClick={() => post({ action: "hint" })}>💡 Stuck? Open the hint</button>)}
-    </section>}
-    {c && <section className="card hu-act">
-      {c.state === "pending" ? <p className="hu-wait">⏳ Photo sent. Waiting for the organizer to check it…{h.qr ? " You can scan the QR code at the spot to skip the wait." : ""}</p>
-        : c.state === "scanned" || scanned ? <p className="hu-ok">🎯 Code scanned! Now take your team photo here to unlock clue {c.n + 1 <= h.total ? c.n + 1 : "the treasure"}.</p>
-        : c.state === "rejected" ? <p className="hu-err">↩️ Try again: {c.note || "the organizer couldn’t see the spot in your photo."}</p>
-        : <p className="hint">{h.qr ? "Found it? Take a team photo at the spot. Scan the QR code there too and you move on straight away." : "Found it? Take a team photo at the spot. The organizer checks it and your next clue opens."}</p>}
-      <div className="hu-row">
-        {c.state !== "pending" && <label className={"btn red hu-cam" + (busy ? " busy" : "")}><input type="file" accept="image/*" capture="environment" disabled={busy} onChange={e => { photo(e.target.files[0]); e.target.value = ""; }} />{busy ? "Sending…" : "📸 Team photo"}</label>}
-        {h.qr && c.state !== "scanned" && <button type="button" className="btn" onClick={() => setScan(true)}>🔳 Scan the code</button>}
-      </div>
-    </section>}
-    {h.found.length > 0 && <details className="card hu-cl"><summary>Clues you’ve found ({h.found.length})</summary><ol>{h.found.map(f => <li key={f.n}>{f.body || (f.mediaKind === "pdf" ? "📄 PDF clue" : "🖼️ Picture clue")}</li>)}</ol></details>}
+    {h.found.length > 0 && <details className="card hu-cl"><summary>Clues you’ve found ({h.found.length})</summary><ol className="hu-foundlist">{h.found.map(f => <li key={f.n}>
+      {f.photo && <button type="button" onClick={() => setZoom(f.photo)} aria-label={`Your photo for clue ${f.n}`}><img src={media(f.photo)} alt="" /></button>}
+      <span><b>Clue {f.n}</b>{f.body ? ` ${f.body.split("\n")[0]}` : f.mediaKind === "pdf" ? " 📄 PDF clue" : " 🖼️ Picture clue"}</span></li>)}</ol></details>}
     <Board h={h} />
-    <p className="hu-leave"><button type="button" className="linkbtn" onClick={() => { if (confirm("Leave your team?")) post({ action: "leave" }); }}>Leave the team</button></p>
+    <p className="hu-leave"><TwoTap className="linkbtn" sure="Tap again to leave the team" onGo={() => post({ action: "leave" })}>Leave the team</TwoTap></p>
+    {pick && <PhotoCheck pick={pick} busy={busy} next={next} onSend={send} onRetake={choose} onClose={() => { if (!busy) { URL.revokeObjectURL(pick.url); setPick(null); } }} />}
+    {zoom && <Poster id={zoom} alt="Full size" onClose={() => setZoom(null)} />}
     {scan && <Scanner onClose={() => setScan(false)} onCode={url => { setScan(false); const m = String(url).match(/\/h\/([A-Za-z0-9_-]{6,30})/); if (m) location.href = `/h/${m[1]}`; else setToast("That isn’t one of the hunt’s codes."); }} />}
     {share && <ShareTeam link={link} name={t.name} onClose={() => setShare(false)} />}
   </>;
+}
+// See the photo before it goes to the organizer.
+function PhotoCheck({ pick, busy, next, onSend, onRetake, onClose }) {
+  useBackClose(true, onClose);
+  return createPortal(<div className="hu-sheet-back" onClick={onClose}><section className="hu-sheet" role="dialog" aria-modal="true" aria-label="Your team photo" onClick={e => e.stopPropagation()}>
+    <div className="hu-sheet-head"><b>Send this photo?</b><button className="ic-btn on-light" onClick={onClose} aria-label="Close" disabled={busy}><Icon name="close" /></button></div>
+    <img className="hu-big" src={pick.url} alt="Your team photo" />
+    <p className="hint">Can you see the whole team and the spot? If it’s right, {next} opens.</p>
+    <div className="hu-row hu-rv-btns">
+      <label className={"btn hu-cam" + (busy ? " busy" : "")}><input type="file" accept="image/*" capture="environment" disabled={busy} onChange={e => { onRetake(e.target.files[0]); e.target.value = ""; }} />🔄 Retake</label>
+      <button type="button" className="btn red" disabled={busy} onClick={onSend}>{busy ? "Sending…" : "✅ Send it"}</button>
+    </div>
+  </section></div>, document.body);
 }
 function ShareTeam({ link, name, onClose }) {
   useBackClose(true, onClose);

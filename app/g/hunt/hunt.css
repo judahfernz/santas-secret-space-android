@@ -134,3 +134,110 @@
 .hu-nowbox small{opacity:.85}
 .hu-now{min-height:56px;font-size:1.1rem}
 .hu-started{margin:8px 0;padding:8px 12px;border-radius:12px;background:#E3F1E7;color:#1F5A44;font-weight:700}
+/* 26 Dec 2026 (Judah): treasure hunt rework. Compact header while playing, the clue first with a tap-to-zoom picture,
+   three steps, photo check before sending, organizer mission control (photos next to their clue, team × clue grid,
+   message to every team, activity feed), one-tap team joining, the "Go!" screen. */
+.hu-hero.slim{padding-top:14px;padding-bottom:14px}
+.hu-hero.slim .hu-compass{display:none}
+.hu-hero.slim h2{font-size:1.4rem}
+.hu-hero.slim .hu-cover img{max-height:90px}
+.hu-armed{background:var(--holly,#C0283C)!important;border-color:var(--holly,#C0283C)!important;color:#fff!important;text-decoration:none!important;padding-inline:12px}
+.linkbtn.hu-armed{border-radius:999px;min-height:40px}
+.hu-zoom{align-items:center}
+.hu-zoom-x{position:fixed;top:calc(12px + env(safe-area-inset-top));right:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);display:grid;place-items:center;cursor:pointer}
+/* The clue */
+.hu-cimg-btn{display:block;position:relative;width:100%;padding:0;margin:0 0 12px;border:0;background:none;cursor:zoom-in}
+.hu-zoomhint{position:absolute;right:8px;bottom:8px;padding:4px 10px;border-radius:999px;background:rgba(59,42,18,.82);color:#FFE7A8;font-size:.8rem;font-weight:700}
+.hu-scroll .hu-ctext{white-space:pre-line}
+.hu-steps{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:6px}
+.hu-steps li{display:flex;align-items:center;gap:10px;color:var(--muted,#5C6B64);font-weight:600}
+.hu-steps li span{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#EFE6D6;color:#6B4416;font-weight:800;font-size:.85rem}
+.hu-steps li.done{color:var(--pine,#1F5A44)}
+.hu-steps li.done span{background:var(--pine,#1F5A44);color:#fff}
+.hu-steps li.now{color:var(--ink,#1C2B25);font-weight:800}
+.hu-steps li.now span{background:#FFD25E;color:#3B2A12;box-shadow:0 0 0 3px rgba(255,210,94,.35)}
+.hu-act .hu-row{margin-top:12px}
+.hu-act .hu-cam{flex:1 1 220px;justify-content:center}
+.hu-sent{display:flex;gap:12px;align-items:center}
+.hu-sent img{flex:none;width:72px;height:72px;object-fit:cover;border-radius:12px}
+.hu-waitcard{text-align:center}
+.hu-waitcard h2{justify-content:center}
+.hu-noticebar{display:flex;gap:12px;align-items:flex-start;margin:0 0 14px;padding:12px 14px;border-radius:16px;background:#FFE7A8;color:#3B2A12;border:2px solid #E3B95A}
+.hu-noticebar>span{font-size:1.5rem;line-height:1}
+.hu-noticebar small{display:block;font-weight:700;opacity:.75}
+.hu-noticebar b{display:block;font-size:1.05rem;line-height:1.35}
+.hu-foundlist{list-style:none;padding:0;display:flex;flex-direction:column;gap:8px}
+.hu-foundlist li{display:flex;gap:10px;align-items:center}
+.hu-foundlist button{flex:none;width:56px;height:56px;padding:0;border:0;border-radius:10px;overflow:hidden;cursor:zoom-in}
+.hu-foundlist img{width:100%;height:100%;object-fit:cover}
+.hu-foundlist span{min-width:0}
+/* Joining */
+.hu-joinlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.hu-joinlist li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:#fff;border:1.5px solid var(--line,#E6DCCB)}
+/* The start */
+.hu-go-back{align-items:center}
+.hu-go-card{width:min(440px,100%);padding:26px 20px 20px;border-radius:24px;text-align:center;color:#3B2A12;background:#F3E1B6;border:3px solid #B98B3E;box-shadow:0 20px 50px -20px rgba(0,0,0,.7)}
+.hu-go-card h2{margin:.3rem 0;font-family:var(--display,Georgia,serif);font-size:1.6rem;color:#4A2E0C}
+.hu-go-card p{margin:0 0 16px;line-height:1.45}
+.hu-go-rocket{font-size:3.2rem;animation:huRise 1.2s ease-out}
+@keyframes huRise{from{transform:translateY(40px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.hu-go-rocket{animation:none}}
+/* Organizer: photos to check */
+.hu-pend li{align-items:flex-start;padding-bottom:10px;border-bottom:1px solid var(--line,#E6DCCB)}
+.hu-pend li:last-child{border-bottom:0;padding-bottom:0}
+.hu-pend-img{width:96px;height:96px}
+.hu-pend-txt{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px}
+.hu-pend-txt .hu-row{margin-top:6px}
+.hu-pend-clue{display:flex;align-items:center;gap:6px;font-weight:800;color:#6B4416}
+.hu-pend-body{font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hu-num.sm{width:22px;height:22px;font-size:.75rem}
+.hu-review{gap:10px}
+.hu-rv-grid{display:grid;grid-template-columns:1fr;gap:10px}
+@media (min-width:640px){.hu-rv-grid{grid-template-columns:1fr 1.3fr}}
+.hu-rv-clue{padding:12px;border-radius:14px;background:#F3E1B6;color:#3B2A12}
+.hu-rv-lab{display:block;margin-bottom:6px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;font-size:.72rem;color:var(--muted,#5C6B64)}
+.hu-rv-clue .hu-rv-lab{color:#6B4416}
+.hu-rv-cimg,.hu-rv-pimg{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
+.hu-rv-cimg img{width:100%;max-height:180px;object-fit:contain;border-radius:8px}
+.hu-rv-pimg img{width:100%;max-height:52vh;object-fit:contain;border-radius:12px;background:#000}
+.hu-rv-text{margin:8px 0 0;white-space:pre-line;font-family:var(--display,Georgia,serif);line-height:1.4}
+.hu-rv-ans{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:#fff;font-weight:700}
+.hu-rv-tries{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}
+.hu-rv-tries .hu-rv-lab{flex-basis:100%;margin:0}
+.hu-rv-tries span{display:flex;gap:6px;align-items:center;max-width:100%}
+.hu-rv-tries img{width:48px;height:48px;object-fit:cover;border-radius:8px}
+.hu-chip.sm{min-height:36px;padding:0 12px;font-size:.9rem}
+.hu-rv-btns{justify-content:stretch}
+.hu-rv-btns>*{flex:1 1 140px;justify-content:center}
+/* Organizer: team × clue grid */
+.hu-legend{display:flex;flex-wrap:wrap;gap:4px 12px;margin:0 0 10px;font-size:.85rem;color:var(--muted,#5C6B64)}
+.hu-grid{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.hu-grid>li{padding:10px;border-radius:14px;background:#fff;border:1.5px solid var(--line,#E6DCCB)}
+.hu-grid>li.fin{background:#F2F8F3}
+.hu-grid-head{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:8px}
+.hu-grid-head .hu-tn small{white-space:normal}
+.hu-cells{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.hu-cell{position:relative;width:40px;height:40px;border-radius:12px;border:2px solid var(--line,#E6DCCB);background:#F7F2EA;font:800 .9rem system-ui,sans-serif;color:#8A7B66;cursor:pointer;padding:0}
+.hu-cell:disabled{cursor:default;opacity:.7}
+.hu-cell i{position:absolute;right:-6px;top:-7px;font-style:normal;font-size:.85rem}
+.hu-cell.found{background:#E3F1E7;border-color:#7FB894;color:#1F5A44}
+.hu-cell.check{background:#FFE7A8;border-color:#E3A43A;color:#6B4416;animation:huPulse 1.6s ease-in-out infinite}
+.hu-cell.retry{background:#FBE3E6;border-color:#D9808C;color:#A3122A}
+.hu-cell.now{background:#FFF6DF;border-color:#FFD25E;color:#3B2A12}
+@media (prefers-reduced-motion:reduce){.hu-cell.check{animation:none}}
+.hu-grid-act{margin-top:6px}
+.hu-cell-st{margin:0;font-weight:700}
+/* Organizer: message and feed */
+.hu-notice-row{display:flex;gap:8px;align-items:stretch}
+.hu-notice-row .field{flex:1;min-width:0}
+.hu-notice-now{margin:0 0 8px;padding:8px 10px;border-radius:10px;background:#FFF6DF}
+.hu-feed summary{cursor:pointer;list-style:none}
+.hu-feed summary::-webkit-details-marker{display:none}
+.hu-feed ul{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:320px;overflow-y:auto}
+.hu-feed li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px;align-items:baseline}
+.hu-feed li small{color:var(--muted,#5C6B64);font-variant-numeric:tabular-nums}
+#hu-clue{scroll-margin-top:84px}
+.hu-scroll .hu-cimg{max-height:min(420px,52vh)}
+.hu-rv-btns{position:sticky;bottom:-14px;margin:0 -14px -14px;padding:10px 14px calc(12px + env(safe-area-inset-bottom));background:var(--card,#FFFBF3);border-top:1px solid var(--line,#E6DCCB);align-items:stretch}
+.hu-rv-btns>.btn,.hu-rv-btns>label.btn{min-height:52px;margin:0;display:inline-flex;align-items:center}
+.hu .btn.hu-approve,.hu-sheet .btn.hu-approve{background:var(--pine,#1F5A44);border-color:var(--pine,#1F5A44);color:#fff}
