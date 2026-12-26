@@ -133,3 +133,4 @@
 .hu-nowbox{display:grid;gap:6px;margin:12px 0 4px;text-align:center}
 .hu-nowbox small{opacity:.85}
 .hu-now{min-height:56px;font-size:1.1rem}
+.hu-started{margin:8px 0;padding:8px 12px;border-radius:12px;background:#E3F1E7;color:#1F5A44;font-weight:700}

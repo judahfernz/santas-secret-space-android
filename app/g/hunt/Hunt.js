@@ -226,7 +226,11 @@ function Setup({ slug, h, post, reload, setToast }) {
 function Run({ slug, h, post }) {
   const [look, setLook] = useState(null), [note, setNote] = useState("");
   return <>
-    <Hero h={h}>{h.status === "live" ? <Countdown endsAt={h.endsAt} now0={h.now} /> : <p>The hunt is over.</p>}</Hero>
+    <Hero h={h}>{h.status === "live" ? <>
+      {/* 26 Dec 2026: make it unmistakable that it has started, so the clock isn't read as a countdown to the start. */}
+      <p className="hu-started">✅ The hunt has started{h.startedAt ? ` at ${new Date(h.startedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : ""}. Teams are playing now.</p>
+      <Countdown endsAt={h.endsAt} now0={h.now} label="Time left to play" />
+    </> : <p>The hunt is over.</p>}</Hero>
     {h.status === "live" && <section className="card">
       <h2>Photos to check {h.pending.length > 0 && <span className="hu-badge">{h.pending.length}</span>}</h2>
       {h.pending.length === 0 ? <p className="hint">{h.qr ? "When a team sends a photo without scanning the QR code, it shows here for you to approve." : "Every team photo comes here for you to approve. You’ll get a notification for each one."}</p>
