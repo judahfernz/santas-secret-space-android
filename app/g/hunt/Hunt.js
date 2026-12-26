@@ -158,9 +158,21 @@ function Setup({ slug, h, post, reload, setToast }) {
   const file = async (i, f) => { if (!f) return; set(i, "uploading", true);
     try { const r = await upload(slug, h.id, "clue", f); setClues(cs => cs.map((c, j) => j === i ? { ...c, media: r.id, mediaKind: f.type === "application/pdf" ? "pdf" : "image", uploading: false } : c)); }
     catch (e) { setToast(e.message); set(i, "uploading", false); } };
-  const ready = clues.every(c => c.body.trim() || c.media);
+  const ready = clues.some(c => c.body.trim() || c.media);
+  const blank = clues.filter(c => !c.body.trim() && !c.media).map(c => c.n);
+  // 26 Dec 2026 (Judah): the organizer can always start right now, whatever the countdown says. No pop-up confirm
+  // (some phone apps block them): the first tap asks, the second starts. Saving first is tried, but never blocks it.
+  const [sure, setSure] = useState(false);
+  const startNow = async () => {
+    if (!sure) { setSure(true); setTimeout(() => setSure(false), 6000); return; }
+    setSure(false); setBusy(true);
+    try { await save(); } catch {}
+    setBusy(false);
+    await post({ action: "launch" }, "The hunt is on! Everyone’s been told.");
+  };
+  const startBtn = <button type="button" className="btn red wide hu-now" disabled={busy || !ready} onClick={startNow}>{!ready ? "Add words or a picture to a clue first" : sure ? "Tap again to start it now" : "🚀 Start the hunt now"}</button>;
   return <>
-    <Hero h={h}>{h.launchAt ? <When h={h} /> : <p>Write each clue{h.qr ? ", then print the QR codes and hide one at each spot" : ""}. When you launch, the {h.minutes}-minute countdown starts.</p>}</Hero>
+    <Hero h={h}>{h.launchAt ? <When h={h} /> : null}<div className="hu-nowbox">{startBtn}<small>Starts straight away for everyone, whatever the countdown says. The {info.minutes}-minute clock runs from your tap.{blank.length > 0 && ready ? ` Clue ${blank.join(", ")} ${blank.length === 1 ? "is" : "are"} blank and will be left out.` : ""}</small></div>{h.launchAt ? null : <p>Write each clue{h.qr ? ", then print the QR codes and hide one at each spot" : ""}. When you launch, the {h.minutes}-minute countdown starts.</p>}</Hero>
     <section className="card hu-form">
       <h2>The hunt</h2>
       <label htmlFor="sn">Name</label><input id="sn" className="field" value={info.name} maxLength={60} onChange={e => setInfo({ ...info, name: e.target.value })} />
@@ -198,12 +210,12 @@ function Setup({ slug, h, post, reload, setToast }) {
       {info.qr && <a className="btn" href={`/g/${slug}/hunt/${h.id}/qr`} onClick={() => save()}>🖨️ Print QR codes</a>}
     </div>
     <section className="card hu-launch">
-      <p>{!ready ? "Every clue needs words or a picture before it can start." : info.start && info.autoStart ? `${clues.length} clues ready. It starts by itself at the time above, tells everyone in the group, and the countdown begins. Until then teams can sign up.` : `${clues.length} clues ready. When you press Start, everyone in the group is told and the ${info.minutes}-minute countdown begins.${info.start ? " Until then teams can sign up." : ""}`}</p>
+      <p>{!ready ? "Add words or a picture to at least one clue before it can start." : info.start && info.autoStart ? `${clues.length} clues ready. It starts by itself at the time above, tells everyone in the group, and the countdown begins. Until then teams can sign up.` : `${clues.length} clues ready. When you press Start, everyone in the group is told and the ${info.minutes}-minute countdown begins.${info.start ? " Until then teams can sign up." : ""}`}</p>
       {info.start && info.autoStart ? <>
-        <button type="button" className="btn red wide" disabled={busy || !ready} onClick={async () => { if (await save()) setToast("Saved. It starts by itself at that time."); }}>💾 Save the hunt</button>
-        <button type="button" className="linkbtn" disabled={busy || !ready} onClick={async () => { if (confirm("Start the hunt right now?")) { if (await save()) await post({ action: "launch" }, "The hunt is on! Everyone’s been told."); } }}>Start it now instead</button>
+        <button type="button" className="btn wide" disabled={busy || !ready} onClick={async () => { if (await save()) setToast("Saved. It starts by itself at that time."); }}>💾 Save the hunt</button>
+        <button type="button" className="linkbtn" disabled={busy || !ready} onClick={startNow}>{sure ? "Tap again to start it now" : "Start it now instead"}</button>
       </> : <>
-        <button type="button" className="btn red wide" disabled={busy || !ready} onClick={async () => { if (info.start && new Date(info.start).getTime() > Date.now() + 60000 && !confirm("It’s not the planned start time yet. Start the hunt now? Everyone gets told and the countdown begins.")) return; if (await save()) await post({ action: "launch" }, "The hunt is on! Everyone’s been told."); }}>🚀 Start the hunt</button>
+        <button type="button" className="btn wide" disabled={busy || !ready} onClick={startNow}>{sure ? "Tap again to start it now" : "🚀 Start the hunt"}</button>
         {info.start && <button type="button" className="linkbtn" disabled={busy} onClick={async () => { if (await save()) setToast("Saved. Teams can sign up; start it when you’re ready."); }}>Save changes</button>}
       </>}
     </section>
