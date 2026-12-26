@@ -1277,3 +1277,6 @@ A live game under Games → Live games → Treasure Hunt (and a strip at the top
 - Only the person who started it decides: "Go ahead with N" (everyone in is told, with the share) or "Call it off". If it's from X's wishlist, going ahead also reserves that wish so nobody else buys it. Later they can "Mark bought".
 - Notifications: a new setting, "Family: chip-ins, gift ideas and suggested dates".
 - Data: new tables only (date_suggestions, gift_ideas, gift_idea_joins, suggest_log). Nothing is deleted; every step is logged.
+
+## Treasure hunt: Start works after the planned time (26 Dec 2026)
+- Fix: 🚀 Start the hunt failed once the planned start time had passed, because saving refused a past time. A planned time that wasn't changed is now accepted; a new time must still be in the future.
