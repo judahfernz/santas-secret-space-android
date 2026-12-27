@@ -42,6 +42,12 @@
 .vr-nums button.on{background:var(--pine);border-color:var(--pine);color:#fff}
 .vr-nums button:disabled{opacity:.45;text-decoration:line-through;cursor:default}
 .vr-nums button:focus-visible,.vr-pill:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.vr-suits{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.vr-suits button{font:inherit;font-weight:700;font-size:.78rem;min-height:64px;padding:4px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;border:2px solid var(--line);background:var(--card,var(--snow));color:var(--ink);cursor:pointer}
+.vr-suits button span{font-size:1.5rem;line-height:1.1}
+.vr-suits .h span,.vr-suits .d span{color:var(--holly)}
+.vr-suits button.on{border-color:var(--pine);box-shadow:0 0 0 2px var(--pine);background:var(--mint)}
+.vr-suits button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .vr-asked{color:#fff;text-align:center;margin:0}
 .vr-tools summary{cursor:pointer}
 /* Scores */
@@ -58,7 +64,7 @@
 .vr-card-t tfoot th,.vr-card-t tfoot td{border-top:2px solid var(--pine);border-bottom:0;font-size:1.05rem}
 .vr-card-t th:first-child{position:sticky;left:0;background:var(--card,var(--snow));text-align:left}
 /* Before the start */
-.vr-seats{list-style:none;padding:0;margin:.5rem 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}
+.vr-seats{list-style:none;padding:0;margin:.5rem 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px}
 .vr-seats li{display:flex;align-items:center;gap:8px;background:var(--paper);border-radius:10px;padding:8px 10px;min-width:0}
 .vr-seats li b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .vr-out{background:var(--mint);color:var(--ink);border-radius:14px;padding:10px 12px;margin:.6rem 0}
@@ -73,6 +79,8 @@
   html:has(.vr-live) .gc-fab{width:36px;height:36px;right:4px;opacity:.9}
 }
 @media (max-width:480px){
+  .vr-suits{gap:5px}
+  .vr-suits button{font-size:.72rem}
   .vr-wl{display:none}
   .vr-live{padding-top:4px}
   .vr-felt{padding:9px 8px 10px}

@@ -21,7 +21,6 @@ import "./virar.css";
 // make, then make exactly that many. The server deals and checks every card (lib/virar.js, lib/virarRules.js).
 const SUIT = { s: "♠", h: "♥", d: "♦", c: "♣" };
 const SUIT_NAME = { s: "Spades", h: "Hearts", d: "Diamonds", c: "Clubs" };
-const TRUMP_LABEL = { s: "♠ Spades", h: "♥ Hearts", d: "♦ Diamonds", c: "♣ Clubs", rotate: "Changes every round", none: "No trumps" };
 const cardName = c => `${c[0] === "T" ? "10" : c[0]}${SUIT[c[1]]}`;
 const signed = n => (n > 0 ? "+" : "") + n;
 const listOf = a => a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`;
@@ -89,19 +88,16 @@ export default function Virar({ slug }) {
 }
 
 function Setup({ s, act, onMade }) {
-  const [trump, setTrump] = useState("s"), [rounds, setRounds] = useState(0), [plays, setPlays] = useState(true);
+  const [rounds, setRounds] = useState(0), [plays, setPlays] = useState(true);
   const { msg, busy, run } = useRun(act);
   return (
     <section className="card vr-setup">
       <h2>Open a Virar table for {s.group.name}</h2>
       <p className="muted">For 3 to 10 players. The app deals, takes the right cards out for the number of players, and keeps score. Everyone in the group gets a notification to sit down.</p>
-      <h3 className="g-sub">Trumps</h3>
-      <div className="ct-row">{Object.keys(TRUMP_LABEL).map(k => <button key={k} type="button" aria-pressed={trump === k} className={"sk-chip" + (trump === k ? " on" : "")} onClick={() => setTrump(k)}>{TRUMP_LABEL[k]}</button>)}</div>
-      {trump === "rotate" && <p className="muted small">Spades, diamonds, clubs, hearts, then round again.</p>}
       <h3 className="g-sub">Rounds</h3>
       <div className="ct-row">{ROUND_CHOICES.map(n => <button key={n} type="button" aria-pressed={rounds === n} className={"sk-chip" + (rounds === n ? " on" : "")} onClick={() => setRounds(n)}>{n || "Until we stop"}</button>)}</div>
       <label className="ct-check"><input type="checkbox" checked={plays} onChange={e => setPlays(e.target.checked)} /> I’m playing too</label>
-      <button className="btn red wide" disabled={busy} onClick={async () => { if (await run({ action: "create", trump, rounds, hostPlays: plays })) onMade(); }}>{busy ? "Setting up…" : "Open the table"}</button>
+      <button className="btn red wide" disabled={busy} onClick={async () => { if (await run({ action: "create", rounds, hostPlays: plays })) onMade(); }}>{busy ? "Setting up…" : "Open the table"}</button>
       <Msg m={msg} />
     </section>
   );
@@ -127,7 +123,7 @@ function Lobby({ g, act, watch }) {
       <ul className="vr-seats">{g.people.map(p => <li key={p.id}><span className="ct-av">{p.name.slice(0, 1)}</span><b>{p.name}{p.me ? " (you)" : ""}</b>
         {g.isHost && !p.me && !watch && <button type="button" className="linkbtn" aria-label={`Remove ${p.name}`} onClick={() => run({ action: "remove", userId: p.id })}>Remove</button>}</li>)}</ul>
       {n >= g.min ? <CardsOut n={n} /> : <p className="muted">Virar needs at least {g.min} players.</p>}
-      <p className="muted small">Trumps: {TRUMP_LABEL[g.trumpChoice]}. {g.rounds ? `${g.rounds} rounds.` : `Play until ${g.isHost ? "you end" : `${g.hostName} ends`} the game.`}</p>
+      <p className="muted small">Whoever calls the most hands picks trumps each round. {g.rounds ? `${g.rounds} rounds.` : `Play until ${g.isHost ? "you end" : `${g.hostName} ends`} the game.`}</p>
       {!watch && <>
         {g.isHost && <button className="btn red wide" disabled={busy || n < g.min} onClick={() => run({ action: "start" })}>{n < g.min ? `Waiting for ${plural(g.min - n, "more player")}` : `Deal to ${n} players`}</button>}
         {!g.seated && n < g.max && <button className={"btn wide" + (g.isHost ? "" : " red")} disabled={busy} onClick={() => run({ action: "join" }, "You’re in. Waiting for the deal.")}>Sit down</button>}
@@ -153,18 +149,19 @@ function Table({ g, act, watch }) {
   const seats = c.seats.map((_, i) => c.seats[(at + i) % n]);
   const down = Math.ceil(n / 2);
   // Once a hand is won it stays on the table until the winner leads the next one.
-  const showLast = !c.trick.length && c.last && c.phase !== "call";
+  const showLast = !c.trick.length && c.last;
   const pile = showLast ? c.last.cards : c.trick;
   const cardOf = Object.fromEntries(pile.map(x => [x.by, x.c]));
   const turn = c.seats.find(p => p.id === c.turn);
   const winner = showLast && c.seats.find(p => p.id === c.last.by);
   const status = c.phase === "scored" ? `Round ${c.round} is done` : c.phase === "call" ? (c.myTurn ? "Your call" : `${turn ? turn.name : ""} is calling`)
+    : c.phase === "trump" ? (c.myTurn ? "You pick trumps" : `${turn ? turn.name : ""} is picking trumps`)
     : c.myTurn ? (c.trick.length ? "Your turn" : "You lead") : turn ? `${turn.name} ${c.trick.length ? "to play" : "leads"}` : "";
   const Seat = p => (
     <div key={p.id} className={"vr-seat" + (p.id === c.turn ? " turn" : "") + (p.me ? " me" : "") + (showLast && p.id === c.last.by ? " won" : "") + (p.gone ? " gone" : "")}>
       <div className="vr-spot">{cardOf[p.id] ? <PlayingCard key={cardOf[p.id]} c={cardOf[p.id]} size="md" glow={!!showLast && p.id === c.last.by} /> : <span className="pc pc-md pc-slot" />}</div>
       <b>{p.me ? "You" : p.name}</b>
-      <span className={"vr-count" + (p.call === null || c.phase === "call" ? "" : p.made === p.call ? " hit" : p.made > p.call ? " over" : "")} aria-label={p.call === null ? "Hasn’t called yet" : `Made ${p.made}, called ${p.call}`}>{p.call === null ? "–" : c.phase === "call" ? `calls ${p.call}` : `${p.made} of ${p.call}`}</span>
+      <span className={"vr-count" + (p.call === null || c.phase === "call" || c.phase === "trump" ? "" : p.made === p.call ? " hit" : p.made > p.call ? " over" : "")} aria-label={p.call === null ? "Hasn’t called yet" : `Made ${p.made}, called ${p.call}`}>{p.call === null ? "–" : c.phase === "call" || c.phase === "trump" ? `calls ${p.call}` : `${p.made} of ${p.call}`}</span>
       <small>{p.gone ? "Left" : `${p.total} pts`}</small>
       {p.id === c.dealer && <i className="vr-d" title="Dealer" aria-label="Dealer">D</i>}
     </div>
@@ -175,13 +172,13 @@ function Table({ g, act, watch }) {
         <span className="ct-felt-ring" />
         <div className="ct-felt-top">
           <span className="ct-street">Round {c.round}{g.rounds ? ` of ${g.rounds}` : ""}</span>
-          <span className="ct-street">{c.trump ? <>Trumps <span className={"vr-suit " + c.trump} role="img" aria-label={SUIT_NAME[c.trump]}>{SUIT[c.trump]}</span></> : "No trumps"}</span>
+          <span className="ct-street">{c.trump ? <>Trumps <span className={"vr-suit " + c.trump} role="img" aria-label={SUIT_NAME[c.trump]}>{SUIT[c.trump]}</span></> : c.phase === "call" || c.phase === "trump" ? "Trumps not picked yet" : "No trumps"}</span>
           <button type="button" className="vr-pill" onClick={() => setSheet(true)}>Scores</button>
         </div>
         <div className="vr-side" style={{ "--n": n - down }}>{seats.slice(down).reverse().map(Seat)}</div>
         <div className="vr-mid" role="status" aria-live="polite">
           <b>{status}</b>
-          <small>{winner ? `${winner.me ? "You" : winner.name} won that hand. ` : ""}{c.phase === "call" ? `Called so far: ${c.called}. ${c.cards} hands to win.` : c.phase === "play" ? `Hand ${Math.min(c.tricks + 1, c.cards)} of ${c.cards} · ${c.called} called` : ""}</small>
+          <small>{winner ? `${winner.me ? "You" : winner.name} won that hand. ` : ""}{c.phase === "call" ? `Called so far: ${c.called}. ${c.cards} hands to win.` : c.phase === "trump" ? `Highest call: ${turn ? turn.call : ""}. ${c.called} called, ${c.cards} hands to win.` : c.phase === "play" ? `Hand ${Math.min(c.tricks + 1, c.cards)} of ${c.cards} · ${c.called} called` : ""}</small>
         </div>
         <div className="vr-side" style={{ "--n": down }}>{seats.slice(0, down).map(Seat)}</div>
       </div>
@@ -197,11 +194,12 @@ function Table({ g, act, watch }) {
   );
 }
 
-// Your cards, and the one thing you can do now: call, or play a card.
+// Your cards, and the one thing you can do now: call, pick trumps, or play a card.
 function Mine({ c, run, busy }) {
   const [pick, setPick] = useState(null), [num, setNum] = useState(null);
   useEffect(() => { setPick(null); setNum(null); }, [c.phase, c.tricks]);
-  const playing = c.myTurn && c.phase === "play", calling = c.myTurn && c.phase === "call";
+  const playing = c.myTurn && c.phase === "play", calling = c.myTurn && c.phase === "call", picking = c.myTurn && c.phase === "trump";
+  const [suit, setSuit] = useState(null);
   const can = x => !playing || c.legal.includes(x);
   const go = x => run({ action: "play", c: x });
   const lead = c.trick[0] && c.trick[0].c[1];
@@ -216,8 +214,12 @@ function Mine({ c, run, busy }) {
         {c.blocked !== null && <p className="muted small center">You can’t call {c.blocked}: the calls can’t add up to {c.cards}.</p>}
         <button className="btn red wide" disabled={busy || num === null} onClick={() => run({ action: "call", n: num })}>{num === null ? "How many hands will you make?" : `Call ${num}`}</button>
       </>}
+      {picking && <>
+        <div className="vr-suits" role="group" aria-label="Trumps">{["s", "h", "c", "d", "none"].map(k => <button key={k} type="button" aria-pressed={suit === k} className={k + (suit === k ? " on" : "")} onClick={() => setSuit(k)}><span aria-hidden="true">{SUIT[k] || "✕"}</span>{SUIT_NAME[k] || "None"}</button>)}</div>
+        <button className="btn red wide" disabled={busy || !suit} onClick={() => run({ action: "trump", suit })}>{suit === "none" ? "Play with no trumps" : suit ? `Make ${SUIT_NAME[suit].toLowerCase()} trumps` : "You called the most: pick trumps"}</button>
+      </>}
       {playing && <button className="btn red wide" disabled={busy || !pick || !can(pick)} onClick={() => go(pick)}>{pick ? `Play ${cardName(pick)}` : lead && c.hand.some(x => x[1] === lead) ? `Follow ${SUIT[lead]}: pick a card` : "Pick a card"}</button>}
-      {!c.myTurn && <p className="vr-wait muted">{c.phase === "call" ? "Look at your cards while the others call." : "Waiting for the others."}</p>}
+      {!c.myTurn && <p className="vr-wait muted">{c.phase === "call" ? "Look at your cards while the others call." : c.phase === "trump" ? "Play starts once trumps are picked." : "Waiting for the others."}</p>}
     </section>
   );
 }
@@ -254,7 +256,7 @@ function Tools({ g, run, turn }) {
         <summary><b>{g.isHost ? "Host tools" : "Table options"}</b></summary>
         <div className="ct-row">
           <LiveShare game="Virar" label="Invite" />
-          {g.isHost && turn && !turn.me && <Confirm className="btn sm" ask={`Move for ${turn.name}? The app makes the smallest call it can, or plays their lowest card.`} yes="Move for them" onConfirm={() => run({ action: "playfor", userId: turn.id })}>Move for {turn.name}</Confirm>}
+          {g.isHost && turn && !turn.me && <Confirm className="btn sm" ask={`Move for ${turn.name}? The app makes the smallest call it can, picks their longest suit as trumps, or plays their lowest card.`} yes="Move for them" onConfirm={() => run({ action: "playfor", userId: turn.id })}>Move for {turn.name}</Confirm>}
           {g.isHost && others.map(p => <Confirm key={p.id} className="btn sm" ask={`Take ${p.name} out of the game? The app finishes this round for them, and their score stays.`} yes="Remove" onConfirm={() => run({ action: "remove", userId: p.id }, `${p.name} has left the game.`)}>Remove {p.name}</Confirm>)}
           {g.seated && <Confirm className="btn sm" ask={`Leave the game? The app finishes this round for you, and your score stays.${g.isHost ? " The next player becomes the host." : ""}`} yes="Leave" onConfirm={() => run({ action: "leave" })}>Leave the game</Confirm>}
           {g.isHost && <Confirm className="btn sm" ask={g.cur.phase === "scored" ? "End the game for everyone?" : "End the game now? This round won’t count."} yes="End the game" onConfirm={() => run({ action: "end" })}>End the game</Confirm>}
@@ -311,6 +313,7 @@ function Rules({ open: o }) {
       {open && <div className="gm-rules-body"><ol>
         <li>Everyone gets the same number of cards. If the deck doesn’t divide evenly, the lowest cards come out first: the 2s, then the 3s. With 6 players the four 2s come out and everyone gets 8.</li>
         <li>Starting after the dealer, everyone <b>calls</b> how many hands they’ll make. The calls can’t add up to the number of cards each person holds, so the dealer, who calls last, has one number they can’t say.</li>
+        <li>Whoever called the most hands picks <b>trumps</b> for the round, or decides to play with none. If two people tie, it’s the one who called first.</li>
         <li>The player after the dealer leads. Follow the suit that was led if you can; if you can’t, play anything. The highest trump wins the hand, or the highest card of the suit led if nobody played a trump. The winner leads the next one.</li>
         <li><b>Make exactly your call</b> and you score double it: call 3, make 3, score 6. Calling 0 and making 0 scores 0.</li>
         <li><b>Miss it, over or under,</b> and you lose your call plus the difference: call 5, make 4, score −6. Call 1, make 2, score −2.</li>

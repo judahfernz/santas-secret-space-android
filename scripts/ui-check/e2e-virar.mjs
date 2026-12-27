@@ -1,6 +1,6 @@
 // Virar (27 Dec 2026): plays whole games through the API with 3 to 10 people. Run after restart.sh.
 import fs from "node:fs";
-import { deckFor, scoreFor } from "../../lib/virarRules.js";
+import { deckFor, scoreFor, trumpPicker } from "../../lib/virarRules.js";
 const B = "http://localhost:3100", S = "http://127.0.0.1:5555", W = process.env.UI_WORK || "/tmp/ui-check";
 let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : fail++; console.log((c ? "PASS " : "FAIL ") + m); };
 async function call(cookie, path, body) {
@@ -34,7 +34,7 @@ ok((await call(out.ck, url)).status === 403, "someone outside the group can't se
 // Play the round that's on. Each move is made by whoever's turn it is, choosing from what their own phone was sent.
 async function playRound(n, checks) {
   const host = people[0];
-  let g = await see(host), blocked = 0, leaks = 0, badCard = 0;
+  let g = await see(host), blocked = 0, leaks = 0, badCard = 0, trumpOk = false;
   while (g.cur.phase !== "scored" && g.status === "live") {
     const p = people.find(x => x.id === g.cur.turn), v = await see(p), c = v.cur;
     if (checks) for (const o of people.slice(0, n)) if (o !== p) { const w = JSON.stringify(await see(o)); if (c.hand.some(x => w.includes(`"${x}"`) && !c.trick.some(t => t.c === x))) leaks++; }
@@ -42,17 +42,25 @@ async function playRound(n, checks) {
       if (c.blocked !== null) { blocked++; if ((await post(p, { action: "call", n: c.blocked })).status !== 400) leaks += 100; }
       let k = Math.floor(Math.random() * 3); if (k === c.blocked) k++;
       g = (await post(p, { action: "call", n: k })).data.game;
+    } else if (c.phase === "trump") {
+      // The highest caller picks; nobody else can, and no card can be played before that.
+      const right = p.id === trumpPicker(Object.fromEntries(c.seats.map(s => [s.id, s.call])), c.seats.map(s => s.id)) && c.seats.every(s => s.call <= c.seats.find(x => x.id === p.id).call);
+      const other = people.slice(0, n).find(o => o !== p);
+      const no = [await post(other, { action: "trump", suit: "s" }), await post(p, { action: "trump", suit: "x" }), await post(p, { action: "play", c: c.hand[0] })].every(a => a.status === 400);
+      const suit = ["s", "h", "d", "c", "none"][n % 5];
+      g = (await post(p, { action: "trump", suit })).data.game;
+      trumpOk = right && no && g.cur.trump === (suit === "none" ? null : suit) && g.cur.turn === g.cur.seats[0].id;
     } else {
       const bad = c.hand.find(x => !c.legal.includes(x));
       if (bad && (await post(p, { action: "play", c: bad })).status !== 400) badCard++;
       g = (await post(p, { action: "play", c: c.legal[Math.floor(Math.random() * c.legal.length)] })).data.game;
     }
   }
-  return { g, blocked, leaks, badCard };
+  return { g, blocked, leaks, badCard, trumpOk };
 }
 for (let n = 3; n <= 10; n++) {
   const [host, ...rest] = people.slice(0, n), d = deckFor(n);
-  let r = await post(host, { action: "create", trump: ["s", "rotate", "none", "h"][n % 4], rounds: 0 });
+  let r = await post(host, { action: "create", rounds: 0 });
   ok(r.status === 200 && r.data.game.status === "open", `${n} players: table opened`);
   if (n === 3) ok((await post(host, { action: "start" })).status === 400, "can't start alone");
   for (const p of rest) await post(p, { action: "join" });
@@ -61,6 +69,7 @@ for (let n = 3; n <= 10; n++) {
   ok(r.data.game.cur.cards === d.cards && r.data.game.cur.hand.length === d.cards && r.data.game.cur.removed.length === 52 % n, `${n} players: ${d.cards} cards each, ${52 % n} out`);
   let x = await playRound(n, n === 6);
   const c = x.g.cur;
+  ok(x.trumpOk, `${n} players: the highest caller picks trumps, then the player after the dealer leads`);
   ok(!x.leaks && !x.badCard, `${n} players: no hidden cards sent, no illegal move allowed`);
   ok(x.blocked <= 1 && c.called !== d.cards, `${n} players: calls (${c.called}) don't add up to ${d.cards}`);
   ok(c.seats.reduce((a, s) => a + s.made, 0) === d.cards && c.seats.every(s => s.pts === scoreFor(s.call, s.made, d.cards) && s.total === s.pts), `${n} players: hands and points add up`);
@@ -93,7 +102,7 @@ for (let n = 3; n <= 10; n++) {
     ok((await post(rest[0], { action: "end" })).data.game.status === "over", "the new host can end it");
   } else ok((await post(host, { action: "end" })).data.game.status === "over", `${n} players: game ends`);
 }
-await post(people[0], { action: "create", trump: "s", rounds: 5 });
+await post(people[0], { action: "create", rounds: 5 });
 for (const p of people.slice(1, 3)) await post(p, { action: "join" });
 await post(people[0], { action: "start" });
 let g; for (let i = 0; i < 5; i++) { g = (await playRound(3)).g; if (i < 4) await post(people[0], { action: "deal" }); }

@@ -1,6 +1,6 @@
 import { sql, ensureUser, firstName } from "@/lib/db";
 import { ensureGroupTables, groupBySlug, memberRow, log } from "@/lib/groups";
-import { ensureVirar, currentGame, isOpen, gameView, createGame, join, cancelAsk, answerAsk, start, deal, call, play, playFor, leave, finish } from "@/lib/virar";
+import { ensureVirar, currentGame, isOpen, gameView, createGame, join, cancelAsk, answerAsk, start, deal, call, trump, play, playFor, leave, finish } from "@/lib/virar";
 import { pushTo } from "@/lib/push";
 import { route, json, fail, body, clip, baseUrl } from "@/lib/util";
 import { viewerOf } from "@/lib/watch";
@@ -42,7 +42,7 @@ export const POST = route(async (request, { email, params }) => {
   const view = async () => { t = await currentGame(g.id); return json({ game: t ? await gameView(me, t) : null }); };
   if (b.action === "create") {
     if (isOpen(t)) return fail("A Virar table is already open in this group.");
-    t = await createGame(g, me, { name: clip(b.name, 60), trump: b.trump, rounds: b.rounds, hostPlays: b.hostPlays !== false });
+    t = await createGame(g, me, { name: clip(b.name, 60), rounds: b.rounds, hostPlays: b.hostPlays !== false });
     await log(g.id, me.id, "virar-created", { game: t.id });
     const rows = await sql`SELECT user_id FROM group_members WHERE group_id = ${g.id} AND left_at IS NULL AND user_id <> ${me.id}`;
     Promise.allSettled(rows.map(r => nudge(r.user_id, "🃏 Virar: pull up a chair!", `${who} opened a Virar table in ${g.name}. Tap to sit down.`, url, who))).catch(() => {});
@@ -62,6 +62,7 @@ export const POST = route(async (request, { email, params }) => {
     case "start": r = await start(t, me); break;
     case "deal": if (!(await gameView(me, t)).canDeal) return fail("Only the host or the next dealer can deal.", 403); r = await deal(t, me); break;
     case "call": r = await call(t, me, b.n); break;
+    case "trump": r = await trump(t, me, b.suit); break;
     case "play": r = await play(t, me, String(b.c || "")); break;
     case "playfor": r = await playFor(t, me, userId); break;
     case "leave": r = await leave(t, me); break;
@@ -70,10 +71,10 @@ export const POST = route(async (request, { email, params }) => {
     default: return fail("Unknown action.");
   }
   if (r.error) return fail(r.error, 400);
-  // Tell the next player it's their call. Cards go round quickly, so only calling (and the first lead) sends a notification.
+  // Tell the next player it's their call. Cards go round quickly, so only calling, picking trumps and the first lead send a notification.
   t = await currentGame(g.id);
   const now = turnOf(t);
   if (now && now !== String(me.id) && `${t.state.cur.round}:${now}` !== before && !t.state.cur.tricks && !t.state.cur.trick.length)
-    nudge(now, t.state.cur.phase === "call" ? "🃏 Your call in Virar" : "🃏 You lead in Virar", t.state.cur.phase === "call" ? "How many hands will you make?" : "The calls are in. Play the first card.", url, who);
+    nudge(now, ...({ call: ["🃏 Your call in Virar", "How many hands will you make?"], trump: ["🃏 Pick trumps in Virar", "You called the most hands, so you choose the suit."] }[t.state.cur.phase] || ["🃏 You lead in Virar", "Trumps are picked. Play the first card."]), url, who);
   return view();
 }, { auth: true });
