@@ -14,7 +14,8 @@ const QUICK = {
   tombola: ["So close! 😩", "One number away!", "Good luck everyone 🍀", "Who’s got it?", "Well done! 🎉", "One more game?"],
   sketch: ["Great drawing! 🎨", "So close!", "What is that?! 😂", "Well guessed 👏", "Good one!", "One more round?"],
   party: ["Hahaha 😂", "No way!", "Called it!", "Good one 👏", "Your turn 😄", "One more game?"],
-  tiles: ["Great word! 👏", "Nice score!", "Hmm… 🤔", "Your turn 😄", "Well played", "One more game?"]
+  tiles: ["Great word! 👏", "Nice score!", "Hmm… 🤔", "Your turn 😄", "Well played", "One more game?"],
+  virar: ["Nice hand! 👏", "Good luck everyone 🍀", "Bold call! 😮", "Your turn 😄", "So close!", "One more round?"]
 };
 const EMOJI = ["🎄", "🎉", "😂", "👏", "😮", "🔥", "❤️", "🎁"];
 

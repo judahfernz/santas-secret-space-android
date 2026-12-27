@@ -1,0 +1,99 @@
+/* Virar (27 Dec 2026). The card tables' felt and cards; each player's card lies in front of their own seat. */
+.vr-game{display:grid;gap:10px}
+.vr-game .msg:empty{display:none}
+.vr-felt{padding:12px 10px 14px}
+.vr-felt .ct-felt-ring{inset:6px;border-radius:24px}
+.vr-felt .ct-felt-top{opacity:1;gap:6px}
+.vr-suit{display:inline-block;background:var(--snow);border-radius:6px;padding:0 5px;color:var(--ink);font-size:1rem;line-height:1.25}
+.vr-suit.h,.vr-suit.d,.vr-suit-l.h,.vr-suit-l.d{color:var(--holly)}
+.vr-pill{font:inherit;font-weight:800;color:var(--ink);background:var(--gold);border:0;border-radius:999px;min-height:36px;padding:0 14px;cursor:pointer}
+.vr-side{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:5px;max-width:560px;margin:0 auto}
+.vr-seat{position:relative;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px 5px;border:2px solid transparent;border-radius:14px;background:rgba(0,0,0,.22);text-align:center}
+.vr-seat.turn{border-color:var(--gold);box-shadow:0 0 0 3px rgba(227,185,90,.25)}
+.vr-seat.won{background:rgba(227,185,90,.24)}
+.vr-seat.gone{opacity:.55}
+.vr-seat>b{font-size:.85rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vr-seat small{font-size:.75rem}
+.vr-count{font-size:.75rem;font-weight:800;border-radius:999px;padding:1px 7px;background:rgba(255,255,255,.16);white-space:nowrap}
+.vr-count.hit{background:var(--mint);color:var(--pine)}
+.vr-count.over{background:var(--rose);color:var(--holly-dk)}
+.vr-d{position:absolute;top:-6px;right:-3px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--holly);color:#fff;font-style:normal;font-size:.72rem;font-weight:900}
+.vr-mid{display:grid;gap:2px;text-align:center;min-height:64px;align-content:center;padding:4px 0}
+.vr-mid b{font-size:1.15rem}
+.vr-mid small{font-size:.85rem}
+/* Your cards: they overlap to fit, and the one you picked lifts up. */
+.vr-dock{margin:0;display:grid;gap:10px;border:2px solid transparent}
+.vr-dock.mine{border-color:var(--gold)}
+.vr-dock p{margin:0}
+.vr-dock .btn.wide{margin:0}
+.vr-dock::before{content:none!important}
+.vr-hand{display:grid;gap:8px;padding-top:12px;min-width:0}
+.vr-row{display:flex;justify-content:center;min-width:0;padding-right:0}
+.vr-card{all:unset;box-sizing:border-box;flex:0 1 70px;min-width:0;cursor:pointer;transition:transform .12s;border-radius:10px}
+.vr-card:last-child{flex:none}
+.vr-card.up{transform:translateY(-12px)}
+.vr-card.up .pc{box-shadow:0 0 0 3px var(--gold),0 6px 14px rgba(0,0,0,.3)}
+.vr-card.no{cursor:default}
+.vr-card.no .pc{filter:brightness(.72) saturate(.5)}
+.vr-card:focus-visible .pc{outline:3px solid var(--pine);outline-offset:1px}
+.vr-wait{text-align:center}
+.vr-nums{display:grid;grid-template-columns:repeat(var(--n),minmax(0,48px));justify-content:center;gap:6px}
+.vr-nums button{font:inherit;font-weight:800;font-size:1.05rem;padding:0;height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card,var(--snow));color:var(--ink);cursor:pointer}
+.vr-nums button.on{background:var(--pine);border-color:var(--pine);color:#fff}
+.vr-nums button:disabled{opacity:.45;text-decoration:line-through;cursor:default}
+.vr-nums button:focus-visible,.vr-pill:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.vr-asked{color:#fff;text-align:center;margin:0}
+.vr-tools summary{cursor:pointer}
+/* Scores */
+.vr-round,.vr-card-t{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.vr-round th,.vr-round td{padding:6px 4px;text-align:center;border-bottom:1px solid var(--line)}
+.vr-round th:first-child{text-align:left}
+.vr-round thead th{font-size:.82rem;color:var(--muted)}
+.vr-round tr.me{background:var(--mint)}
+.vr-page .up,.ct-sheet .up{color:var(--pine)}
+.vr-page .down,.ct-sheet .down{color:var(--holly)}
+.vr-scroll{overflow-x:auto}
+.vr-card-t th,.vr-card-t td{padding:6px 8px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+.vr-card-t td small{display:block;color:var(--muted);font-size:.75rem}
+.vr-card-t tfoot th,.vr-card-t tfoot td{border-top:2px solid var(--pine);border-bottom:0;font-size:1.05rem}
+.vr-card-t th:first-child{position:sticky;left:0;background:var(--card,var(--snow));text-align:left}
+/* Before the start */
+.vr-seats{list-style:none;padding:0;margin:.5rem 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}
+.vr-seats li{display:flex;align-items:center;gap:8px;background:var(--paper);border-radius:10px;padding:8px 10px;min-width:0}
+.vr-seats li b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vr-out{background:var(--mint);color:var(--ink);border-radius:14px;padding:10px 12px;margin:.6rem 0}
+.vr-out p{margin:0}
+.vr-out-cards{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.vr-lobby .btn.wide+.btn.wide{margin-top:8px}
+.vr-watch .vr-side{zoom:1.35}
+/* Phones: the whole table, your cards and your buttons on one screen. Your cards stay pinned above the tabs. */
+@media (max-width:899px){
+  .vr-dock{position:sticky;bottom:calc(72px + env(safe-area-inset-bottom));z-index:20;padding:8px 12px 10px;gap:8px;box-shadow:0 -12px 30px -14px rgba(0,0,0,.55)}
+  html.play .vr-dock{bottom:0}
+  html:has(.vr-live) .gc-fab{width:36px;height:36px;right:4px;opacity:.9}
+}
+@media (max-width:480px){
+  .vr-wl{display:none}
+  .vr-live{padding-top:4px}
+  .vr-felt{padding:9px 8px 10px}
+  .vr-felt .ct-felt-top{margin-bottom:7px}
+  .vr-seat{padding:5px 2px 4px;gap:1px}
+  .vr-seat .pc-md{width:34px;height:49px}
+  .vr-seat .pc-md .pc-br,.vr-seat .pc-md .pc-mid svg{display:none}
+  .vr-seat small{display:none}
+  .vr-mid{min-height:46px;padding:2px 0;gap:0}.vr-mid b{font-size:1.05rem}.vr-mid small{font-size:.8rem}
+  .vr-dock .btn.wide{min-height:46px;padding:.5rem}
+  .vr-nums{gap:4px}
+}
+html.play .vr-page{overflow-y:auto}
+html.play .vr-tools{display:none}
+html.play .vr-wrap>.pm-bar{padding:6px 10px}
+@media (min-width:701px){.g-inner.in-game .vr-page.vr-live{margin-top:12px}}
+@media (min-width:900px){
+  .vr-page.vr-live{max-width:1120px}
+  .vr-live .vr-game{grid-template-columns:minmax(0,1fr) 400px;align-items:start}
+  .vr-live .vr-felt{grid-row:1/span 6;min-height:480px;display:flex;flex-direction:column;justify-content:space-between}
+  .vr-live .vr-side{width:100%}
+  .vr-watch .vr-live .vr-game{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){.vr-card{transition:none}}

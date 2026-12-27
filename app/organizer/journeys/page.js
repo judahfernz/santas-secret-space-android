@@ -14,7 +14,7 @@ const secs = s => s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${String(Math.round
 const ms = v => v == null ? "–" : v < 1000 ? `${v} ms` : `${(v / 1000).toFixed(1)} s`;
 const when = t => new Date(t).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" });
 const SCREEN = { "/g/(group)": "Group · Home", "/g/(group)#games": "Group · Games", "/g/(group)#chat": "Group · Chat", "/g/(group)#people": "Group · People", "/g/(group)#me": "Group · Me",
-  "/g/(group)/party": "Party and Christmas Eve games", "/g/(group)/poker": "Texas Hold’em", "/g/(group)/tombola": "Tombola", "/g/(group)/capsule": "Time capsule", "/g/(group)/wishes": "Wishes jar",
+  "/g/(group)/party": "Party and Christmas Eve games", "/g/(group)/poker": "Texas Hold’em", "/g/(group)/virar": "Virar", "/g/(group)/tombola": "Tombola", "/g/(group)/capsule": "Time capsule", "/g/(group)/wishes": "Wishes jar",
   "/c/(invite)": "Secret Santa page", "/g/join/(invite)": "Group invite link", "/groups": "My groups", "/planner": "Christmas planner", "/profile": "Profile", "/signin": "Sign in", "/go": "Opening the app" };
 const sn = s => SCREEN[s] || SCREEN[String(s).replace(/#.*$/, "")] && `${SCREEN[String(s).replace(/#.*$/, "")]} (${String(s).split("#")[1]})` || s;
 

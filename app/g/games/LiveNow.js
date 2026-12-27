@@ -5,6 +5,7 @@ import CardsBanner from "./cards/CardsBanner";
 import PartyBanner from "./party/PartyBanner";
 import TenBanner from "./ten/TenBanner";
 import TilesBanner from "./tiles/TilesBanner";
+import VirarBanner from "./virar/VirarBanner";
 import HuntBanner from "../hunt/HuntBanner";
 import "../hunt/hunt.css";
 import { ResultsStrip } from "./results/Results";
@@ -25,6 +26,7 @@ export default function LiveNow({ slug, results = true, hunt = true }) {
       <PartyBanner slug={slug} share />
       <TenBanner slug={slug} share />
       <TilesBanner slug={slug} share />
+      <VirarBanner slug={slug} share />
       {hunt && <HuntBanner slug={slug} share />}
       {results && <ResultsStrip slug={slug} />}
     </div>

@@ -200,7 +200,7 @@ function CreateGame({ d, onClose }) {
   );
 }
 
-// Live games: the whole group plays together. Live Tombola (Housie), Sketch & Guess (8 Dec 2026), Texas Hold'em and Blackjack (9 Dec 2026), Roulette (15 Dec 2026), Word Tiles (20 Dec 2026) and the Daily Spin. Nothing on the Games tab
+// Live games: the whole group plays together. Live Tombola (Housie), Sketch & Guess (8 Dec 2026), Texas Hold'em and Blackjack (9 Dec 2026), Roulette (15 Dec 2026), Word Tiles (20 Dec 2026), Virar (27 Dec 2026) and the Daily Spin. Nothing on the Games tab
 // advertises them; they're started from here, and only show at the top of Home and Games once one is on.
 // Family groups also get Santa's Naughty List (the talking Santa), which also has its own strip on the Games tab.
 const LIVE = [
@@ -212,6 +212,8 @@ const LIVE = [
     who: "2+ players", time: "15–30 min", how: ["Each card has one question with ten right answers.", "On your turn, give an answer or pass. A wrong answer loses what you'd banked on that card.", "Kids, Family or Expert, with questions about your country."] },
   { k: "wordtiles", path: "wordtiles", name: "Word Tiles", line: "The classic crossword tile game for 2 to 4: seven tiles each, bonus squares, every word checked as you play.",
     who: "2–4 players", time: "45–90 min", how: ["Everyone gets 7 letter tiles; the first word covers the ★.", "Build words across and down, joined to what's there. Bonus squares double or triple.", "Use all 7 in one go for 50 extra. Highest score when the tiles run out wins."] },
+  { k: "virar", path: "virar", name: "Virar", line: "The family calling game: say how many hands you’ll make, then make exactly that many.",
+    who: "3–10 players", time: "20–60 min", how: ["The app deals, and takes the lowest cards out so everyone gets the same number.", "Call how many hands you’ll make. The calls can’t add up to the number of cards each.", "Hit your call exactly to score double. Miss it, over or under, and you lose points."] },
   { k: "holdem", path: "poker", name: "Texas Hold’em", line: "No-limit poker with Christmas cards and chips. You deal, and you can play too.",
     who: "2–8 players", time: "30–60 min", how: ["Everyone gets two cards only they can see; five shared cards come out in the middle.", "Bet, call, raise or fold each round. Pretend chips, never money.", "Best five-card hand takes the pot. Bust out? The dealer can top you up."] },
   { k: "blackjack", path: "blackjack", name: "Blackjack", line: "Everyone against the house: get closer to 21 without going over.",
