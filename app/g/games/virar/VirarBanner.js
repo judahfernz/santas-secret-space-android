@@ -16,7 +16,7 @@ export default function VirarBanner({ slug, share }) {
   }, [slug]);
   if (!g) return null;
   return (
-    <LiveItem share={share} slug={slug} path="virar" game="Virar">
+    <LiveItem share={share} slug={slug} path="virar" game="Virar Fast">
       <a className="ct-banner" href={`/g/${slug}/virar`}>
         <GameIcon k="virar" />
         <span><b>{g.status === "open" ? `${g.host} opened a Virar table` : `Virar is on: round ${g.round}`}</b>

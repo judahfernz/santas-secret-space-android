@@ -58,7 +58,7 @@ export default function Virar({ slug }) {
   const g = s && s.game;
   const setup = s && !watch && (!g || (g.status === "over" && fresh));
   const live = g && !setup && g.status === "live";
-  const title = g && !setup ? g.name : "Virar";
+  const title = g && !setup ? g.name : "Virar Fast";
   return (
     <div className={"g-inner vr-wrap" + (live ? " in-game" : "") + (watch ? " vr-watch" : "")}>
       {pm.on && live ? <PlayBar title={g.name} sub={`Round ${g.cur.round}`} onExit={pm.exit} /> :
@@ -92,13 +92,19 @@ function Setup({ s, act, onMade }) {
   const { msg, busy, run } = useRun(act);
   return (
     <section className="card vr-setup">
-      <h2>Open a Virar table for {s.group.name}</h2>
+      <h2>Open a Virar Fast table for {s.group.name}</h2>
       <p className="muted">For 3 to 10 players. The app deals, takes the right cards out for the number of players, and keeps score. Everyone in the group gets a notification to sit down.</p>
       <h3 className="g-sub">Rounds</h3>
       <div className="ct-row">{ROUND_CHOICES.map(n => <button key={n} type="button" aria-pressed={rounds === n} className={"sk-chip" + (rounds === n ? " on" : "")} onClick={() => setRounds(n)}>{n || "Until we stop"}</button>)}</div>
       <label className="ct-check"><input type="checkbox" checked={plays} onChange={e => setPlays(e.target.checked)} /> I’m playing too</label>
       <button className="btn red wide" disabled={busy} onClick={async () => { if (await run({ action: "create", rounds, hostPlays: plays })) onMade(); }}>{busy ? "Setting up…" : "Open the table"}</button>
       <Msg m={msg} />
+      {/* 31 Dec 2026 (Judah): playing with a real pack of cards at the table? Just keep score on one phone. */}
+      <div className="vr-or">
+        <h3 className="g-sub">Playing with real cards?</h3>
+        <p className="muted">Deal a real pack and keep score on one phone instead. Tap what everyone calls and makes; points, bonuses and totals add up by themselves.</p>
+        <a className="btn wide" href={`/virar-fast/scorer?group=${encodeURIComponent(s.group.slug)}`}>🃏 Just keep score</a>
+      </div>
     </section>
   );
 }

@@ -22,6 +22,7 @@ export default async function sitemap() {
     ...Object.keys(FEATURES).map(k => ({ url: `${site}/features/${k}`, lastModified: new Date("2026-12-17"), changeFrequency: "monthly", priority: 0.6 })),
     { url: `${site}/no`, lastModified: new Date("2026-12-06"), changeFrequency: "weekly", priority: 0.9 },
     { url: `${site}/blog`, lastModified: newest, changeFrequency: "daily", priority: 0.8 },
+    { url: `${site}/virar-fast/scorer`, lastModified: new Date("2026-12-31T03:00:00Z"), changeFrequency: "monthly", priority: 0.6 },
     { url: `${site}/no/blog`, lastModified: newest, changeFrequency: "daily", priority: 0.7 },
     { url: `${site}/gifts`, lastModified: new Date(LISTS.map(l => l.published).sort().pop()), changeFrequency: "daily", priority: 0.8 },
     ...LISTS.map(l => ({ url: `${site}/gifts/${l.slug}`, lastModified: new Date(l.published), changeFrequency: "weekly", priority: 0.7 })),

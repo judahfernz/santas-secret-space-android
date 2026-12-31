@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Virar Fast scorer: keep score for the Virar Fast card game | Santa's Secret Space</title>
+<meta name="description" content="A tap-to-score app for Virar Fast, the calling card game from Mumbai's local trains. Tap the hands each player calls and makes; points, bonuses and totals add up by themselves.">
+<link rel="canonical" href="https://santassecret.space/virar-fast/scorer">
+<meta property="og:title" content="Virar Fast scorer">
+<meta property="og:description" content="Tap the hands each player calls and makes. Points, bonuses and totals add up by themselves.">
+<meta property="og:url" content="https://santassecret.space/virar-fast/scorer">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0d3b2e">
+<link rel="icon" href="/icon">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Virar Fast scorer","url":"https://santassecret.space/virar-fast/scorer","applicationCategory":"GameApplication","operatingSystem":"Any","description":"Keep score for the Virar Fast card game: tap the hands each player calls and makes, and the points and totals add up by themselves.","publisher":{"@type":"Organization","name":"Santa's Secret Space","url":"https://santassecret.space"}}</script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@600;700&family=Figtree:wght@500;700&display=swap');
+:root{--felt:#0d3b2e;--deep:#082a20;--card:#fffdf5;--ink:#15201b;--mute:#58655e;--red:#b3261e;--good:#11693f;--gold:#f3cd74}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overscroll-behavior:none}
+body{margin:0;color-scheme:light;background:var(--felt);color:#fffdf5;font:500 16px/1.3 Figtree,system-ui,sans-serif;overflow:hidden;font-variant-numeric:lining-nums;user-select:none;-webkit-user-select:none}
+a{color:var(--gold)}
+button{font:inherit;font-weight:700;color:inherit;border:0;background:none;min-height:44px;cursor:pointer;touch-action:manipulation;border-radius:12px}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+[hidden]{display:none!important}
+#app{height:100dvh;max-width:640px;margin:auto;display:flex;flex-direction:column;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:8px}
+h1{font:700 26px/1 'Zilla Slab',Georgia,serif;margin:0;flex:1}
+header button,header a.hb{padding:0 11px;background:var(--deep);display:inline-flex;align-items:center;min-height:44px;border-radius:12px;text-decoration:none;color:#fffdf5;font-weight:700}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--deep);border-radius:14px;padding:4px}
+.seg button[aria-pressed=true]{background:var(--gold);color:var(--ink)}
+#info{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:40px}
+#info b{font-size:17px}#info span{text-align:right;font-size:15px}
+#info.bad b{background:var(--red);border-radius:8px;padding:5px 9px}
+#rows{flex:1;display:flex;flex-direction:column;gap:7px;overflow-y:auto}
+.row{flex:1 0 66px;max-height:118px;display:flex;align-items:center;gap:6px;background:var(--card);color:var(--ink);border-radius:14px;padding:4px 6px 4px 12px}
+.who{flex:1}.who strong{display:block;font-size:18px;line-height:1.1;overflow-wrap:anywhere}
+.tot{font:700 24px/1.15 'Zilla Slab',Georgia,serif}.tot small{font:500 14px Figtree,sans-serif;color:var(--mute)}
+.pos{color:var(--good)}.neg{color:var(--red)}
+.match{background:#ece7d6;font-size:14px;padding:0 9px;line-height:1.15;min-width:62px}
+.match.hit{background:var(--good);color:#fff}
+.step{width:56px;height:56px;font-size:32px;line-height:1;background:#e3dcc6;border-radius:14px;flex:none}
+.step.up{background:var(--felt);color:#fff}.step:active{transform:scale(.93)}
+.num{width:36px;text-align:center;font:700 38px/1 'Zilla Slab',Georgia,serif;flex:none}
+.bar{display:flex;gap:8px}.bar button{min-height:56px;padding:0 16px;background:var(--deep)}
+.bar .main{flex:1;background:var(--gold);color:var(--ink);font-size:18px}
+#save{font-size:13px;text-align:center;min-height:16px;opacity:.85}#save.bad{background:var(--red);opacity:1;border-radius:8px;padding:4px}
+#scores{flex:1;overflow:auto;background:var(--card);color:var(--ink);border-radius:14px}
+table{border-collapse:separate;border-spacing:0;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:7px 3px;text-align:center;border-bottom:1px solid #e3dcc6}
+thead th{position:sticky;top:0;background:var(--deep);color:#fff;font-size:14px;line-height:1.15;vertical-align:bottom}
+thead b{display:block;font:700 23px/1.2 'Zilla Slab',Georgia,serif;color:var(--gold)}
+td b{display:block;font-size:17px}td small{font-size:13px;color:var(--mute)}
+td button{min-width:44px;text-decoration:underline;text-underline-offset:3px}
+.empty{padding:24px;text-align:center}
+dialog{border:0;border-radius:18px;background:var(--card);color:var(--ink);width:min(440px,calc(100% - 24px));max-height:90dvh;overflow:auto;padding:16px}
+dialog::backdrop{background:#04150fcc}dialog h2{font:700 24px/1.1 'Zilla Slab',Georgia,serif;margin:0 0 4px}
+dialog p{margin:0 0 10px;color:var(--mute);font-size:15px}
+dialog a{color:var(--good);font-weight:700}
+.nm{display:flex;gap:6px;margin-bottom:6px}.nm input{flex:1;font:inherit;font-size:17px;min-height:46px;padding:0 12px;border:1.5px solid #b9b39f;border-radius:10px;background:#fff;color:var(--ink)}
+.nm button{width:46px;background:#ece7d6}
+.stack button{display:block;width:100%;margin-top:7px;background:#ece7d6}.stack .go{background:var(--felt);color:#fff}.stack .warn{background:var(--red);color:#fff}
+.links{margin:14px 0 0;padding-top:12px;border-top:1px solid #e3dcc6;display:grid;gap:8px;font-size:15px}
+.links a{display:flex;align-items:center;min-height:44px}
+@media(max-width:350px){.step{width:48px}.match{min-width:54px;padding:0 5px}.num{width:30px}h1{font-size:23px}}
+@media(prefers-reduced-motion:reduce){.step:active{transform:none}}
+</style></head><body>
+<main id="app">
+<header><h1 id="title">Virar Fast</h1><a class="hb" id="grp" hidden>Group</a><button id="full" hidden>Full screen</button><button id="menu">Menu</button></header>
+<div class="seg" role="group" aria-label="View"><button id="s-calls">Calls</button><button id="s-made">Hands made</button><button id="s-scores">Scores</button></div>
+<div id="info" aria-live="polite"><b id="sum"></b><span id="hint"></span></div>
+<div id="rows"></div><div id="scores" hidden></div>
+<div class="bar"><button id="back" hidden></button><button id="main" class="main"></button></div>
+<div id="save" role="status"></div>
+</main>
+<dialog id="dlg" aria-labelledby="dh"><h2 id="dh">Virar Fast scorer</h2><p id="deal"></p><div id="names"></div>
+<div class="stack"><button id="add">Add a player</button><button id="keep" class="go">Save names</button><button id="clear">Clear this round (misdeal)</button><button id="fresh">Start a new game from zero</button><button id="prev" hidden>Go back to the previous game</button><button id="close">Close</button></div>
+<div class="links">
+<p style="margin:0">Scores stay on this phone. Each round: tap the hands everyone <b>calls</b>, then the hands they <b>made</b>. Exactly right: double your call (+25 for all but one hand, +50 for all). Wrong: minus your call and minus how far off you were.</p>
+<a href="/blog/virar-fast-card-game-rules">How to play Virar Fast: the full rules</a>
+<a href="/blog/virar-fast-scoring">How scoring works, with examples</a>
+<a href="/blog/virar-fast-card-game-mumbai-local-train">Where the game comes from</a>
+<a href="/groups?new=1">Play it on everyone’s phones instead: the app deals the cards (start a family group on Santa’s Secret Space)</a>
+</div></dialog>
+<script>{
+const $=i=>document.getElementById(i),KEY='virar-fast-scorer-v1';
+let game=null,rounds={},view='calls',draft=null,undo=0;
+try{const s=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('virar-v1'));if(s&&s.game){game=s.game;rounds=s.rounds||{}}}catch{}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify({game,rounds}));$('save').textContent='Saved on this phone';$('save').className=''}catch{$('save').textContent='This phone won’t save the scores. Keep this page open.';$('save').className='bad'}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const sg=n=>n>0?'+'+n:n<0?'−'+-n:'0',cls=n=>n>0?'pos':n<0?'neg':'';
+const val=(o,p)=>Number(o&&o[p.id])||0,P=()=>game?game.players:[];
+const add=(r,k)=>P().reduce((t,p)=>t+val(r[k],p),0);
+function pts(c,m,h){return c!==m?-c-Math.abs(c-m):c===0?0:2*c+(c===h?50:c===h-1?25:0)}
+const done=()=>Object.values(rounds).filter(r=>r.done).sort((a,b)=>a.n-b.n);
+const totals=()=>{const d=done();return Object.fromEntries(P().map(p=>[p.id,d.reduce((t,r)=>t+pts(val(r.calls,p),val(r.made,p),r.hands),0)]))};
+const curN=()=>{let n=1;while(rounds[n]&&rounds[n].done)n++;return n};
+const blank=n=>({n,hands:Math.floor(52/Math.max(1,P().length)),calls:{},made:{},phase:'calls',done:false});
+const cur=()=>draft||rounds[curN()]||blank(curN());
+const clone=o=>JSON.parse(JSON.stringify(o));
+function touch(r){rounds[r.n]=r;keep()}
+const from=new URLSearchParams(location.search).get('group');
+if(from&&/^[a-z0-9-]{3,80}$/.test(from)){$('grp').hidden=false;$('grp').href='/g/'+from+'#games';$('grp').textContent='Group'}
+let sig='';
+function build(){
+  const s=JSON.stringify(P());if(s===sig)return;sig=s;
+  $('rows').innerHTML=P().map((p,i)=>`<div class="row" data-i="${i}"><div class="who"><strong>${esc(p.name)}</strong><span class="tot"></span></div><button class="match" data-a="match"></button><button class="step" data-a="-1" aria-label="One less for ${esc(p.name)}">−</button><span class="num" aria-live="polite"></span><button class="step up" data-a="1" aria-label="One more for ${esc(p.name)}">+</button></div>`).join('');
+}
+const phase=()=>view==='scores'?'scores':cur().phase;
+const ord=n=>n+(['th','st','nd','rd'][n%100>10&&n%100<14?0:n%10]||'th');
+function draw(){
+  if(!game){$('sum').textContent='Add the players to start';$('hint').textContent='';$('main').textContent='Add players';$('main').disabled=false;$('rows').innerHTML='';sig='';return}
+  build();const r=cur(),ph=phase(),h=r.hands,t=totals(),k=ph==='made'?'made':'calls',s=add(r,k),sc=ph==='scores';
+  $('title').textContent=draft?'Fixing round '+r.n:sc?'Virar Fast':'Round '+r.n;
+  for(const x of['calls','made','scores'])$('s-'+x).setAttribute('aria-pressed',ph===x);
+  $('rows').hidden=sc;$('scores').hidden=!sc;
+  const okC=add(r,'calls')!==h,okM=add(r,'made')===h,rank=v=>1+Object.values(t).filter(x=>x>v).length;
+  let sum,hint,bad=false;
+  if(sc){const best=Math.max(...Object.values(t)),l=P().filter(p=>t[p.id]===best).map(p=>p.name),d=done().length;sum=d?(l.length>1?l.join(' and ')+' lead':l[0]+' leads'):'No rounds yet';hint=d?'Tap a round to fix it':''}
+  else if(ph==='calls'){const mx=Math.max(...P().map(p=>val(r.calls,p))),top=P().filter(p=>val(r.calls,p)===mx).map(p=>p.name);
+    bad=!okC;sum=`${h} cards each · calls total ${s}`;hint=bad?'Not allowed: one call must change':mx===0?`Can’t add up to exactly ${h}`:top.length>1?'Tie: first to call picks trumps':top[0]+' picks trumps'}
+  else{const d=h-s;bad=d<0||!okC;sum=!okC?`Calls add up to ${h}`:d===0?`All ${h} hands in`:d>0?`${d} of ${h} hands left`:`${-d} too many`;hint=!okC?'Go back and change a call':d===0?'Check the points, then score it':'Tap “Called” to match it'}
+  $('sum').textContent=sum;$('hint').textContent=hint;$('info').className=bad?'bad':'';
+  if(sc)table(t);else[...$('rows').children].forEach((e,i)=>{
+    const p=P()[i],c=val(r.calls,p),m=val(r.made,p),q=pts(c,m,h),show=ph==='made'&&okM,[,a,dn,num,up]=e.children;
+    e.querySelector('.tot').innerHTML=`<span class="${cls(t[p.id])}">${sg(t[p.id])}</span> <small style="font-size:15px">${show&&!draft?`<b class="${cls(q)}">${sg(q)}</b>`:done().length?ord(rank(t[p.id])):''}</small>`;
+    a.hidden=ph!=='made';a.textContent='Called '+c;a.className='match'+(c===m&&(c>0||okM)?' hit':'');a.setAttribute('aria-label',`Set ${p.name} to the ${c} they called`);
+    const v=ph==='made'?m:c;num.textContent=v;dn.disabled=v<=0;up.disabled=v>=h});
+  const b=$('main'),k2=$('back');b.disabled=false;k2.hidden=true;
+  if(draft){k2.hidden=false;k2.textContent='Cancel';b.textContent=ph==='calls'?'Next: hands made':'Save fix';b.disabled=ph==='calls'?!okC:!(okC&&okM)}
+  else if(sc)b.textContent='Back to round '+r.n;
+  else if(ph==='calls'){b.textContent='Calls are in';b.disabled=!okC;if(undo&&rounds[undo]&&rounds[undo].done&&undo===r.n-1&&!add(r,'calls')){k2.hidden=false;k2.textContent='Undo round '+undo}}
+  else{b.textContent='Score round '+r.n;b.disabled=!(okC&&okM)}
+}
+function table(t){
+  const d=done().reverse();
+  $('scores').innerHTML=`<table><thead><tr><th>Round</th>${P().map(p=>`<th>${esc(p.name)}<b>${sg(t[p.id])}</b></th>`).join('')}</tr></thead><tbody>${d.map(r=>`<tr><td><button data-fix="${Number(r.n)}" aria-label="Fix round ${Number(r.n)}">${Number(r.n)}</button></td>${P().map(p=>{const c=val(r.calls,p),m=val(r.made,p),q=pts(c,m,r.hands);return`<td><b class="${cls(q)}">${sg(q)}</b><small>${c} / ${m}</small></td>`}).join('')}</tr>`).join('')}</tbody></table>${d.length?'<p class="empty"><small>Under each score: hands called / hands made</small></p>':'<p class="empty">Scores show here once the first round is scored.</p>'}`;
+}
+function change(fn){const r=clone(cur());fn(r);if(draft)draft=r;else touch(r);draw()}
+$('rows').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+  const p=P()[b.closest('.row').dataset.i],a=b.dataset.a;
+  change(r=>{const k=r.phase==='made'?'made':'calls';r[k][p.id]=a==='match'?val(r.calls,p):Math.max(0,Math.min(r.hands,val(r[k],p)+Number(a)))});
+  try{navigator.vibrate&&navigator.vibrate(12)}catch{}});
+function setPhase(x){view='';if(!game)return;if(cur().phase!==x)change(r=>{r.phase=x});else draw()}
+$('s-calls').onclick=()=>setPhase('calls');$('s-made').onclick=()=>setPhase('made');
+$('s-scores').onclick=()=>{if(!game)return;draft=null;view='scores';draw()};
+$('back').onclick=()=>{if(draft){draft=null;view='scores';draw();return}
+  const n=undo;undo=0;const r=clone(rounds[n]);r.done=false;r.phase='made';touch(r);draw()};
+$('main').onclick=()=>{
+  if(!game)return sheet();
+  if(draft){if(draft.phase==='calls')return setPhase('made');const r=draft;draft=null;view='scores';touch(r);return draw()}
+  if(view==='scores'){view='';return draw()}
+  if(cur().phase==='calls')return setPhase('made');
+  const r=clone(cur());r.done=true;undo=r.n;touch(r);draw()};
+$('scores').addEventListener('click',e=>{const b=e.target.closest('[data-fix]');if(!b)return;draft=clone(rounds[b.dataset.fix]);draft.phase='made';view='';draw()});
+let list=[],armed='';
+function names(){$('names').innerHTML=list.map((p,i)=>`<div class="nm"><input id="n${i}" data-i="${i}" value="${esc(p.name)}" maxlength="24" aria-label="Player ${i+1}" autocomplete="off" placeholder="Player ${i+1}"><button data-x="${i}" aria-label="Remove player ${i+1}">✕</button></div>`).join('');rules()}
+function rules(){const f=list.filter(p=>p.name.trim()).length,same=game&&list.length===P().length&&list.every((p,i)=>p.id===P()[i].id&&p.name.trim());
+  $('deal').textContent=f>1?`${f} players: ${Math.floor(52/f)} cards each${52%f?`, the ${52%f} lowest cards taken out`:''}.`:'Add at least two players.';
+  $('keep').hidden=!same;$('add').disabled=list.length>=10;$('fresh').disabled=f<2;$('clear').hidden=!game||!!draft;$('prev').hidden=!(game&&game.prev);
+  $('clear').textContent='Clear this round (misdeal)';$('fresh').textContent=game?'Start a new game from zero':'Start the game';$('prev').textContent='Go back to the previous game';for(const x of['clear','fresh','prev'])$(x).className=armed===x?'warn':'';if(armed)$(armed).textContent='Sure? Tap again'}
+function sheet(){list=game?clone(P()):[0,1,2,3].map(i=>({id:'p'+i,name:''}));armed='';names();if(!$('dlg').open)$('dlg').showModal()}
+const sure=x=>{if(armed===x||!game){armed='';return true}armed=x;rules();return false};
+$('menu').onclick=sheet;$('close').onclick=()=>$('dlg').close();
+$('names').addEventListener('input',e=>{list[e.target.dataset.i].name=e.target.value;armed='';rules()});
+$('names').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(b){list.splice(b.dataset.x,1);armed='';names()}});
+$('add').onclick=()=>{list.push({id:'p'+Date.now().toString(36),name:''});armed='';names();$('n'+(list.length-1)).focus()};
+function saveGame(){keep();draw();$('dlg').close()}
+$('keep').onclick=()=>{game={...game,players:list.map(p=>({id:p.id,name:p.name.trim()}))};saveGame()};
+$('clear').onclick=()=>{if(!sure('clear'))return;view='';touch(blank(curN()));undo=0;draw();$('dlg').close()};
+function swap(g){game=g;rounds=g.rounds||{};delete g.rounds;draft=null;undo=0;view='';saveGame()}
+$('fresh').onclick=()=>{if(!sure('fresh'))return;const pl=list.filter(p=>p.name.trim()).map(p=>({id:p.id,name:p.name.trim()}));
+  swap({id:'g'+Date.now().toString(36),players:pl,started:new Date().toISOString(),...(game?{prev:{id:game.id,players:game.players,started:game.started||'',rounds}}:{})})};
+$('prev').onclick=()=>{if(!sure('prev'))return;const o=game.prev;swap({...o,prev:{id:game.id,players:game.players,started:game.started||'',rounds}})};
+const root=document.documentElement;
+if(document.fullscreenEnabled){$('full').hidden=false;$('full').onclick=()=>{(document.fullscreenElement?document.exitFullscreen():root.requestFullscreen({navigationUI:'hide'})).catch(()=>{$('full').hidden=true})}}
+document.addEventListener('fullscreenchange',()=>{$('full').textContent=document.fullscreenElement?'Exit':'Full screen'});
+let lock=null;
+async function awake(){if(document.visibilityState!=='visible'||lock||!navigator.wakeLock)return;try{lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>{lock=null})}catch{}}
+document.addEventListener('pointerup',awake);document.addEventListener('visibilitychange',awake);
+draw();if(!game)sheet();
+}</script></body></html>

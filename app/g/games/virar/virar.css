@@ -105,3 +105,6 @@ html.play .vr-wrap>.pm-bar{padding:6px 10px}
   .vr-watch .vr-live .vr-game{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){.vr-card{transition:none}}
+/* 31 Dec 2026: "Playing with real cards? Just keep score" under the table setup */
+.vr-or{margin-top:1.2rem;padding-top:1rem;border-top:1px dashed #D8C59C}
+.vr-or .g-sub{margin-top:0}

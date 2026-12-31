@@ -13,10 +13,10 @@ export default function Page() {
     <>
       <TopBar session={session} minimal />
       {!signedIn ? <>
-        <Scene compact><h1>Virar</h1></Scene>
+        <Scene compact><h1>Virar Fast</h1></Scene>
         <main className="page">
           {!session && <section className="card center"><p className="muted"><span className="ld-xmas">Shuffling the deck…</span></p></section>}
-          {session && !session.signedIn && <section className="card wrapped"><SignInForm next={`/g/${slug}/virar`} title="Sign in to play Virar" autoFocus /></section>}
+          {session && !session.signedIn && <section className="card wrapped"><SignInForm next={`/g/${slug}/virar`} title="Sign in to play Virar Fast" autoFocus /></section>}
         </main>
       </> : <Virar slug={slug} />}
       <Footer />
