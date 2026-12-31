@@ -88,23 +88,35 @@ export default function Virar({ slug }) {
 }
 
 function Setup({ s, act, onMade }) {
+  // 31 Dec 2026 (Judah): the first question is how you're playing. Real cards at the table: only the scorer.
+  // On the app: the app deals to everyone's phones (the table settings below).
+  const [how, setHow] = useState(null);
   const [rounds, setRounds] = useState(0), [plays, setPlays] = useState(true);
   const { msg, busy, run } = useRun(act);
+  const scorer = `/virar-fast/scorer?group=${encodeURIComponent(s.group.slug)}`;
   return (
     <section className="card vr-setup">
-      <h2>Open a Virar Fast table for {s.group.name}</h2>
-      <p className="muted">For 3 to 10 players. The app deals, takes the right cards out for the number of players, and keeps score. Everyone in the group gets a notification to sit down.</p>
-      <h3 className="g-sub">Rounds</h3>
-      <div className="ct-row">{ROUND_CHOICES.map(n => <button key={n} type="button" aria-pressed={rounds === n} className={"sk-chip" + (rounds === n ? " on" : "")} onClick={() => setRounds(n)}>{n || "Until we stop"}</button>)}</div>
-      <label className="ct-check"><input type="checkbox" checked={plays} onChange={e => setPlays(e.target.checked)} /> I’m playing too</label>
-      <button className="btn red wide" disabled={busy} onClick={async () => { if (await run({ action: "create", rounds, hostPlays: plays })) onMade(); }}>{busy ? "Setting up…" : "Open the table"}</button>
-      <Msg m={msg} />
-      {/* 31 Dec 2026 (Judah): playing with a real pack of cards at the table? Just keep score on one phone. */}
-      <div className="vr-or">
-        <h3 className="g-sub">Playing with real cards?</h3>
-        <p className="muted">Deal a real pack and keep score on one phone instead. Tap what everyone calls and makes; points, bonuses and totals add up by themselves.</p>
-        <a className="btn wide" href={`/virar-fast/scorer?group=${encodeURIComponent(s.group.slug)}`}>🃏 Just keep score</a>
+      <h2>How are you playing Virar Fast?</h2>
+      <div className="vr-how" role="radiogroup" aria-label="How are you playing?">
+        <button type="button" role="radio" aria-checked={how === "real"} className={"vr-how-o" + (how === "real" ? " on" : "")} onClick={() => setHow("real")}>
+          <span className="vr-how-e" aria-hidden="true">🃏</span><b>With real cards</b><small>You deal a real pack at the table. One phone keeps score: tap what everyone calls and makes, and the points add up.</small>
+        </button>
+        <button type="button" role="radio" aria-checked={how === "app"} className={"vr-how-o" + (how === "app" ? " on" : "")} onClick={() => setHow("app")}>
+          <span className="vr-how-e" aria-hidden="true">📱</span><b>On the app</b><small>Everyone plays on their own phone. The app deals, checks every call and keeps score. For 3 to 10 players.</small>
+        </button>
       </div>
+      {how === "real" && <>
+        <p className="muted">Scores stay on this phone. Use any number of rounds; the scorer won’t let the calls add up to the cards each.</p>
+        <a className="btn red wide" href={scorer}>Open the scorer</a>
+      </>}
+      {how === "app" && <>
+        <p className="muted">The app takes the right cards out for the number of players. Everyone in {s.group.name} gets a notification to sit down.</p>
+        <h3 className="g-sub">Rounds</h3>
+        <div className="ct-row">{ROUND_CHOICES.map(n => <button key={n} type="button" aria-pressed={rounds === n} className={"sk-chip" + (rounds === n ? " on" : "")} onClick={() => setRounds(n)}>{n || "Until we stop"}</button>)}</div>
+        <label className="ct-check"><input type="checkbox" checked={plays} onChange={e => setPlays(e.target.checked)} /> I’m playing too</label>
+        <button className="btn red wide" disabled={busy} onClick={async () => { if (await run({ action: "create", rounds, hostPlays: plays })) onMade(); }}>{busy ? "Setting up…" : "Open the table"}</button>
+      </>}
+      <Msg m={msg} />
     </section>
   );
 }
