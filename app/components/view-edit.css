@@ -37,6 +37,8 @@ details.card.fold>.fold-in>.card{box-shadow:none;border:0;padding:0;margin:0;bac
 .me-org .mo-i{flex:none;display:grid;place-items:center;width:2.6rem;height:2.6rem;border-radius:12px;background:#FFF1D6;font-size:1.3rem}
 .me-org b{display:block}
 .me-org small{color:var(--muted)}
+/* Nightly UI check 2 Jan 2027: as an inline line the subtitle took the card's taller line height, so its two lines sat far apart. */
+.me-org small{display:block;line-height:1.45}
 .me-org .mo-c{flex:1;min-width:0}
 details.card.fold>summary{color:var(--pine)}
 details.card.fold>.fold-in>.card>h2:first-child,details.card.fold>.fold-in>.card>.row:first-child>h2{display:none}

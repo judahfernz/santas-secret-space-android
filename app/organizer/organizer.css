@@ -115,6 +115,8 @@
   .a-content{padding:16px 16px 44px}
   .a-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .a-grid2,.rules-layout{grid-template-columns:1fr}
+  /* Nightly UI check 2 Jan 2027: stacked columns doubled the space between panels (grid gap + panel margin = 36px); the panels' own 18px margin is enough. */
+  .a-grid2{row-gap:0}
   .rules-toc{display:none}
   .a-rows .head{display:none}
   .a-rows a{grid-template-columns:minmax(0,1fr) auto;row-gap:2px}
