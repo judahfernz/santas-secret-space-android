@@ -113,6 +113,8 @@ textarea{min-height:5.5rem;resize:vertical}
 .msg.err{color:var(--holly)}
 /* Nightly UI check 19 Dec 2026: an empty status line at the end of a card (or before a game's start button) no longer leaves ~30px of dead space; it still grows when a message shows. */
 .card>.msg:empty:last-child,.sk-setup>.msg:empty{min-height:0;margin:0}
+/* Nightly UI check 3 Jan 2027: an empty status line right after a wide button (sign-in, join) left a 46px gap above the hint; it now takes no space while empty */
+.btn.wide+.msg:empty{min-height:0;margin-bottom:0}
 .notice{background:var(--tint-paper,#F2EBDD);border-radius:12px;padding:.9rem 1rem;margin-top:1rem}
 .notice.warn{background:var(--tint-red,#FBE3DF)}
 .notice > :last-child{margin-bottom:0}

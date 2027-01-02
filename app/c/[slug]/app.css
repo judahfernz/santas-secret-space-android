@@ -112,6 +112,8 @@
 .gift-steps .msg:empty,.card.join .msg:empty,.elf .msg:empty,.card.help .msg:empty{display:none}
 .person-rows,.history{list-style:none;padding:0;margin:0;display:grid;gap:.5rem;grid-template-columns:minmax(0,1fr)}
 .person-rows li,.history li{min-width:0}
+/* Nightly UI check 3 Jan 2027: Who's in list sat flush under its intro line */
+.hint+.person-rows{margin-top:.75rem}
 .person-rows button,.history a{display:flex;align-items:center;gap:.75rem;width:100%;font:inherit;color:inherit;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:.65rem .8rem;cursor:pointer;text-decoration:none}
 .person-rows button:hover,.history a:hover{border-color:var(--pine)}
 .person-rows .cr-t,.history .cr-t{flex:1;min-width:0}
